@@ -278,11 +278,11 @@ export default function AnalyticsDashboard() {
         <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
           {/* Preset Selector */}
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Date Preset</span>
+            <span className="text-[10px] uppercase font-bold text-[var(--foreground)] opacity-70 tracking-wider">Date Preset</span>
             <select
               value={filters.preset}
               onChange={(e) => handleFilterChange('preset', e.target.value)}
-              className="bg-slate-950 border border-slate-800 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-hospital-blue min-w-[120px]"
+              className="clay-input text-xs px-3 py-2 min-w-[120px] text-[var(--foreground)] cursor-pointer"
             >
               <option value="previous-day">Previous Day</option>
               <option value="previous-month">Previous Month</option>
@@ -295,21 +295,21 @@ export default function AnalyticsDashboard() {
           {filters.preset === 'custom' && (
             <>
               <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Start Date</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--foreground)] opacity-70 tracking-wider">Start Date</span>
                 <input
                   type="date"
                   value={filters.startDate || ''}
                   onChange={(e) => handleFilterChange('startDate', e.target.value)}
-                  className="bg-slate-950 border border-slate-800 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-hospital-blue"
+                  className="clay-input text-xs px-3 py-2 text-[var(--foreground)]"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">End Date</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--foreground)] opacity-70 tracking-wider">End Date</span>
                 <input
                   type="date"
                   value={filters.endDate || ''}
                   onChange={(e) => handleFilterChange('endDate', e.target.value)}
-                  className="bg-slate-950 border border-slate-800 text-white text-xs rounded-lg px-3 py-2 outline-none focus:border-hospital-blue"
+                  className="clay-input text-xs px-3 py-2 text-[var(--foreground)]"
                 />
               </div>
             </>
@@ -317,13 +317,13 @@ export default function AnalyticsDashboard() {
 
           {/* Department Filter (Locked for standard users) */}
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Department Scope</span>
+            <span className="text-[10px] uppercase font-bold text-[var(--foreground)] opacity-70 tracking-wider">Department Scope</span>
             <select
               disabled={isDepartmentRestricted}
               value={filters.departmentId || ''}
               onChange={(e) => handleFilterChange('departmentId', e.target.value || undefined)}
-              className={`bg-slate-950 border border-slate-800 text-white text-xs rounded-lg px-3 py-2 outline-none min-w-[140px] ${
-                isDepartmentRestricted ? 'opacity-50 cursor-not-allowed text-slate-400' : 'focus:border-hospital-blue'
+              className={`clay-input text-xs px-3 py-2 min-w-[140px] text-[var(--foreground)] ${
+                isDepartmentRestricted ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
               }`}
             >
               <option value="">

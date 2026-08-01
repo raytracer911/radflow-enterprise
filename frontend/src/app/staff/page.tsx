@@ -387,24 +387,14 @@ export default function StaffDirectoryPage() {
     }
   };
 
-  const getAvailabilityColor = (avail: string) => {
-    switch (avail) {
-      case 'Available': return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-      case 'Busy': return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
-      case 'Break': return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
-      case 'Off Duty': return 'bg-slate-500/10 text-slate-400 border-slate-500/20';
-      default: return 'bg-zinc-500/10 text-zinc-400 border-zinc-500/20';
-    }
-  };
-
   const staff = Array.isArray(staffList) ? staffList : [];
   const leaves = Array.isArray(leavesList) ? leavesList : [];
 
   return (
     <AuthenticatedLayout>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-white uppercase">Staff Registry & Leaves</h1>
-        <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-full">
+        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase">Staff Registry & Leaves</h1>
+        <div className="clay-badge-neutral text-xs font-semibold uppercase tracking-wider px-3 py-1.5 rounded-full">
           Supervisor Mode
         </div>
       </div>
@@ -416,29 +406,29 @@ export default function StaffDirectoryPage() {
           
           {/* Error message */}
           {errorMsg && (
-            <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-200 text-sm">
+            <div className="p-4 clay-badge-danger rounded-xl text-xs font-semibold">
               {errorMsg}
             </div>
           )}
 
           {/* Workforce Directory */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
+          <div className="clay-card p-6">
             <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <h2 className="text-xl font-bold text-[var(--foreground)] flex items-center gap-2">
+                <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                 </svg>
                 Workforce Directory
               </h2>
-              <span className="text-xs font-semibold px-2.5 py-1 bg-indigo-500/10 text-indigo-400 rounded-full">
+              <span className="clay-badge-info text-xs font-semibold px-3 py-1 rounded-full">
                 {staff.filter(s => s.isActive).length} Active Staff
               </span>
             </div>
 
             {isLoading ? (
-              <div className="py-10 text-center text-slate-500">Loading directory...</div>
+              <div className="py-10 text-center text-[var(--foreground)] opacity-50">Loading directory...</div>
             ) : staff.length === 0 ? (
-              <div className="py-10 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              <div className="py-10 text-center text-[var(--foreground)] opacity-50 border border-dashed border-[var(--glass-border)] rounded-xl">
                 No staff registered yet.
               </div>
             ) : (
@@ -446,29 +436,29 @@ export default function StaffDirectoryPage() {
                 {staff.map((staff) => (
                   <div
                     key={staff.id}
-                    className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200 ${
-                      staff.isActive ? 'bg-slate-900/40 border-slate-800/80 hover:border-slate-700/80' : 'bg-slate-950/20 border-slate-900/60 opacity-60'
+                    className={`p-4 rounded-xl border border-[var(--glass-border)] bg-[var(--glass-bg)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all duration-200 ${
+                      staff.isActive ? 'shadow-sm' : 'opacity-60'
                     }`}
                   >
                     <div>
-                      <h3 className="font-bold text-white text-base">
+                      <h3 className="font-bold text-[var(--foreground)] text-base">
                         {staff.firstName} {staff.lastName}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-0.5">Mobile: {staff.mobileNumber}</p>
+                      <p className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">Mobile: {staff.mobileNumber}</p>
                       
                       <div className="flex flex-wrap gap-1.5 mt-2">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
-                          staff.isActive ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
+                          staff.isActive ? 'clay-badge-success' : 'clay-badge-danger'
                         }`}>
                           {staff.status}
                         </span>
                         
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${getAvailabilityColor(staff.availability)}`}>
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md clay-badge-info`}>
                           {staff.availability}
                         </span>
 
                         {staff.user && (
-                          <span className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-md font-mono">
+                          <span className="text-[10px] clay-badge-neutral px-2 py-0.5 rounded-md font-mono">
                             @{staff.user.username}
                           </span>
                         )}
@@ -477,12 +467,12 @@ export default function StaffDirectoryPage() {
                         {staff.staffQualifications && staff.staffQualifications.map((sq: any) => (
                           <span
                             key={sq.id || sq.qualificationId}
-                            className="inline-flex items-center gap-1 text-[10px] bg-slate-950 text-indigo-400 border border-indigo-900/30 px-2 py-0.5 rounded-md font-semibold"
+                            className="inline-flex items-center gap-1 text-[10px] clay-badge-info px-2 py-0.5 rounded-md font-semibold"
                           >
                             {sq.qualification?.name || sq.qualification?.code || 'Modality'}
                             <button
                               onClick={() => handleRemoveQualification(staff.id, sq.qualificationId)}
-                              className="hover:text-rose-400 font-extrabold focus:outline-none ml-1 cursor-pointer"
+                              className="hover:text-rose-500 font-extrabold focus:outline-none ml-1 cursor-pointer"
                               title="Revoke Modality"
                             >
                               &times;
@@ -502,7 +492,7 @@ export default function StaffDirectoryPage() {
                               handleAssignQualification(staff.id, e.target.value);
                             }
                           }}
-                          className="bg-slate-950 border border-slate-800 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 text-slate-400 cursor-pointer"
+                          className="clay-input text-xs rounded-lg px-2.5 py-1.5 text-[var(--foreground)] cursor-pointer"
                         >
                           <option value="">+ Add Modality</option>
                           {qualificationsList
@@ -516,7 +506,7 @@ export default function StaffDirectoryPage() {
                         <select
                           value={staff.availability}
                           onChange={(e) => handleUpdateAvailability(staff.id, e.target.value)}
-                          className="bg-slate-950 border border-slate-800 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500"
+                          className="clay-input text-xs rounded-lg px-2.5 py-1.5 text-[var(--foreground)] cursor-pointer"
                         >
                           <option value="Available">Available</option>
                           <option value="Busy">Busy</option>
@@ -526,21 +516,21 @@ export default function StaffDirectoryPage() {
 
                         <button
                           onClick={() => handleSoftDelete(staff.id, 'Suspended')}
-                          className="text-xs border border-slate-800 hover:border-amber-500/30 hover:bg-amber-500/10 text-slate-400 hover:text-amber-400 px-2.5 py-1.5 rounded-lg transition-all duration-200"
+                          className="clay-btn clay-btn-outline text-xs px-2.5 py-1.5 text-amber-600 hover:text-amber-700"
                         >
                           Suspend
                         </button>
                         
                         <button
                           onClick={() => handleSoftDelete(staff.id, 'Retired')}
-                          className="text-xs border border-slate-800 hover:border-rose-500/30 hover:bg-rose-500/10 text-slate-400 hover:text-rose-400 px-2.5 py-1.5 rounded-lg transition-all duration-200"
+                          className="clay-btn clay-btn-outline text-xs px-2.5 py-1.5 text-rose-600 hover:text-rose-700"
                         >
                           Retire
                         </button>
 
-                         <button
+                        <button
                           onClick={() => handleOpenEdit(staff)}
-                          className="text-xs border border-slate-800 hover:border-indigo-500/30 hover:bg-indigo-500/10 text-slate-400 hover:text-indigo-400 px-2.5 py-1.5 rounded-lg transition-all duration-200"
+                          className="clay-btn clay-btn-outline text-xs px-2.5 py-1.5 text-hospital-blue"
                         >
                           Rename / Password
                         </button>
@@ -551,7 +541,7 @@ export default function StaffDirectoryPage() {
                               setCreateLoginStaff(staff);
                               setCreateLoginForm({ username: '', password: '' });
                             }}
-                            className="text-xs border border-indigo-950/80 bg-indigo-950/20 hover:border-indigo-500/30 hover:bg-indigo-500/20 text-indigo-400 hover:text-white px-2.5 py-1.5 rounded-lg transition-all duration-200 cursor-pointer"
+                            className="clay-btn clay-btn-primary text-xs px-2.5 py-1.5 cursor-pointer"
                           >
                             Create User Login
                           </button>
@@ -565,18 +555,18 @@ export default function StaffDirectoryPage() {
           </div>
 
           {/* Pending Leave Requests */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h2 className="text-xl font-bold text-white flex items-center gap-2 mb-6">
-              <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="clay-card p-6">
+            <h2 className="text-xl font-bold text-[var(--foreground)] flex items-center gap-2 mb-6">
+              <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
               Leave Requests Ledger
             </h2>
 
             {isLoading ? (
-              <div className="py-10 text-center text-slate-500">Loading requests...</div>
+              <div className="py-10 text-center text-[var(--foreground)] opacity-50">Loading requests...</div>
             ) : leaves.length === 0 ? (
-              <div className="py-10 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              <div className="py-10 text-center text-[var(--foreground)] opacity-50 border border-dashed border-[var(--glass-border)] rounded-xl">
                 No leave requests filed.
               </div>
             ) : (
@@ -584,28 +574,28 @@ export default function StaffDirectoryPage() {
                 {leaves.map((leave) => (
                   <div
                     key={leave.id}
-                    className="p-4 bg-slate-900/40 border border-slate-800/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="p-4 border border-[var(--glass-border)] bg-[var(--glass-bg)] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div>
-                      <h4 className="font-bold text-white">
+                      <h4 className="font-bold text-[var(--foreground)]">
                         {leave.staff.firstName} {leave.staff.lastName}
                       </h4>
-                      <p className="text-xs text-slate-400 mt-1 font-mono">
+                      <p className="text-xs text-[var(--foreground)] opacity-70 mt-1 font-mono">
                         Range: {new Date(leave.startDate).toLocaleDateString()} to {new Date(leave.endDate).toLocaleDateString()}
                       </p>
                       {leave.reason && (
-                        <p className="text-xs text-slate-500 italic mt-1 bg-slate-950/40 p-2 rounded border border-slate-900">
+                        <p className="text-xs text-[var(--foreground)] opacity-80 italic mt-1 bg-[var(--background)] p-2 rounded border border-[var(--glass-border)]">
                           &quot;{leave.reason}&quot;
                         </p>
                       )}
                       
                       <div className="mt-2.5">
-                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${
+                        <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${
                           leave.status === 'Approved'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                            ? 'clay-badge-success'
                             : leave.status === 'Rejected'
-                            ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-                            : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
+                            ? 'clay-badge-danger'
+                            : 'clay-badge-warning'
                         }`}>
                           {leave.status}
                         </span>
@@ -616,13 +606,13 @@ export default function StaffDirectoryPage() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleProcessLeave(leave.id, 'Approved')}
-                          className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg transition-all duration-200"
+                          className="clay-btn clay-btn-success text-xs px-3.5 py-2"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => handleProcessLeave(leave.id, 'Rejected')}
-                          className="bg-rose-600 hover:bg-rose-500 text-white font-semibold text-xs px-3.5 py-2 rounded-lg transition-all duration-200"
+                          className="clay-btn clay-btn-danger text-xs px-3.5 py-2"
                         >
                           Reject
                         </button>
@@ -639,56 +629,56 @@ export default function StaffDirectoryPage() {
         <div className="space-y-8">
           
           {/* Add Staff Form */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-4">Add Technologist Profile</h3>
+          <div className="clay-card p-6">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Add Technologist Profile</h3>
             <form onSubmit={handleAddStaff} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">First Name</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">First Name</label>
                 <input
                   type="text"
                   value={newStaff.firstName}
                   onChange={(e) => setNewStaff({ ...newStaff, firstName: e.target.value })}
                   placeholder="e.g. John"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Last Name</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Last Name</label>
                 <input
                   type="text"
                   value={newStaff.lastName}
                   onChange={(e) => setNewStaff({ ...newStaff, lastName: e.target.value })}
                   placeholder="e.g. Doe"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Mobile Number</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Mobile Number</label>
                 <input
                   type="text"
                   value={newStaff.mobileNumber}
                   onChange={(e) => setNewStaff({ ...newStaff, mobileNumber: e.target.value })}
                   placeholder="e.g. +966501234567"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Email Address</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Email Address</label>
                 <input
                   type="email"
                   value={newStaff.email}
                   onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
                   placeholder="e.g. ahmed.ali@radflow.com"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl py-2.5 text-sm transition-all duration-200"
+                className="w-full clay-btn clay-btn-primary py-2.5 text-sm"
               >
                 Create Profile
               </button>
@@ -696,15 +686,15 @@ export default function StaffDirectoryPage() {
           </div>
 
           {/* Submit Leave request */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h3 className="text-lg font-bold text-white mb-4">Request Leave</h3>
+          <div className="clay-card p-6">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Request Leave</h3>
             <form onSubmit={handleSubmitLeave} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Select Staff</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Select Staff</label>
                 <select
                   value={leaveRequest.staffId}
                   onChange={(e) => setLeaveRequest({ ...leaveRequest, staffId: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm cursor-pointer"
                 >
                   <option value="">-- Choose Technologist --</option>
                   {staffList.filter(s => s.isActive).map(s => (
@@ -716,39 +706,39 @@ export default function StaffDirectoryPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Start Date</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Start Date</label>
                 <input
                   type="date"
                   value={leaveRequest.startDate}
                   onChange={(e) => setLeaveRequest({ ...leaveRequest, startDate: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">End Date</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">End Date</label>
                 <input
                   type="date"
                   value={leaveRequest.endDate}
                   onChange={(e) => setLeaveRequest({ ...leaveRequest, endDate: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Reason</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Reason</label>
                 <textarea
                   value={leaveRequest.reason}
                   onChange={(e) => setLeaveRequest({ ...leaveRequest, reason: e.target.value })}
                   placeholder="e.g. Annual Vacation"
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 
               <button
                 type="submit"
-                className="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl py-2.5 text-sm transition-all duration-200"
+                className="w-full clay-btn clay-btn-primary py-2.5 text-sm"
               >
                 Submit Request
               </button>
@@ -761,28 +751,28 @@ export default function StaffDirectoryPage() {
 
       {/* Edit Clinician Profile & Password Modal */}
       {editingStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-md shadow-2xl relative animate-fade-in">
-            <h3 className="text-lg font-bold text-white mb-4">Rename & Reset Credentials</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-sm p-4">
+          <div className="clay-card p-6 w-full max-w-md shadow-2xl relative animate-fade-in">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Rename & Reset Credentials</h3>
             <form onSubmit={handleUpdateStaffAndUser} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">First Name</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">First Name</label>
                 <input
                   type="text"
                   value={editForm.firstName}
                   onChange={(e) => setEditForm({ ...editForm, firstName: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Last Name</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Last Name</label>
                 <input
                   type="text"
                   value={editForm.lastName}
                   onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
@@ -790,18 +780,18 @@ export default function StaffDirectoryPage() {
               {editingStaff.userId ? (
                 <>
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Linked Username</label>
+                    <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Linked Username</label>
                     <input
                       type="text"
                       value={editForm.username}
                       onChange={(e) => setEditForm({ ...editForm, username: e.target.value })}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                      className="w-full clay-input px-4 py-2.5 text-sm"
                       required
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">
+                    <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">
                       New Password (leave blank to keep current)
                     </label>
                     <input
@@ -809,12 +799,12 @@ export default function StaffDirectoryPage() {
                       value={editForm.password}
                       onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
                       placeholder="••••••••••••"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                      className="w-full clay-input px-4 py-2.5 text-sm"
                     />
                   </div>
                 </>
               ) : (
-                <div className="bg-slate-950/40 border border-slate-800/80 p-3 rounded-xl text-xs text-slate-400">
+                <div className="clay-badge-neutral p-3 rounded-xl text-xs">
                   No linked user login account exists for this clinician profile. They can create one via registration.
                 </div>
               )}
@@ -822,14 +812,14 @@ export default function StaffDirectoryPage() {
               <div className="flex gap-2 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl py-2.5 text-xs transition-all duration-200 cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-primary py-2.5 text-xs cursor-pointer"
                 >
                   Save Changes
                 </button>
                 <button
                   type="button"
                   onClick={() => setEditingStaff(null)}
-                  className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl py-2.5 text-xs transition-all duration-200 border border-slate-700 cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-outline py-2.5 text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -840,34 +830,34 @@ export default function StaffDirectoryPage() {
       )}
       {/* Create Clinician User Login Modal */}
       {createLoginStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4">
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-md shadow-2xl relative animate-fade-in">
-            <h3 className="text-lg font-bold text-white mb-2">Create Login Credentials</h3>
-            <p className="text-xs text-slate-400 mb-4">
-              Create credentials for <strong className="text-white">{createLoginStaff.firstName} {createLoginStaff.lastName}</strong>. 
-              The account will automatically link to email <span className="text-indigo-400">{createLoginStaff.email}</span>.
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-sm p-4">
+          <div className="clay-card p-6 w-full max-w-md shadow-2xl relative animate-fade-in">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-2">Create Login Credentials</h3>
+            <p className="text-xs text-[var(--foreground)] opacity-70 mb-4">
+              Create credentials for <strong className="text-[var(--foreground)]">{createLoginStaff.firstName} {createLoginStaff.lastName}</strong>. 
+              The account will automatically link to email <span className="text-hospital-blue">{createLoginStaff.email}</span>.
             </p>
             <form onSubmit={handleCreateLogin} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Desired Username</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Desired Username</label>
                 <input
                   type="text"
                   value={createLoginForm.username}
                   onChange={(e) => setCreateLoginForm({ ...createLoginForm, username: e.target.value })}
                   placeholder="e.g. jdoe"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Password</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Password</label>
                 <input
                   type="password"
                   value={createLoginForm.password}
                   onChange={(e) => setCreateLoginForm({ ...createLoginForm, password: e.target.value })}
                   placeholder="••••••••••••"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
@@ -875,14 +865,14 @@ export default function StaffDirectoryPage() {
               <div className="flex gap-2 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl py-2.5 text-xs transition-all duration-200 cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-primary py-2.5 text-xs cursor-pointer"
                 >
                   Create Account
                 </button>
                 <button
                   type="button"
                   onClick={() => setCreateLoginStaff(null)}
-                  className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl py-2.5 text-xs transition-all duration-200 border border-slate-700 cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-outline py-2.5 text-xs cursor-pointer"
                 >
                   Cancel
                 </button>

@@ -424,29 +424,29 @@ export default function LiveAssignmentsTrackerPage() {
 
                       {/* Score Breakdown lists */}
                       {breakdownObj && (
-                        <div className="bg-slate-950/60 border border-slate-800 p-4 rounded-xl space-y-3">
+                        <div className="bg-[var(--glass-bg)] border border-[var(--glass-border)] p-4 rounded-xl space-y-3">
                           {breakdownObj.override ? (
                             <div>
-                              <p className="text-xs text-amber-400 font-semibold">Supervisor Manual Override</p>
-                              <p className="text-xs text-slate-400 mt-1 italic">
+                              <p className="text-xs text-amber-500 font-semibold">Supervisor Manual Override</p>
+                              <p className="text-xs text-[var(--foreground)] opacity-70 mt-1 italic">
                                 &quot;{breakdownObj.reason}&quot;
                               </p>
                             </div>
                           ) : (
                             <div>
-                              <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Candidates Score Logs</h4>
-                              <div className="divide-y divide-slate-900">
+                              <h4 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-2">Candidates Score Logs</h4>
+                              <div className="divide-y divide-[var(--glass-border)]">
                                 {breakdownObj.candidates?.map((cand) => (
                                   <div key={cand.id} className="py-2 flex items-center justify-between gap-4 text-xs">
-                                    <span className={`font-medium ${cand.id === breakdownObj.winnerId ? 'text-indigo-400 font-bold' : 'text-slate-400'}`}>
+                                    <span className={`font-medium ${cand.id === breakdownObj.winnerId ? 'text-hospital-blue font-bold' : 'text-[var(--foreground)] opacity-80'}`}>
                                       {cand.name} {cand.id === breakdownObj.winnerId && '🏆'}
                                     </span>
-                                    <div className="flex gap-4 font-mono text-[10px] text-slate-500">
+                                    <div className="flex gap-4 font-mono text-[10px] text-[var(--foreground)] opacity-60">
                                       <span>Qual: {cand.scores.qualification}</span>
                                       <span>Avail: {cand.scores.availability}</span>
                                       <span>Wkld: {cand.scores.workload.toFixed(0)}</span>
                                       <span>Shift: {cand.scores.shiftCoherence.toFixed(0)}</span>
-                                      <span className="font-bold text-slate-300">Total: {cand.scores.total.toFixed(0)}</span>
+                                      <span className="font-bold text-[var(--foreground)]">Total: {cand.scores.total.toFixed(0)}</span>
                                     </div>
                                   </div>
                                 ))}
@@ -466,17 +466,17 @@ export default function LiveAssignmentsTrackerPage() {
 
       {/* Override Dialog Modal */}
       {overrideModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-4">Manual Routing Override</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-sm px-4">
+          <div className="w-full max-w-md clay-card p-6 shadow-2xl">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Manual Routing Override</h3>
             
             <form onSubmit={handleSubmitOverride} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Assign Candidate</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Assign Candidate</label>
                 <select
                   value={overrideModal.staffId}
                   onChange={(e) => setOverrideModal({ ...overrideModal, staffId: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm cursor-pointer"
                 >
                   <option value="">-- Choose Technologist --</option>
                   {staffList.map((s) => (
@@ -488,13 +488,13 @@ export default function LiveAssignmentsTrackerPage() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Override Reason</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Override Reason</label>
                 <textarea
                   value={overrideModal.reason}
                   onChange={(e) => setOverrideModal({ ...overrideModal, reason: e.target.value })}
                   placeholder="Explain why the automated assignment is bypassed..."
                   rows={3}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                 />
               </div>
 

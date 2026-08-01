@@ -131,7 +131,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-2">
               Username
             </label>
             <input
@@ -139,12 +139,12 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your username"
-              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-slate-500"
+              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-2">
               Password
             </label>
             <input
@@ -152,7 +152,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-slate-500"
+              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
             />
           </div>
 
@@ -162,9 +162,9 @@ export default function LoginPage() {
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-800 bg-slate-950/50 text-hospital-blue focus:ring-hospital-blue/20 focus:ring-offset-slate-900"
+                className="h-4 w-4 rounded border-[var(--glass-border)] bg-[var(--glass-bg)] text-hospital-blue focus:ring-hospital-blue/20"
               />
-              <span className="text-xs text-slate-400 font-medium">Remember me</span>
+              <span className="text-xs text-[var(--foreground)] opacity-70 font-medium">Remember me</span>
             </label>
           </div>
 

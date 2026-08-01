@@ -409,42 +409,42 @@ export default function EmergencyTriageDashboard() {
                   value={patientIdentifier}
                   onChange={(e) => setPatientIdentifier(e.target.value)}
                   placeholder="e.g. PT-40912"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Location (ER Bay / Triage space)</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Location (ER Bay / Triage space)</label>
                 <input
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   placeholder="e.g. ED-BAY-3"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Request Type (Diagnostic target)</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Request Type (Diagnostic target)</label>
                 <input
                   type="text"
                   value={requestType}
                   onChange={(e) => setRequestType(e.target.value)}
                   placeholder="e.g. CT Brain w/o contrast"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Requested Modality</label>
+                  <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Requested Modality</label>
                   <select
                     value={requestedModality}
                     onChange={(e) => setRequestedModality(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white"
+                    className="w-full clay-input px-3 py-2.5 text-sm cursor-pointer"
                   >
                     <option value="CT">CT Scan</option>
                     <option value="MRI">MRI</option>
@@ -455,11 +455,11 @@ export default function EmergencyTriageDashboard() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Triage Priority</label>
+                  <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Triage Priority</label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as 'Critical' | 'High' | 'Normal')}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white"
+                    className="w-full clay-input px-3 py-2.5 text-sm cursor-pointer"
                   >
                     <option value="Normal">Normal</option>
                     <option value="High">High</option>
@@ -469,12 +469,12 @@ export default function EmergencyTriageDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Clinical Notes</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Clinical Notes</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional clinical details..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-rose-500 text-white h-20 resize-none"
+                  className="w-full clay-input px-4 py-2.5 text-sm h-20 resize-none"
                 />
               </div>
 

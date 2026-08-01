@@ -353,30 +353,30 @@ export default function SupervisorDashboard() {
                       let barColor = 'bg-indigo-500';
                       if (u.utilizationRate >= 90) barColor = 'bg-rose-500';
                       else if (u.utilizationRate >= 70) barColor = 'bg-amber-500';
-                      else if (u.utilizationRate < 10) barColor = 'bg-slate-700';
+                      else if (u.utilizationRate < 10) barColor = 'bg-slate-400';
 
                       return (
-                        <div key={u.technologistId} className="p-4 bg-slate-950/40 border border-slate-900 rounded-xl space-y-3">
+                        <div key={u.technologistId} className="p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-xl space-y-3">
                           <div className="flex justify-between items-center">
                             <div>
-                              <span className="text-sm font-bold text-white">{u.name}</span>
-                              <span className="ml-2 text-[10px] text-slate-400 bg-slate-900 px-2 py-0.5 rounded">
+                              <span className="text-sm font-bold text-[var(--foreground)]">{u.name}</span>
+                              <span className="ml-2 text-[10px] clay-badge-neutral px-2 py-0.5 rounded">
                                 {u.availability}
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-white">
-                              {u.utilizationRate}% <span className="text-[10px] font-normal text-slate-400">utilization</span>
+                            <span className="text-xs font-bold text-[var(--foreground)]">
+                              {u.utilizationRate}% <span className="text-[10px] font-normal text-[var(--foreground)] opacity-70">utilization</span>
                             </span>
                           </div>
 
                           {/* Detail counts */}
-                          <div className="flex justify-between items-center text-[11px] text-slate-400">
+                          <div className="flex justify-between items-center text-[11px] text-[var(--foreground)] opacity-70">
                             <span>Shift: {u.activeShiftName} ({u.shiftMinutes} min)</span>
                             <span>Procedures: {u.procedureMinutes} min</span>
                           </div>
 
                           {/* Progress bar */}
-                          <div className="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                          <div className="h-1.5 w-full bg-[var(--glass-border)] rounded-full overflow-hidden">
                             <div className={`h-full ${barColor} rounded-full`} style={{ width: `${Math.min(100, u.utilizationRate)}%` }} />
                           </div>
                         </div>
@@ -386,9 +386,9 @@ export default function SupervisorDashboard() {
                 </div>
 
                 {/* Modality Volume Distribution Grid */}
-                <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-                  <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                    <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="clay-card p-6">
+                  <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 flex items-center gap-2">
+                    <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 3.055A9.003 9.003 0 1020.945 13H11V3.055z" />
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" />
                     </svg>
@@ -397,85 +397,81 @@ export default function SupervisorDashboard() {
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     {/* Daily */}
-                    <div className="p-4 bg-slate-950/40 border border-slate-900 rounded-xl space-y-3">
-                      <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Daily Volume (24h)</h4>
-                      <div className="space-y-2">
+                    <div className="p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-xl space-y-3">
+                      <h4 className="text-xs font-bold text-hospital-blue uppercase tracking-wider">Daily Volume (24h)</h4>
+                      <div className="space-y-2 text-[var(--foreground)]">
                         <div className="flex justify-between text-xs">
                           <span>CT Scanner</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.daily.CT ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.daily.CT ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>MRI Suite</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.daily.MRI ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.daily.MRI ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>X-Ray Room</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.daily.X_RAY ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.daily.X_RAY ?? 0}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Weekly */}
-                    <div className="p-4 bg-slate-950/40 border border-slate-900 rounded-xl space-y-3">
-                      <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Weekly Volume (7d)</h4>
-                      <div className="space-y-2">
+                    <div className="p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-xl space-y-3">
+                      <h4 className="text-xs font-bold text-hospital-blue uppercase tracking-wider">Weekly Volume (7d)</h4>
+                      <div className="space-y-2 text-[var(--foreground)]">
                         <div className="flex justify-between text-xs">
                           <span>CT Scanner</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.weekly.CT ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.weekly.CT ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>MRI Suite</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.weekly.MRI ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.weekly.MRI ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>X-Ray Room</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.weekly.X_RAY ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.weekly.X_RAY ?? 0}</span>
                         </div>
                       </div>
                     </div>
 
                     {/* Monthly */}
-                    <div className="p-4 bg-slate-950/40 border border-slate-900 rounded-xl space-y-3">
-                      <h4 className="text-xs font-bold text-indigo-400 uppercase tracking-wider">Monthly Volume (30d)</h4>
-                      <div className="space-y-2">
+                    <div className="p-4 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-xl space-y-3">
+                      <h4 className="text-xs font-bold text-hospital-blue uppercase tracking-wider">Monthly Volume (30d)</h4>
+                      <div className="space-y-2 text-[var(--foreground)]">
                         <div className="flex justify-between text-xs">
                           <span>CT Scanner</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.monthly.CT ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.monthly.CT ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>MRI Suite</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.monthly.MRI ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.monthly.MRI ?? 0}</span>
                         </div>
                         <div className="flex justify-between text-xs">
                           <span>X-Ray Room</span>
-                          <span className="font-bold text-white">{kpis?.modalityVolume.monthly.X_RAY ?? 0}</span>
+                          <span className="font-bold">{kpis?.modalityVolume.monthly.X_RAY ?? 0}</span>
                         </div>
                       </div>
                     </div>
                   </div>
                 </div>
-
               </div>
 
-              {/* Right Column: Reports and Ticker */}
-              <div className="lg:col-span-1 space-y-8">
+              {/* Sidebar Right Column */}
+              <div className="space-y-8">
                 
-                {/* Executive Report compiler and list */}
-                <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 space-y-6">
-                  <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                      <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                      </svg>
-                      KPI Reports
-                    </h2>
-                  </div>
+                {/* Reports Console Quick Access */}
+                <div className="clay-card p-6">
+                  <h2 className="text-lg font-bold text-[var(--foreground)] mb-4 flex items-center gap-2">
+                    <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Operational Reports
+                  </h2>
 
-                  {/* Compile CTA */}
                   <button
                     onClick={handleCompileReport}
                     disabled={isCompiling}
-                    className="w-full py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-600 font-bold text-xs uppercase tracking-wider rounded-xl transition-all duration-200 flex items-center justify-center gap-2 shadow-lg shadow-indigo-650/20 text-white"
+                    className="w-full mb-4 clay-btn clay-btn-primary py-2.5 text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2"
                   >
                     {isCompiling ? (
                       <>
@@ -490,23 +486,21 @@ export default function SupervisorDashboard() {
                     )}
                   </button>
 
-                  {/* Historical Reports list */}
-                  <div className="space-y-3 max-h-[300px] overflow-y-auto pr-1">
-                    <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider">Compiled History</h3>
+                  <div className="space-y-3">
                     {reports.length === 0 ? (
-                      <p className="text-xs text-slate-500 italic py-4 text-center">No reports compiled yet</p>
+                      <p className="text-xs text-[var(--foreground)] opacity-50 italic py-4 text-center">No reports generated yet</p>
                     ) : (
-                      reports.map((r) => (
-                        <div key={r.id} className="p-3 bg-slate-950/40 border border-slate-900 rounded-lg flex items-center justify-between text-xs">
+                      reports.slice(0, 4).map((r) => (
+                        <div key={r.id} className="p-3 bg-[var(--glass-bg)] border border-[var(--glass-border)] rounded-lg flex items-center justify-between text-xs">
                           <div className="space-y-0.5">
-                            <p className="font-bold text-white truncate max-w-[150px]">{r.name}</p>
-                            <p className="text-[10px] text-slate-400">
+                            <p className="font-bold text-[var(--foreground)] truncate max-w-[150px]">{r.name}</p>
+                            <p className="text-[10px] text-[var(--foreground)] opacity-60">
                               {new Date(r.createdAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                             </p>
                           </div>
                           <button
                             onClick={() => handleDownload(r.id, r.name)}
-                            className="p-2 bg-slate-800 hover:bg-indigo-900 border border-slate-700 hover:border-indigo-650 rounded text-[10px] font-bold tracking-wider text-slate-300 hover:text-white transition-all duration-150"
+                            className="clay-btn clay-btn-outline text-[10px] px-2 py-1 font-bold"
                           >
                             Download
                           </button>
@@ -517,15 +511,15 @@ export default function SupervisorDashboard() {
                 </div>
 
                 {/* Live Trauma Ticker */}
-                <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-                  <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                <div className="clay-card p-6">
+                  <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping" />
                     Live Trauma Tickers
                   </h2>
 
                   <div className="space-y-4">
                     {emergencies.filter(r => r.status !== 'Completed').length === 0 ? (
-                      <p className="text-xs text-slate-500 italic py-6 text-center">No active trauma cases</p>
+                      <p className="text-xs text-[var(--foreground)] opacity-50 italic py-6 text-center">No active trauma cases</p>
                     ) : (
                       emergencies
                         .filter(r => r.status !== 'Completed')
@@ -533,13 +527,13 @@ export default function SupervisorDashboard() {
                         .map(req => {
                           const elapsedSeconds = Math.max(0, Math.floor((new Date().getTime() - new Date(req.createdAt).getTime()) / 1000));
                           
-                          let cardColor = 'bg-slate-950/40 border-slate-900';
+                          let cardColor = 'bg-[var(--glass-bg)] border-[var(--glass-border)]';
                           if (req.triagePriority === 1 && !req.isAcknowledged) {
                             cardColor = elapsedSeconds >= 90 
-                              ? 'bg-red-950/20 border-red-500 animate-pulse'
+                              ? 'bg-rose-500/10 border-rose-500 animate-pulse'
                               : elapsedSeconds >= 30 
-                              ? 'bg-amber-950/20 border-amber-500'
-                              : 'bg-slate-950/40 border-slate-800';
+                              ? 'bg-amber-500/10 border-amber-500'
+                              : 'bg-[var(--glass-bg)] border-[var(--glass-border)]';
                           }
 
                           return (
@@ -547,19 +541,19 @@ export default function SupervisorDashboard() {
                               <div className="flex justify-between items-start">
                                 <div>
                                   <span className={`text-[10px] font-extrabold px-1.5 py-0.5 rounded ${
-                                    req.triagePriority === 1 ? 'bg-rose-500 text-white' : 'bg-slate-800 text-slate-300'
+                                    req.triagePriority === 1 ? 'clay-badge-danger' : 'clay-badge-neutral'
                                   }`}>
                                     Priority {req.triagePriority}
                                   </span>
-                                  <span className="ml-2 text-xs font-semibold text-white">Patient {req.patientId}</span>
+                                  <span className="ml-2 text-xs font-semibold text-[var(--foreground)]">Patient {req.patientId}</span>
                                 </div>
-                                <span className="text-[10px] text-slate-500 font-mono">
+                                <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono">
                                   {Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s elapsed
                                 </span>
                               </div>
 
                               <div className="flex justify-between items-center text-xs">
-                                <span className="text-slate-400">Loc: {req.location}</span>
+                                <span className="text-[var(--foreground)] opacity-70">Loc: {req.location}</span>
                                 <span className="text-indigo-400 font-semibold">{req.modality}</span>
                               </div>
                             </div>

@@ -356,17 +356,17 @@ export default function LeaveModule() {
         </div>
       )}
 
-      {/* Requests List Tab */}
+      {/* List Tab */}
       {activeTab === 'list' && (
         <div className="overflow-x-auto">
           {loading && requests.length === 0 ? (
-            <p className="text-xs text-slate-400 animate-pulse">Loading leave requests...</p>
+            <p className="text-xs text-[var(--foreground)] opacity-70 animate-pulse">Loading leave requests...</p>
           ) : requests.length === 0 ? (
-            <p className="text-xs text-slate-400 py-4">No leave requests found.</p>
+            <p className="text-xs text-[var(--foreground)] opacity-70 py-4">No leave requests found.</p>
           ) : (
-            <table className="w-full text-left border-collapse text-xs text-slate-300">
+            <table className="w-full text-left border-collapse text-xs text-[var(--foreground)]">
               <thead>
-                <tr className="border-b border-slate-800 text-slate-500 font-bold uppercase tracking-wider">
+                <tr className="border-b border-[var(--glass-border)] text-[var(--foreground)] opacity-70 font-bold uppercase tracking-wider">
                   <th className="pb-3 pr-4">Clinician</th>
                   <th className="pb-3 pr-4">Department</th>
                   <th className="pb-3 pr-4">Leave Period</th>
@@ -381,30 +381,30 @@ export default function LeaveModule() {
                   const startStr = new Date(req.startDate).toLocaleDateString();
                   const endStr = new Date(req.endDate).toLocaleDateString();
                   return (
-                    <tr key={req.id} className="border-b border-slate-900/60 hover:bg-slate-900/20 transition">
-                      <td className="py-3 pr-4 font-semibold text-white">
+                    <tr key={req.id} className="border-b border-[var(--glass-border)] hover:bg-[var(--glass-bg)] transition">
+                      <td className="py-3 pr-4 font-semibold text-[var(--foreground)]">
                         {req.staff?.firstName} {req.staff?.lastName}
                       </td>
-                      <td className="py-3 pr-4 text-slate-400">
+                      <td className="py-3 pr-4 text-[var(--foreground)] opacity-70">
                         {req.staff?.department?.name || 'Unassigned'}
                       </td>
                       <td className="py-3 pr-4 font-medium">
                         {startStr} - {endStr}
                       </td>
                       <td className="py-3 pr-4">
-                        <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400 text-[10px]">
+                        <span className="px-2 py-0.5 rounded clay-badge-neutral text-[10px]">
                           {req.leaveType?.name || 'Annual'}
                         </span>
                       </td>
-                      <td className="py-3 pr-4 text-slate-400 italic max-w-[150px] truncate" title={req.reason || ''}>
+                      <td className="py-3 pr-4 text-[var(--foreground)] opacity-70 italic max-w-[150px] truncate" title={req.reason || ''}>
                         {req.reason || 'Not specified'}
                       </td>
                       <td className="py-3 pr-4">
                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          req.status === 'Approved' ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400' :
-                          req.status === 'Rejected' ? 'bg-rose-500/10 border border-rose-500/20 text-rose-400' :
-                          req.status === 'Pending Review' ? 'bg-amber-500/10 border border-amber-500/20 text-amber-400' :
-                          'bg-sky-500/10 border border-sky-500/20 text-sky-400'
+                          req.status === 'Approved' ? 'clay-badge-success' :
+                          req.status === 'Rejected' ? 'clay-badge-danger' :
+                          req.status === 'Pending Review' ? 'clay-badge-warning' :
+                          'clay-badge-info'
                         }`}>
                           {req.status}
                         </span>
@@ -415,7 +415,7 @@ export default function LeaveModule() {
                             <button
                               disabled={loading}
                               onClick={() => handleTransitionStatus(req.id, 'review')}
-                              className="px-2.5 py-1 rounded bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500/25 transition text-[10px] font-bold cursor-pointer"
+                              className="clay-btn clay-btn-outline text-[10px] px-2.5 py-1 text-amber-600"
                             >
                               Review
                             </button>
@@ -425,14 +425,14 @@ export default function LeaveModule() {
                               <button
                                 disabled={loading}
                                 onClick={() => handleTransitionStatus(req.id, 'approve')}
-                                className="px-2.5 py-1 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 transition text-[10px] font-bold cursor-pointer"
+                                className="clay-btn clay-btn-success text-[10px] px-2.5 py-1"
                               >
                                 Approve
                               </button>
                               <button
                                 disabled={loading}
                                 onClick={() => handleTransitionStatus(req.id, 'reject')}
-                                className="px-2.5 py-1 rounded bg-rose-500/15 border border-rose-500/30 text-rose-400 hover:bg-rose-500/25 transition text-[10px] font-bold cursor-pointer"
+                                className="clay-btn clay-btn-danger text-[10px] px-2.5 py-1"
                               >
                                 Reject
                               </button>
@@ -454,39 +454,39 @@ export default function LeaveModule() {
 
       {/* New Request Tab */}
       {activeTab === 'request' && (
-        <form onSubmit={handleSubmit} className="max-w-md bg-slate-950/40 rounded-xl border border-slate-800 p-6 flex flex-col gap-4">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider border-b border-slate-800 pb-2">
+        <form onSubmit={handleSubmit} className="max-w-md clay-card p-6 flex flex-col gap-4">
+          <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider border-b border-[var(--glass-border)] pb-2">
             Submit Time-Off Request
           </h3>
           
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-widest">
               Start Date
             </label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-hospital-blue transition"
+              className="w-full clay-input p-2.5 text-xs text-[var(--foreground)]"
               required
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-widest">
               End Date
             </label>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-hospital-blue transition"
+              className="w-full clay-input p-2.5 text-xs text-[var(--foreground)]"
               required
             />
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+            <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-widest">
               Reason / Notes
             </label>
             <textarea

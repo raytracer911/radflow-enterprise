@@ -618,51 +618,51 @@ export default function OperatingTheatreScheduler() {
 
             <form onSubmit={handleBookCase} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Patient ID</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Patient ID</label>
                 <input
                   type="text"
                   value={patientId}
                   onChange={(e) => setPatientId(e.target.value)}
                   placeholder="e.g. PT-30911"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-sans"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Procedure Name</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Procedure Name</label>
                 <input
                   type="text"
                   value={procedureName}
                   onChange={(e) => setProcedureName(e.target.value)}
                   placeholder="e.g. Laparoscopic Cholecystectomy"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-sans"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Theatre Room</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Theatre Room</label>
                 <input
                   type="text"
                   value={theatreRoom}
                   onChange={(e) => setTheatreRoom(e.target.value)}
                   placeholder="e.g. OR-Room-3"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-sans"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Duration (min)</label>
+                  <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Duration (min)</label>
                   <input
                     type="number"
                     value={durationMinutes}
                     onChange={(e) => setDurationMinutes(Number(e.target.value))}
                     min={15}
                     max={360}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-mono"
+                    className="w-full clay-input px-3 py-2.5 text-sm font-mono"
                     required
                   />
                 </div>
