@@ -1,6 +1,14 @@
 import { customFetch } from '../utils/offlineFetch';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+const getApiBaseUrl = () => {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl) return envUrl;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname || 'localhost';
+    return `http://${host}:3001/api/v1`;
+  }
+  return 'http://localhost:3001/api/v1';
+};
 
 export interface ApiResponse<T = any> {
   success: boolean;
@@ -22,7 +30,7 @@ const request = async <T>(method: string, endpoint: string, body?: any): Promise
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const url = `${API_BASE_URL}${endpoint}`;
+  const url = `${getApiBaseUrl()}${endpoint}`;
   
   try {
     const res = await customFetch(url, {

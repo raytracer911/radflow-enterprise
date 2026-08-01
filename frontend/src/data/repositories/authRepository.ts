@@ -1,6 +1,14 @@
 import { User } from '../../domain/models/user';
 
-const API_URL = `${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1'}/auth`;
+const getAuthApiUrl = () => {
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl) return `${envUrl}/auth`;
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname || 'localhost';
+    return `http://${host}:3001/api/v1/auth`;
+  }
+  return 'http://localhost:3001/api/v1/auth';
+};
 
 export interface LoginResult {
   accessToken: string;
@@ -11,7 +19,7 @@ export interface LoginResult {
 export const authRepository = {
   login: async (username: string, passwordHash: string): Promise<LoginResult> => {
     try {
-      const response = await fetch(`${API_URL}/login`, {
+      const response = await fetch(`${getAuthApiUrl()}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password: passwordHash }),
@@ -83,7 +91,7 @@ export const authRepository = {
   logout: async (accessToken: string | null, refreshToken: string): Promise<void> => {
     if (refreshToken && !refreshToken.startsWith('mock-')) {
       try {
-        await fetch(`${API_URL}/logout`, {
+        await fetch(`${getAuthApiUrl()}/logout`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -104,7 +112,7 @@ export const authRepository = {
       return { accessToken: newAccessToken, refreshToken: newRefreshToken, user: null as any };
     }
 
-    const response = await fetch(`${API_URL}/refresh`, {
+    const response = await fetch(`${getAuthApiUrl()}/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }),
