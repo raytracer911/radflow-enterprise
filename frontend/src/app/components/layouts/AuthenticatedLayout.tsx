@@ -1,0 +1,413 @@
+import React, { useEffect, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import { useAuthStore } from '@/store/authStore';
+import { useNotificationStore } from '@/store/notificationStore';
+import { useWebSockets } from '@/utils/useWebSockets';
+import { requestPwaPermissions } from '@/utils/pwaPermissions';
+import NotificationCenter from '@/app/components/NotificationCenter';
+import { useAlertAudio } from '@/utils/useAlertAudio';
+import { useTheme } from '@/context/ThemeContext';
+
+interface AuthenticatedLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, logout, initializeAuth } = useAuthStore();
+  
+  // Call useWebSockets hook to listen to real-time events
+  useWebSockets();
+
+  const { isAlarmActive, stopAllAlerts } = useAlertAudio();
+
+  const {
+    unreadCount,
+    fetchNotifications,
+  } = useNotificationStore();
+
+  const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const { toggleTheme, theme } = useTheme();
+
+  // Authenticate user on load
+  useEffect(() => {
+    initializeAuth();
+    if (typeof window !== 'undefined' && localStorage.getItem('access_token')) {
+      requestPwaPermissions().catch((err) => console.warn('PWA Permissions request failed:', err));
+    }
+  }, [initializeAuth]);
+
+  // Detect if active session is a stale mock token while backend is online
+  useEffect(() => {
+    const checkStaleMockSession = async () => {
+      if (typeof window === 'undefined') return;
+      const token = localStorage.getItem('access_token');
+      if (token && token.startsWith('mock-')) {
+        try {
+          const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+          const healthUrl = `${API_URL}/health`;
+          const res = await fetch(healthUrl);
+          if (res.ok) {
+            console.warn('[AuthenticatedLayout] Backend is online, but active session is a mock session. Logging out...');
+            await logout();
+            router.push('/login');
+          }
+        } catch {
+          // Backend is offline, keep using mock session safely
+        }
+      }
+    };
+    if (user) {
+      checkStaleMockSession();
+    }
+  }, [user, logout, router]);
+
+  // Load user notifications
+  useEffect(() => {
+    if (user) {
+      fetchNotifications();
+    }
+  }, [user, fetchNotifications]);
+
+  // Handle redirect if not logged in
+  useEffect(() => {
+    if (!user && !localStorage.getItem('access_token')) {
+      router.push('/login');
+    }
+  }, [user, router]);
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-white font-sans">
+        <div className="flex flex-col items-center gap-3">
+          <svg className="animate-spin h-8 w-8 text-hospital-blue" fill="none" viewBox="0 0 24 24">
+            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+          </svg>
+          <span className="text-sm font-semibold text-[var(--foreground)] opacity-70">Loading Clinical Session...</span>
+        </div>
+      </div>
+    );
+  }
+
+  const handleLogout = async () => {
+    await logout();
+    router.push('/login');
+  };
+
+
+
+  const role = user?.role || (user?.roles && user.roles[0]) || 'Staff';
+
+  const isRouteAllowed = (path: string): boolean => {
+    if (role === 'Administrator') return true;
+
+    const normalized = path === '/' ? '/' : path.replace(/\/$/, '');
+    if (['/', '/profile', '/notifications'].includes(normalized)) return true;
+
+    // Staff navigation limits (Section 20 / Section 27)
+    if (role === 'Staff') {
+      return ['/assignments/my', '/shifts/my', '/leave', '/dashboard/radiographer'].includes(normalized);
+    }
+
+    // Supervisor navigation limits (Section 19 / Section 23)
+    if (role === 'Supervisor') {
+      return ['/staff', '/shifts', '/leave', '/assignments', '/reports', '/analytics', '/dashboard/supervisor'].includes(normalized);
+    }
+
+    const routePermissionMap: Record<string, string> = {
+      '/staff': 'staff.view',
+      '/users': 'user.edit',
+      '/shifts': 'shift.view',
+      '/leave': 'leave.view',
+      '/assignments': 'assignment.view',
+      '/emergency': 'emergency.view',
+      '/scheduler': 'theatre.view',
+      '/carm': 'carm.view',
+      '/reports': 'report.view',
+      '/analytics': 'analytics.view',
+      '/audit': 'audit.view',
+      '/config': 'config.view',
+      '/backup': 'backup.view',
+      '/dashboard/health': 'config.view'
+    };
+
+    const reqPerm = routePermissionMap[normalized];
+    if (reqPerm) {
+      return user.permissions?.includes(reqPerm) ?? false;
+    }
+
+    return false;
+  };
+
+  const getNavLinks = () => {
+    const allLinks = [
+      { name: 'Core Dashboard', path: '/', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z' },
+      { name: 'My Assignments', path: '/assignments/my', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
+      { name: 'My Schedule', path: '/shifts/my', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+      { name: 'Staff Registry', path: '/staff', icon: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z' },
+      { name: 'Users Control', path: '/users', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z' },
+      { name: 'Shifts Planner', path: '/shifts', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
+      { name: 'Leaves Control', path: '/leave', icon: 'M12 7H7.5a2.5 2.5 0 000 5H12M12 7v5m0-5V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
+      { name: 'Assignments Grid', path: '/assignments', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
+      { name: 'ED Trauma Board', path: '/emergency', icon: 'M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' },
+      { name: 'Theatre Suite', path: '/scheduler', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
+      { name: 'C-Arm Logistics', path: '/carm', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
+      { name: 'Reports Console', path: '/reports', icon: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+      { name: 'Analytics Board', path: '/analytics', icon: 'M16 8v8m-4-5v5m-4-2v2M2 4h20v16H2V4z' },
+      { name: 'Audit Ledger', path: '/audit', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+      { name: 'Configurations', path: '/config', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
+      { name: 'Backups Lock', path: '/backup', icon: 'M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z' },
+      { name: 'Infrastructure Panel', path: '/dashboard/health', icon: 'M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z' },
+      { name: 'Notifications', path: '/notifications', icon: 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9' },
+      { name: 'My Profile', path: '/profile', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z' },
+    ];
+
+    if (role === 'Administrator') {
+      return allLinks.filter(l => l.path !== '/assignments/my' && l.path !== '/shifts/my');
+    }
+
+    if (role === 'Supervisor') {
+      const supervisorAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/reports', '/analytics', '/profile', '/notifications'];
+      return allLinks.filter(l => supervisorAllowedPaths.includes(l.path));
+    }
+
+    if (role === 'Staff') {
+      const staffAllowedPaths = ['/', '/assignments/my', '/shifts/my', '/notifications', '/leave', '/profile'];
+      return allLinks.filter(l => staffAllowedPaths.includes(l.path));
+    }
+
+    return allLinks.filter(link => isRouteAllowed(link.path));
+  };
+
+  const navLinks = getNavLinks();
+  const bottomNavLinks = navLinks.slice(0, 5);
+  const isAllowed = isRouteAllowed(pathname);
+
+  return (
+    <div className="flex h-screen bg-[var(--background)] text-[var(--foreground)] font-sans overflow-hidden transition-colors duration-300">
+      {/* Sidebar Navigation */}
+      <aside className="hidden md:flex md:w-64 md:flex-col border-r border-[var(--glass-border)] bg-[var(--clay-bg)] backdrop-blur-md">
+        {/* Brand Block */}
+        <div className="flex h-16 items-center gap-3 px-6 border-b border-[var(--glass-border)] select-none">
+          <div className="h-8 w-8 rounded-lg bg-hospital-blue flex items-center justify-center shadow-lg shadow-hospital-blue/20">
+            <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <span className="font-extrabold tracking-tight text-[var(--foreground)]">RADFLOW</span>
+        </div>
+
+        {/* Links Navigation */}
+        <nav className="flex-1 space-y-1.5 px-4 py-6 overflow-y-auto">
+          {navLinks.map((link) => {
+            const isActive = pathname === link.path;
+            return (
+              <button
+                key={link.path}
+                onClick={() => router.push(link.path)}
+                className={`w-full flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  isActive
+                    ? 'clay-btn clay-btn-primary text-white shadow-md'
+                    : 'text-[var(--foreground)] opacity-70 hover:bg-slate-800/30 hover:text-[var(--foreground)] hover:opacity-100'
+                }`}
+              >
+                <svg
+                  className={`h-5 w-5 ${isActive ? 'text-white' : 'text-[var(--foreground)] opacity-70'}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={link.icon} />
+                </svg>
+                {link.name}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* User Stats Card */}
+        <div className="p-4 border-t border-[var(--glass-border)] bg-[var(--background)]/20">
+          <div className="flex items-center gap-3 p-2 clay-input">
+            <div className="h-9 w-9 rounded-lg bg-hospital-blue/15 text-hospital-blue flex items-center justify-center font-bold">
+              {user.username.charAt(0).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-bold text-[var(--foreground)] truncate">{user.username}</div>
+              <div className="text-[10px] text-hospital-blue font-medium truncate">
+                {user.roles.join(', ')}
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Workspace Frame */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden pb-16 md:pb-0">
+        {/* Top Navbar */}
+        <header className="h-16 border-b border-[var(--glass-border)] bg-[var(--clay-bg)] backdrop-blur-md flex items-center justify-between px-6 z-40">
+          {/* Mobile hamburger placeholder / Title */}
+          <div className="flex items-center gap-3">
+            <span className="text-lg font-bold text-[var(--foreground)] tracking-tight">
+              Clinical Portal
+            </span>
+            {isAlarmActive && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white animate-pulse border border-rose-500 shadow-lg shadow-rose-600/30">
+                <span className="h-1.5 w-1.5 rounded-full bg-white animate-ping" />
+                Siren Active
+              </span>
+            )}
+          </div>
+
+          {/* Right Action tray */}
+          <div className="flex items-center gap-4">
+            {isAlarmActive && (
+              <button
+                onClick={stopAllAlerts}
+                className="bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-black px-3.5 py-1.5 rounded-lg transition-all shadow-lg shadow-rose-600/25 uppercase tracking-wider animate-bounce cursor-pointer"
+              >
+                Silence Siren
+              </button>
+            )}
+
+            
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all"
+            >
+              {theme === 'dark' ? (
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              ) : (
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              )}
+            </button>
+
+            {/* Global Search Button */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all"
+            >
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </button>
+
+            {/* Notifications Alert Bell */}
+            <button
+              onClick={() => setIsNotifOpen(true)}
+              className="relative p-2 text-[var(--foreground)] opacity-70 hover:text-white rounded-lg hover:bg-slate-800/50 transition-all duration-200"
+            >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {unreadCount > 0 && (
+                <span className="absolute top-1 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[9px] font-bold text-white ring-2 ring-slate-900 animate-pulse">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+
+            {/* Logout Button */}
+            <button
+              onClick={handleLogout}
+              className="clay-btn clay-btn-outline px-3 py-1.5 text-xs text-rose-500 hover:text-rose-600 font-bold"
+            >
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              Logout
+            </button>
+          </div>
+        </header>
+
+        {/* Content Viewport */}
+        <main className="flex-1 overflow-y-auto p-6 md:p-8 bg-[var(--background)]">
+          <div className="max-w-7xl mx-auto">
+            {isAllowed ? (
+              children
+            ) : (
+              <div className="max-w-md w-full clay-card p-8 text-center relative overflow-hidden backdrop-blur-md shadow-2xl mx-auto mt-12">
+                <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-rose-500/10 blur-3xl animate-pulse" />
+                <div className="h-16 w-16 bg-rose-500/10 border border-rose-500/20 rounded-full flex items-center justify-center mx-auto mb-6 text-rose-500">
+                  <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m0-6h.01M5.07 19h13.86c1.54 0 2.502-1.667 1.732-3L13.73 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.73 3z" />
+                  </svg>
+                </div>
+                <h2 className="text-xl font-extrabold text-[var(--foreground)] mb-2 uppercase tracking-wide">
+                  Access Denied: Unauthorised Request
+                </h2>
+                <p className="text-xs text-rose-400 font-mono mb-6 bg-rose-950/20 border border-rose-900/30 py-2.5 px-3 rounded-lg leading-relaxed">
+                  Security Policy: Section 20 Enforcement.
+                  <br />
+                  User: <strong className="text-[var(--foreground)]">@{user.username}</strong> ({role})
+                  <br />
+                  Route: <strong className="text-[var(--foreground)]">{pathname}</strong>
+                </p>
+                <p className="text-[var(--foreground)] opacity-70 text-sm mb-6 leading-relaxed">
+                  You do not have the required role assignment or granular permission claims context to access this business layer view.
+                </p>
+                <button
+                  onClick={() => router.push('/')}
+                  className="bg-hospital-blue hover:bg-sky-500 text-white font-semibold text-xs px-6 py-3 rounded-xl transition-all duration-200 shadow-lg shadow-hospital-blue/15 cursor-pointer uppercase tracking-wider"
+                >
+                  Return to Core Dashboard
+                </button>
+              </div>
+            )}
+          </div>
+        </main>
+      </div>
+
+      
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-[var(--glass-bg)] border-t border-[var(--glass-border)] backdrop-blur-xl z-50 flex items-center justify-around px-2 pb-safe">
+        {bottomNavLinks.map((link) => {
+          const isActive = pathname === link.path;
+          return (
+            <button
+              key={link.path}
+              onClick={() => router.push(link.path)}
+              className={`flex flex-col items-center justify-center w-full h-full space-y-1 transition-colors ${
+                isActive ? 'text-hospital-blue' : 'text-[var(--foreground)] opacity-60 hover:opacity-100'
+              }`}
+            >
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={link.icon} />
+              </svg>
+              <span className="text-[10px] font-semibold">{link.name}</span>
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Global Search Overlay Placeholder */}
+      {isSearchOpen && (
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[var(--background)]/80 backdrop-blur-sm">
+          <div className="w-full max-w-2xl clay-card p-4">
+            <div className="flex items-center gap-3 border-b border-[var(--glass-border)] pb-3">
+              <svg className="h-6 w-6 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input 
+                type="text" 
+                placeholder="Search staff, patients, shifts..." 
+                className="flex-1 bg-transparent text-[var(--foreground)] text-lg focus:outline-none"
+                autoFocus
+              />
+              <button onClick={() => setIsSearchOpen(false)} className="text-[var(--foreground)] opacity-50 hover:opacity-100 font-bold px-2">ESC</button>
+            </div>
+            <div className="py-8 text-center text-[var(--foreground)] opacity-50 text-sm">
+              Search results will appear here...
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Notifications Alerts Bar Drawer Panel */}
+      <NotificationCenter isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} />
+    </div>
+  );
+}

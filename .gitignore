@@ -1,0 +1,42 @@
+# Environment files & Secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+backend/.env
+backend/.env.local
+backend/.env.neon
+frontend/.env.local
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build & Dist output
+dist/
+**/dist/
+.next/
+**/.next/
+out/
+**/out/
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Local Portable DBs & Archives
+local-db/
+postgres.zip
+redis.zip
+dump.rdb
+*.rdb
+
+# Logs & Temporary Files
+*.log
+**/*.log
+coverage/
+**/coverage/
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

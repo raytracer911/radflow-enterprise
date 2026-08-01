@@ -1,0 +1,27 @@
+RADFLOW ENTERPRISE - WEEKLY SUMMARY REPORT
+Period: Sun Jun 21 2026 to Sat Jun 27 2026
+
+Domain,Metric Name,Value
+Workforce,Total Staff,1
+Workforce,Active Staff,1
+Workforce,Staff On Leave,0
+Workforce,Shift Compliance (%),0
+Workforce,Staff Utilization (%),0
+Assignment,Assignments Created,0
+Assignment,Assignments Accepted,0
+Assignment,Assignments Rejected,0
+Assignment,Assignments Completed,0
+Assignment,Success Rate (%),0
+Emergency,Total Emergencies,0
+Emergency,Avg Response Time (mins),0
+Emergency,Escalation Rate (%),0
+Emergency,Avg Completion Time (mins),0
+Theatre,Cases Scheduled,0
+Theatre,Delayed Procedures,0
+Theatre,Cancelled Procedures,0
+Theatre,Theatre Utilization (%),0
+Theatre,C-Arm Utilization (%),0
+Security,Notifications Delivered,0
+Security,Successful Logins,1
+Security,Failed Logins,0
+Security,Permission Violations,0

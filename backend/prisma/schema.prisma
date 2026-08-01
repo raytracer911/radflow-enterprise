@@ -1,0 +1,858 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+generator client_options {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                  String               @id @default(uuid()) @db.Uuid
+  username            String               @unique @db.VarChar(100)
+  email               String               @unique @db.VarChar(255)
+  passwordHash        String               @map("password_hash") @db.Text
+  roleId              String               @map("role_id") @db.Uuid
+  role                Role                 @relation(fields: [roleId], references: [id])
+  isActive            Boolean              @default(true) @map("is_active")
+  isLocked            Boolean              @default(false) @map("is_locked")
+  failedLoginAttempts Int                  @default(0) @map("failed_attempts")
+  accountLockedUntil  DateTime?            @map("account_locked_until") @db.Timestamp(6)
+  passwordChangedAt   DateTime             @default(now()) @map("password_changed_at") @db.Timestamp(6)
+  passwordHistory     String?              @map("password_history") @db.Text
+  lastLogin           DateTime?            @map("last_login_at") @db.Timestamp(6)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamp(6)
+  fcmToken            String?              @map("fcm_token") @db.VarChar(255)
+  soundEnabled        Boolean              @default(true) @map("sound_enabled")
+  vibrationEnabled    Boolean              @default(true) @map("vibration_enabled")
+  refreshTokens       RefreshToken[]
+
+  staffId             String?              @unique @map("staff_id") @db.Uuid
+  staff               Staff?               @relation("UserStaff", fields: [staffId], references: [id], onDelete: SetNull)
+  staffProfile        Staff?               @relation("StaffUser")
+  deletedAt           DateTime?            @map("deleted_at") @db.Timestamp(6)
+
+  staffShifts         StaffShift[]
+  approvedLeaves      LeaveRequest[]       @relation("ApprovedLeaves")
+  createdAssignments  Assignment[]         @relation("CreatedAssignments")
+  changedAssignmentHistories AssignmentHistory[] @relation("ChangedAssignmentHistories")
+  assignmentHistories AssignmentHistory[] @relation("AssignmentHistoriesUser")
+  emergencyRequests   EmergencyRequest[]   @relation("UserEmergencyRequests")
+  theatreRequests     TheatreRequest[]     @relation("UserTheatreRequests")
+  auditLogs           AuditLog[]           @relation("UserAuditLogs")
+  updatedConfigs      SystemConfig[]       @relation("UpdatedConfigs")
+  generatedReports    Report[]             @relation("GeneratedReports")
+  executedMigrations  MigrationHistory[]   @relation("ExecutedMigrations")
+  notifications       Notification[]       @relation("UserNotifications")
+  escalatedNotifications NotificationEscalation[] @relation("EscalatedNotifications")
+  notificationDevices NotificationDevice[] @relation("UserNotificationDevices")
+  escalationTrackings EscalationTracking[] @relation("TargetUserEscalations")
+  escalationEvents    EscalationEvent[]    @relation("TargetUserEscalationEvents")
+
+  @@index([roleId])
+  @@index([username])
+  @@index([email])
+  @@map("users")
+}
+
+model Role {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @unique @db.VarChar(100)
+  description     String?          @db.Text
+  isActive        Boolean          @default(true) @map("is_active")
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamp(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamp(6)
+  users           User[]
+  rolePermissions RolePermission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id              String           @id @default(uuid()) @db.Uuid
+  code            String           @unique @db.VarChar(100)
+  name            String           @db.VarChar(255)
+  module          String           @db.VarChar(100)
+  description     String?          @db.Text
+  isActive        Boolean          @default(true) @map("is_active")
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamp(6)
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @map("role_id") @db.Uuid
+  permissionId String     @map("permission_id") @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+  isActive     Boolean    @default(true) @map("is_active")
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamp(6)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model Department {
+  id             String          @id @default(uuid()) @db.Uuid
+  name           String          @db.VarChar(100)
+  description    String?         @db.Text
+  staff          Staff[]
+  shiftTemplates ShiftTemplate[] @relation("DepartmentShiftTemplates")
+  staffShifts    StaffShift[]    @relation("DepartmentStaffShifts")
+  analyticsAggregates AnalyticsAggregate[] @relation("DepartmentAnalyticsAggregates")
+
+  @@map("departments")
+}
+
+model Staff {
+  id                        String               @id @default(uuid()) @db.Uuid
+  employeeNumber            String               @unique @map("employee_number") @db.VarChar(50)
+  userId                    String?              @unique @map("user_id") @db.Uuid
+  user                      User?                @relation("StaffUser", fields: [userId], references: [id], onDelete: SetNull)
+  userProfile               User?                @relation("UserStaff")
+  firstName                 String               @map("first_name") @db.VarChar(100)
+  lastName                  String               @map("last_name") @db.VarChar(100)
+  mobileNumber              String               @map("mobile_number") @db.VarChar(50)
+  email                     String               @map("email") @db.VarChar(255)
+  departmentId              String               @map("department_id") @db.Uuid
+  department                Department           @relation(fields: [departmentId], references: [id])
+  employmentStatus          String               @map("employment_status") @db.VarChar(50)
+  isActive                  Boolean              @default(true) @map("is_active")
+  deletedAt                 DateTime?            @map("deleted_at") @db.Timestamp(6)
+  createdAt                 DateTime             @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Volume 13 parameters
+  designation               String?              @db.VarChar(100)
+  departmentName            String?              @map("department") @db.VarChar(100)
+  hireDate                  DateTime?            @map("hire_date") @db.Date
+
+  // Operational fields for clinical operational engines
+  status                    String               @default("Active") @db.VarChar(20) // Active, Retired, Suspended
+  availability              String               @default("Available") @db.VarChar(20) // Available, Busy, Break, Off Duty
+  lastProcedureCompletedAt  DateTime?            @map("last_procedure_completed_at") @db.Timestamp(6)
+  activeShiftId             String?              @map("active_shift_id") @db.Uuid
+  activeShift               Shift?               @relation(fields: [activeShiftId], references: [id], onDelete: SetNull)
+  maxActiveAssignments     Int                  @default(3) @map("max_active_assignments")
+  timezone                  String               @default("Asia/Riyadh") @map("timezone") @db.VarChar(100)
+  assignments               Assignment[]
+  leaveRequests             LeaveRequest[]
+  staffQualifications       StaffQualification[]
+  staffShifts               StaffShift[]
+  cArmRequests              CArmRequest[]
+
+  @@index([employeeNumber])
+  @@map("staff_members")
+}
+
+model Qualification {
+  id                 String               @id @default(uuid()) @db.Uuid
+  name               String               @unique @db.VarChar(100)
+  description        String?              @db.Text
+  code               String?              @unique @db.VarChar(50)
+  active             Boolean              @default(true) @map("is_active")
+  deletedAt          DateTime?            @map("deleted_at") @db.Timestamp(6)
+  staffQualifications StaffQualification[]
+
+  @@map("qualifications")
+}
+
+model StaffQualification {
+  id              String        @id @default(uuid()) @db.Uuid
+  staffId         String        @map("staff_id") @db.Uuid
+  qualificationId String        @map("qualification_id") @db.Uuid
+  assignedAt      DateTime      @default(now()) @map("assigned_at") @db.Timestamp(6)
+  validFrom       DateTime?     @default(now()) @map("valid_from") @db.Date
+  validTo         DateTime?     @map("valid_to") @db.Date
+  isActive        Boolean       @default(true) @map("is_active")
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamp(6)
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  qualification   Qualification @relation(fields: [qualificationId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, qualificationId])
+  @@map("staff_qualifications")
+}
+
+model Shift {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String   @db.VarChar(100)
+  startTime     DateTime @map("start_time") @db.Time(6)
+  endTime       DateTime @map("end_time") @db.Time(6)
+  durationHours Int      @map("duration_hours")
+  shiftType     String   @map("shift_type") @db.VarChar(50)
+  isSeasonal    Boolean  @default(false) @map("is_seasonal")
+  isRamadan     Boolean  @default(false) @map("is_ramadan")
+  notes         String?  @db.Text
+  timezone      String   @default("Asia/Riyadh") @map("timezone") @db.VarChar(100)
+  staffProfiles Staff[]
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  isActive      Boolean  @default(true) @map("is_active")
+  deletedAt     DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  staffShifts   StaffShift[]
+
+  @@map("shifts")
+}
+
+model Assignment {
+  id                 String              @id @default(uuid()) @db.Uuid
+  assignmentNumber   String              @unique @default(dbgenerated("'ASGN-' || substring(gen_random_uuid()::text, 1, 8)")) @map("assignment_number") @db.VarChar(50)
+  assignmentType     String              @map("assignment_type") @db.VarChar(50)
+  assignedStaffId    String?             @map("assigned_staff_id") @db.Uuid
+  staff              Staff?              @relation(fields: [assignedStaffId], references: [id], onDelete: Cascade)
+  priority           String              @db.VarChar(50)
+  status             String              @default("Created") @db.VarChar(50)
+  createdBy          String              @map("created_by") @db.Uuid
+  createdByUser      User                @relation("CreatedAssignments", fields: [createdBy], references: [id], onDelete: Cascade)
+  sourceType         String              @default("MANUAL") @map("source_type") @db.VarChar(50)
+  description        String?             @db.Text
+  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamp(6)
+  acceptedAt         DateTime?           @map("accepted_at") @db.Timestamp(6)
+  completedAt        DateTime?           @map("completed_at") @db.Timestamp(6)
+
+  // Compatibility fields
+  inProgressAt       DateTime?           @map("in_progress_at") @db.Timestamp(6)
+  assignmentTime     Int?                @map("assignment_time")
+  acceptanceTime     Int?                @map("acceptance_time")
+  completionTime     Int?                @map("completion_time")
+  escalationCount    Int                 @default(0) @map("escalation_count")
+  reassignmentCount  Int                 @default(0) @map("reassignment_count")
+  score              Float?
+  scoreBreakdown     String?             @map("score_breakdown") @db.Text
+
+  isActive           Boolean             @default(true) @map("is_active")
+  deletedAt          DateTime?           @map("deleted_at") @db.Timestamp(6)
+
+  theatreRequest      TheatreRequest?    @relation("TheatreRequestAssignment")
+  emergencyRequest    EmergencyRequest?  @relation("EmergencyRequestAssignment")
+  assignmentHistories AssignmentHistory[]
+
+  @@index([status])
+  @@index([priority])
+  @@index([assignmentNumber])
+  @@map("assignments")
+}
+
+model TheatreRequest {
+  id                  String        @id @default(uuid()) @db.Uuid
+  procedureName       String        @map("procedure_name") @db.VarChar(255)
+  theatreRoom         String        @map("theatre_room") @db.VarChar(100)
+  scheduledDatetime   DateTime      @map("scheduled_datetime") @db.Timestamp(6)
+  requestingUserId    String        @map("requesting_user_id") @db.Uuid
+  requestingUser      User          @relation("UserTheatreRequests", fields: [requestingUserId], references: [id])
+  status              String        @db.VarChar(50)
+  assignmentId        String?       @unique @map("assignment_id") @db.Uuid
+  assignment          Assignment?   @relation("TheatreRequestAssignment", fields: [assignmentId], references: [id], onDelete: SetNull)
+  createdAt           DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+  cArmRequests        CArmRequest[]
+
+  cArmRequired        Boolean       @default(false) @map("c_arm_required")
+  notes               String?       @db.Text
+
+  // Compatibility fields
+  patientId           String?       @map("patient_id") @db.VarChar(50)
+  location            String?       @db.VarChar(50)
+  modality            String?       @db.VarChar(50)
+  modalityId          String?       @map("modality_id") @db.Uuid
+  modalityRelation    Modality?     @relation(fields: [modalityId], references: [id])
+  durationMinutes     Int           @default(60) @map("duration_minutes")
+  countdownAlertFired Boolean?      @map("countdown_alert_fired")
+  scheduledTime       DateTime      @default(now()) @map("scheduled_time") @db.Timestamp(6)
+
+  isActive            Boolean       @default(true) @map("is_active")
+  deletedAt           DateTime?     @map("deleted_at") @db.Timestamp(6)
+
+  @@index([scheduledTime])
+  @@map("theatre_requests")
+}
+
+enum EmergencyPriority {
+  Critical
+  High
+  Normal
+}
+
+model EmergencyRequest {
+  id                  String            @id @default(uuid()) @db.Uuid
+  emergencyNumber     String            @unique @default(dbgenerated("'EMERG-' || substring(gen_random_uuid()::text, 1, 8)")) @map("emergency_number") @db.VarChar(50)
+  patientIdentifier   String            @map("patient_identifier") @db.VarChar(100)
+  requestingUserId    String            @map("requesting_user_id") @db.Uuid
+  requestingUser      User              @relation("UserEmergencyRequests", fields: [requestingUserId], references: [id])
+  urgencyLevel        String            @map("urgency_level") @db.VarChar(50)
+  status              String            @db.VarChar(50)
+  assignmentId        String?           @unique @map("assignment_id") @db.Uuid
+  assignment          Assignment?       @relation("EmergencyRequestAssignment", fields: [assignmentId], references: [id], onDelete: SetNull)
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Volume 8 parameters
+  requestType         String?           @map("request_type") @db.VarChar(100)
+  priority            String            @default("Normal") @db.VarChar(100)
+  requestedModality   String?           @map("requested_modality") @db.VarChar(50)
+  notes               String?           @db.Text
+
+  // Compatibility fields
+  patientId           String?       @map("patient_id") @db.VarChar(50)
+  location            String?       @db.VarChar(255)
+  modality            String?       @db.VarChar(50)
+  modalityId          String?       @map("modality_id") @db.Uuid
+  modalityRelation    Modality?     @relation(fields: [modalityId], references: [id])
+  triagePriority      Int?              @map("triage_priority")
+  durationMinutes     Int?              @map("duration_minutes")
+  isAcknowledged      Boolean?          @map("is_acknowledged")
+  acknowledgedAt      DateTime?         @map("acknowledged_at") @db.Timestamp(6)
+  isEscalated         Boolean?          @map("is_escalated")
+  escalatedAt         DateTime?         @map("escalated_at") @db.Timestamp(6)
+
+  isActive            Boolean           @default(true) @map("is_active")
+  deletedAt           DateTime?         @map("deleted_at") @db.Timestamp(6)
+
+  @@index([patientIdentifier])
+  @@index([emergencyNumber])
+  @@index([status])
+  @@map("emergency_requests")
+}
+
+model AssignmentHistory {
+  id           String     @id @default(uuid()) @db.Uuid
+  assignmentId String     @map("assignment_id") @db.Uuid
+  assignment   Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  action       String?    @db.VarChar(100)
+  userId       String?    @map("user_id") @db.Uuid
+  user         User?      @relation("AssignmentHistoriesUser", fields: [userId], references: [id], onDelete: Cascade)
+  oldValue     Json?      @map("old_value") @db.JsonB
+  newValue     Json?      @map("new_value") @db.JsonB
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Keep compatibility/Rule 4 fields
+  oldStatus    String     @map("old_status") @db.VarChar(50)
+  newStatus    String     @map("new_status") @db.VarChar(50)
+  changedBy    String     @map("changed_by") @db.Uuid
+  changedByUser User      @relation("ChangedAssignmentHistories", fields: [changedBy], references: [id], onDelete: Cascade)
+  changedAt    DateTime   @default(now()) @map("changed_at") @db.Timestamp(6)
+  reason       String?    @db.Text
+
+  isActive     Boolean    @default(true) @map("is_active")
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamp(6)
+
+  @@index([newValue], type: Gin)
+  @@map("assignment_history")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String?  @map("user_id") @db.Uuid
+  user       User?    @relation("UserAuditLogs", fields: [userId], references: [id], onDelete: Cascade)
+  action     String?  @db.VarChar(100)
+  module     String?  @db.VarChar(100)
+  entityType String?  @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.Uuid
+  oldValue   Json?    @map("old_value") @db.JsonB
+  newValue   Json?    @map("new_value") @db.JsonB
+  ipAddress  String?  @map("ip_address") @db.VarChar(100)
+  deviceId   String?  @map("device_id") @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  metadata   Json?    @map("metadata") @db.JsonB
+
+  isActive   Boolean   @default(true) @map("is_active")
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  // Compatibility fields
+  reason     String?  @db.Text
+  eventType  String?  @map("event_type") @db.VarChar(100)
+  actorId    String?  @map("actor_id") @db.Uuid
+  payload    String?  @db.Text
+
+  @@index([userId])
+  @@index([createdAt])
+  @@index([module])
+  @@index([metadata], type: Gin)
+  @@map("audit_logs")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @map("token_hash") @db.VarChar(255)
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at") @db.Timestamp(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("refresh_tokens")
+}
+
+model LeaveRequest {
+  id             String    @id @default(uuid()) @db.Uuid
+  staffId        String    @map("staff_id") @db.Uuid
+  staff          Staff     @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  leaveTypeId    String?   @map("leave_type_id") @db.Uuid
+  leaveTypeRelation LeaveType? @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+  leaveType      String    @map("leave_type") @db.VarChar(50)
+  startDate      DateTime  @map("start_date") @db.Date
+  endDate        DateTime  @map("end_date") @db.Date
+  status         String    @default("Pending") @db.VarChar(50)
+  reason         String?   @db.Text
+  approvedBy     String?   @map("approved_by") @db.Uuid
+  approvedByUser User?     @relation("ApprovedLeaves", fields: [approvedBy], references: [id], onDelete: SetNull)
+  approvedAt     DateTime? @map("approved_at") @db.Timestamp(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+
+  isActive       Boolean   @default(true) @map("is_active")
+  deletedAt      DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([startDate])
+  @@index([endDate])
+  @@map("leave_requests")
+}
+
+model SystemConfig {
+  id          String   @id @default(uuid()) @db.Uuid
+  key         String   @unique @db.VarChar(150)
+  value       String   @db.Text
+  configKey   String?  @unique @map("config_key") @db.VarChar(150)
+  configValue String?  @map("config_value") @db.Text
+  updatedBy   String?  @map("updated_by") @db.Uuid
+  updatedByUser User?  @relation("UpdatedConfigs", fields: [updatedBy], references: [id], onDelete: SetNull)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  isActive    Boolean   @default(true) @map("is_active")
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@map("system_configuration")
+}
+
+model CArmRequest {
+  id                    String         @id @default(uuid()) @db.Uuid
+  theatreRequestId      String         @map("theatre_request_id") @db.Uuid
+  theatreRequest        TheatreRequest @relation(fields: [theatreRequestId], references: [id], onDelete: Cascade)
+  scheduledDatetime     DateTime       @map("scheduled_datetime") @db.Timestamp(6)
+  assignedStaffId       String?        @map("assigned_staff_id") @db.Uuid
+  assignedStaff         Staff?         @relation(fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  reminderSent          Boolean        @default(false) @map("reminder_sent")
+  status                String         @db.VarChar(50)
+  createdAt             DateTime       @default(now()) @map("created_at") @db.Timestamp(6)
+
+  // Compatibility fields
+  theatreRoomId         String?        @map("theatre_room_id") @db.VarChar(50)
+  scheduledIncisionTime DateTime?      @map("scheduled_incision_time") @db.Timestamp(6)
+  equipmentStatus       String?        @map("equipment_status") @db.VarChar(50)
+  qualificationLock     Boolean?       @map("qualification_lock")
+  countdownAlertFired   Boolean?       @map("countdown_alert_fired")
+  scheduledTime         DateTime       @default(now()) @map("scheduled_time") @db.Timestamp(6)
+
+  isActive              Boolean        @default(true) @map("is_active")
+  deletedAt             DateTime?      @map("deleted_at") @db.Timestamp(6)
+
+  @@index([status])
+  @@map("c_arm_requests")
+}
+
+model Notification {
+  id               String                   @id @default(uuid()) @db.Uuid
+  userId           String?                  @map("user_id") @db.Uuid
+  user             User?                    @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+  notificationType String                   @map("notification_type") @db.VarChar(100)
+  title            String                   @db.VarChar(255)
+  body             String                   @db.Text
+  status           String                   @db.VarChar(50)
+  sentAt           DateTime                 @default(now()) @map("sent_at") @db.Timestamp(6)
+  readAt           DateTime?                @map("read_at") @db.Timestamp(6)
+  escalations      NotificationEscalation[]
+  escalationTrackings EscalationTracking[]
+
+  // Forensic time-tracking footprints
+  sentTime         DateTime?                @map("sent_time") @db.Timestamp(6)
+  deliveredTime    DateTime?                @map("delivered_time") @db.Timestamp(6)
+  viewedTime       DateTime?                @map("viewed_time") @db.Timestamp(6)
+  acknowledgedTime DateTime?                @map("acknowledged_time") @db.Timestamp(6)
+
+  // Compatibility fields
+  eventType        String?                  @map("event_type") @db.VarChar(100)
+  payload          String?                  @db.Text
+  deliveryStatus   String?                  @map("delivery_status") @db.VarChar(50)
+  messageId        String?                  @map("message_id") @db.VarChar(255)
+  acknowledgedAt   DateTime?                @map("acknowledged_at") @db.Timestamp(6)
+  category         String                   @default("NORMAL") @map("category") @db.VarChar(50)
+  priority         String                   @default("NORMAL") @map("priority") @db.VarChar(50)
+  viewedAt         DateTime?                @map("viewed_at") @db.Timestamp(6)
+
+  isActive         Boolean                  @default(true) @map("is_active")
+  deletedAt        DateTime?                @map("deleted_at") @db.Timestamp(6)
+
+  @@index([userId])
+  @@index([status])
+  @@map("notifications")
+}
+
+model Report {
+  id              String   @id @default(uuid()) @db.Uuid
+  reportName      String?  @map("report_name") @db.VarChar(255)
+  reportType      String   @map("report_type") @db.VarChar(100)
+  generatedBy     String?  @map("generated_by") @db.Uuid
+  generatedByUser User?    @relation("GeneratedReports", fields: [generatedBy], references: [id], onDelete: SetNull)
+  filePath        String?  @map("file_path") @db.Text
+  generatedAt     DateTime @default(now()) @map("generated_at") @db.Timestamp(6)
+
+  isActive        Boolean   @default(true) @map("is_active")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  // Compatibility fields
+  name            String   @db.VarChar(150)
+  dataPayload     String   @map("data_payload") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("reports")
+}
+
+model ShiftTemplate {
+  id            String       @id @default(uuid()) @db.Uuid
+  shiftName     String       @map("shift_name") @db.VarChar(100)
+  startTime     DateTime     @map("start_time") @db.Time(6)
+  endTime       DateTime     @map("end_time") @db.Time(6)
+  durationHours Decimal      @map("duration_hours") @db.Decimal
+  active        Boolean      @default(true) @map("active")
+  staffShifts   StaffShift[]
+
+  isSeasonal    Boolean       @default(false) @map("is_seasonal")
+  isRamadan     Boolean       @default(false) @map("is_ramadan")
+  departmentId  String?       @map("department_id") @db.Uuid
+  department    Department?   @relation("DepartmentShiftTemplates", fields: [departmentId], references: [id], onDelete: SetNull)
+  timezone      String        @default("Asia/Riyadh") @map("timezone") @db.VarChar(100)
+
+  @@map("shift_templates")
+}
+
+model StaffShift {
+  id              String        @id @default(uuid()) @db.Uuid
+  staffId         String        @map("staff_id") @db.Uuid
+  staff           Staff         @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  shiftTemplateId String?       @map("shift_template_id") @db.Uuid
+  shiftTemplate   ShiftTemplate? @relation(fields: [shiftTemplateId], references: [id], onDelete: Cascade)
+  shiftId         String?       @map("shift_id") @db.Uuid
+  shift           Shift?        @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  shiftDate       DateTime      @map("shift_date") @db.Date
+  assignedBy      String        @map("assigned_by") @db.Uuid
+  assignedByUser  User          @relation(fields: [assignedBy], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamp(6)
+
+  isSeasonal    Boolean       @default(false) @map("is_seasonal")
+  isRamadan     Boolean       @default(false) @map("is_ramadan")
+  departmentId  String?       @map("department_id") @db.Uuid
+  department    Department?   @relation("DepartmentStaffShifts", fields: [departmentId], references: [id], onDelete: SetNull)
+  status        String        @default("Draft") @db.VarChar(50)
+  startTime     DateTime?     @map("start_time") @db.Time(6)
+  endTime       DateTime?     @map("end_time") @db.Time(6)
+  durationHours Decimal?      @map("duration_hours") @db.Decimal
+  timezone      String        @default("Asia/Riyadh") @map("timezone") @db.VarChar(100)
+
+  isActive        Boolean       @default(true) @map("is_active")
+  deletedAt       DateTime?     @map("deleted_at") @db.Timestamp(6)
+
+  @@index([shiftDate])
+  @@index([shiftId])
+  @@map("staff_shifts")
+}
+
+model LeaveType {
+  id                    String         @id @default(uuid()) @db.Uuid
+  name                  String         @db.VarChar(100)
+  description           String?        @db.Text
+  leaveRequestsRelation LeaveRequest[]
+
+  @@map("leave_types")
+}
+
+model Modality {
+  id                String             @id @default(uuid()) @db.Uuid
+  name              String             @unique @db.VarChar(100)
+  active            Boolean            @default(true)
+  emergencyRequests EmergencyRequest[]
+  theatreRequests   TheatreRequest[]
+
+  @@map("modalities")
+}
+
+model BackupLog {
+  id              String   @id @default(uuid()) @db.Uuid
+  backupType      String   @map("backup_type") @db.VarChar(50)
+  backupSize      BigInt   @map("backup_size") @db.BigInt
+  status          String   @db.VarChar(50)
+  storageLocation String   @map("storage_location") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  fileName           String    @default("backup.enc") @map("file_name") @db.VarChar(255)
+  fileSize           BigInt    @default(0) @map("file_size") @db.BigInt
+  verificationStatus String    @default("Verified") @map("verification_status") @db.VarChar(50)
+
+  isActive           Boolean   @default(true) @map("is_active")
+  deletedAt          DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([createdAt])
+  @@map("backups")
+}
+
+model SystemHealthLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  serviceName String   @map("service_name") @db.VarChar(100)
+  status      String   @db.VarChar(50)
+  details     Json     @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("system_health_logs")
+}
+
+model NotificationEscalation {
+  id              String       @id @default(uuid()) @db.Uuid
+  notificationId  String       @map("notification_id") @db.Uuid
+  notification    Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  escalationLevel Int          @map("escalation_level") @db.Integer
+  escalatedTo     String       @map("escalated_to") @db.Uuid
+  escalatedToUser User         @relation("EscalatedNotifications", fields: [escalatedTo], references: [id], onDelete: Cascade)
+  escalatedAt     DateTime     @default(now()) @map("escalated_at") @db.Timestamp(6)
+
+  @@map("notification_escalations")
+}
+
+model NotificationDevice {
+  id              String   @id @default(uuid()) @db.Uuid
+  deviceId        String   @unique @map("device_id") @db.VarChar(255)
+  userId          String   @map("user_id") @db.Uuid
+  user            User     @relation("UserNotificationDevices", fields: [userId], references: [id], onDelete: Cascade)
+  browserType     String   @map("browser_type") @db.VarChar(255)
+  operatingSystem String   @map("operating_system") @db.VarChar(50)
+  fcmToken        String   @map("fcm_token") @db.Text
+  lastSeen        DateTime @default(now()) @map("last_seen") @db.Timestamp(6)
+
+  // Legacy fields for backward compatibility
+  deviceName      String?  @map("device_name") @db.VarChar(255)
+  platform        String   @default("CHROME") @db.VarChar(50)
+  deviceType      String   @default("MOBILE") @map("device_type") @db.VarChar(50)
+  lastSeenAt      DateTime @default(now()) @map("last_seen_at") @db.Timestamp(6)
+
+  isActive        Boolean  @default(true) @map("is_active")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@map("notification_devices")
+}
+
+model AnalyticsDailySummary {
+  id                   String   @id @default(uuid()) @db.Uuid
+  summaryDate          DateTime @unique @map("summary_date") @db.Date
+  assignmentsCreated   Int      @map("assignments_created") @db.Integer
+  assignmentsCompleted Int      @map("assignments_completed") @db.Integer
+  emergencyCases       Int      @map("emergency_cases") @db.Integer
+  theatreCases         Int      @map("theatre_cases") @db.Integer
+  cArmCases            Int      @map("c_arm_cases") @db.Integer
+
+  @@map("analytics_daily_summary")
+}
+
+model AssignmentEngineLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  requestId  String   @map("request_id") @db.Uuid
+  modality   String   @db.VarChar(50)
+  candidates Json     @db.JsonB
+  scores     Json     @db.JsonB
+  winnerId   String?  @map("winner_id") @db.Uuid
+  executedAt DateTime @default(now()) @map("executed_at") @db.Timestamp(6)
+
+  @@map("assignment_engine_logs")
+}
+
+model EscalationTracking {
+  id              String       @id @default(uuid()) @db.Uuid
+  notificationId  String       @map("notification_id") @db.Uuid
+  notification    Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  escalationLevel Int          @map("escalation_level") @db.Integer
+  targetUserId    String       @map("target_user_id") @db.Uuid
+  targetUser      User         @relation("TargetUserEscalations", fields: [targetUserId], references: [id], onDelete: Cascade)
+  timestamp       DateTime     @default(now()) @map("timestamp") @db.Timestamp(6)
+
+  @@map("escalation_tracking")
+}
+
+model AnalyticsAggregate {
+  id                        String      @id @default(uuid()) @db.Uuid
+  aggregateType             String      @map("aggregate_type") @db.VarChar(50) // "Daily", "Monthly", "Yearly"
+  periodStart               DateTime    @map("period_start") @db.Timestamp(6)
+  periodEnd                 DateTime    @map("period_end") @db.Timestamp(6)
+  departmentId              String?     @map("department_id") @db.Uuid
+  department                Department? @relation("DepartmentAnalyticsAggregates", fields: [departmentId], references: [id], onDelete: SetNull)
+  
+  // Workforce Domain
+  totalStaff                Int         @default(0) @map("total_staff")
+  activeStaff               Int         @default(0) @map("active_staff")
+  onLeaveStaff              Int         @default(0) @map("on_leave_staff")
+  shiftCompliance           Float       @default(0.0) @map("shift_compliance")
+  assignmentLoad            Float       @default(0.0) @map("assignment_load")
+  
+  // Assignment Domain
+  assignmentsCreated        Int         @default(0) @map("assignments_created")
+  assignmentsAccepted       Int         @default(0) @map("assignments_accepted")
+  assignmentsRejected       Int         @default(0) @map("assignments_rejected")
+  assignmentsCompleted      Int         @default(0) @map("assignments_completed")
+  assignmentSuccessRate     Float       @default(0.0) @map("assignment_success_rate")
+  
+  // Emergency Domain
+  emergencyTotalCount       Int         @default(0) @map("emergency_total_count")
+  emergencyAvgResponseTime  Float       @default(0.0) @map("emergency_avg_response_time")
+  emergencyEscalationRate   Float       @default(0.0) @map("emergency_escalation_rate")
+  emergencyAvgCompletionTime Float       @default(0.0) @map("emergency_avg_completion_time")
+  
+  // Theatre & C-Arm Domain
+  theatreCasesScheduled     Int         @default(0) @map("theatre_cases_scheduled")
+  theatreDelayedProcedures  Int         @default(0) @map("theatre_delayed_procedures")
+  theatreCancelledProcedures Int        @default(0) @map("theatre_cancelled_procedures")
+  theatreUtilizationPercentage Float     @default(0.0) @map("theatre_utilization_percentage")
+  carmUtilizationPercentage  Float       @default(0.0) @map("carm_utilization_percentage")
+  
+  // Notification & Security Domain
+  notificationsDelivered    Int         @default(0) @map("notifications_delivered")
+  userLogins                Int         @default(0) @map("user_logins")
+  failedLogins              Int         @default(0) @map("failed_logins")
+  permissionViolations      Int         @default(0) @map("permission_violations")
+
+  createdAt                 DateTime    @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt                 DateTime    @updatedAt @map("updated_at") @db.Timestamp(6)
+
+  @@index([aggregateType])
+  @@index([periodStart, periodEnd])
+  @@index([departmentId])
+  @@map("analytics_aggregates")
+}
+
+model IntegrationErrorQueue {
+  id            String   @id @default(uuid()) @db.Uuid
+  rawMessage    String   @map("raw_message") @db.Text
+  errorReason   String   @map("error_reason") @db.Text
+  status        String   @default("Pending_Review") @db.VarChar(50) // 'Pending_Review', 'Retried', 'Resolved'
+  retryAttempts Int      @default(0) @map("retry_attempts") @db.Integer
+  timestamp     DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([status])
+  @@index([timestamp])
+  @@map("integration_error_queue")
+}
+
+model MigrationHistory {
+  id              String   @id @default(uuid()) @db.Uuid
+  currentVersion  String?  @map("current_version") @db.VarChar(50)
+  scriptName      String?  @map("script_name") @db.VarChar(255)
+  executedAt      DateTime @default(now()) @map("executed_at") @db.Timestamp(6)
+  executionStatus String?  @map("execution_status") @db.VarChar(50)
+
+  version         String   @default("v1.0") @db.VarChar(50)
+  executedBy      String?  @map("executed_by") @db.Uuid
+  executedByUser  User?    @relation("ExecutedMigrations", fields: [executedBy], references: [id], onDelete: SetNull)
+
+  isActive        Boolean   @default(true) @map("is_active")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@map("migration_history")
+}
+
+model UatDefectLedger {
+  id               String   @id @default(uuid()) @db.Uuid
+  title            String   @db.VarChar(255)
+  description      String   @db.Text
+  discoveredByRole String   @map("discovered_by_role") @db.VarChar(100)
+  status           String   @default("Open") @db.VarChar(50) // 'Open', 'Resolved'
+  severity         String   @db.VarChar(50) // 'Critical', 'Major', 'Minor', 'Cosmetic'
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+
+  @@map("uat_defect_ledger")
+}
+
+model EscalationEvent {
+  id              String   @id @default(uuid()) @db.Uuid
+  sourceType      String   @map("source_type") @db.VarChar(50)
+  sourceId        String   @map("source_id") @db.Uuid
+  escalationLevel Int      @map("escalation_level") @db.Integer
+  targetUserId    String   @map("target_user_id") @db.Uuid
+  targetUser      User     @relation("TargetUserEscalationEvents", fields: [targetUserId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamp(6)
+  isActive        Boolean  @default(true) @map("is_active")
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@map("escalation_events")
+}
+
+model IntegrationMessage {
+  id               String    @id @default(uuid()) @db.Uuid
+  messageType      String    @map("message_type") @db.VarChar(50)
+  sourceSystem     String    @map("source_system") @db.VarChar(100)
+  rawMessage       String    @map("raw_message") @db.Text
+  processingStatus String    @map("processing_status") @db.VarChar(50)
+  processedAt      DateTime? @map("processed_at") @db.Timestamp(6)
+  isActive         Boolean   @default(true) @map("is_active")
+  deletedAt        DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([processingStatus])
+  @@map("integration_messages")
+}
+
+model DailyMetrics {
+  id                    String    @id @default(uuid()) @db.Uuid
+  date                  DateTime  @unique @map("date") @db.Date
+  assignmentCounts      Int       @default(0) @map("assignment_counts") @db.Integer
+  emergencyCounts       Int       @default(0) @map("emergency_counts") @db.Integer
+  theatreCounts         Int       @default(0) @map("theatre_counts") @db.Integer
+  carmCounts            Int       @default(0) @map("carm_counts") @db.Integer
+  averageResponseTimesMs BigInt    @default(0) @map("average_response_times_ms") @db.BigInt
+  escalationCounts      Int       @default(0) @map("escalation_counts") @db.Integer
+
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive              Boolean   @default(true) @map("is_active")
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([date])
+  @@map("daily_metrics")
+}
+
+model MonthlyMetrics {
+  id                    String    @id @default(uuid()) @db.Uuid
+  date                  DateTime  @unique @map("date") @db.Date
+  assignmentCounts      Int       @default(0) @map("assignment_counts") @db.Integer
+  emergencyCounts       Int       @default(0) @map("emergency_counts") @db.Integer
+  theatreCounts         Int       @default(0) @map("theatre_counts") @db.Integer
+  carmCounts            Int       @default(0) @map("carm_counts") @db.Integer
+  averageResponseTimesMs BigInt    @default(0) @map("average_response_times_ms") @db.BigInt
+  escalationCounts      Int       @default(0) @map("escalation_counts") @db.Integer
+
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive              Boolean   @default(true) @map("is_active")
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([date])
+  @@map("monthly_metrics")
+}
+
+model YearlyMetrics {
+  id                    String    @id @default(uuid()) @db.Uuid
+  date                  DateTime  @unique @map("date") @db.Date
+  assignmentCounts      Int       @default(0) @map("assignment_counts") @db.Integer
+  emergencyCounts       Int       @default(0) @map("emergency_counts") @db.Integer
+  theatreCounts         Int       @default(0) @map("theatre_counts") @db.Integer
+  carmCounts            Int       @default(0) @map("carm_counts") @db.Integer
+  averageResponseTimesMs BigInt    @default(0) @map("average_response_times_ms") @db.BigInt
+  escalationCounts      Int       @default(0) @map("escalation_counts") @db.Integer
+
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamp(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamp(6)
+  isActive              Boolean   @default(true) @map("is_active")
+  deletedAt             DateTime? @map("deleted_at") @db.Timestamp(6)
+
+  @@index([date])
+  @@map("yearly_metrics")
+}
+
+
