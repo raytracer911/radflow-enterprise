@@ -147,7 +147,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       };
       setLogs((prev) => [newLog, ...prev]);
       alert('Database Restore Event logged successfully in Audit Ledger.');
-    } catch (epic) {
+    } catch {
       // Offline fallback success
       const newLog: LogEntry = {
         timestamp: new Date().toISOString(),

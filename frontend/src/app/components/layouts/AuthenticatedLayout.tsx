@@ -211,7 +211,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
                 className={`w-full flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
                   isActive
                     ? 'clay-btn clay-btn-primary text-white shadow-md'
-                    : 'text-[var(--foreground)] opacity-70 hover:bg-slate-800/30 hover:text-[var(--foreground)] hover:opacity-100'
+                    : 'text-[var(--foreground)] opacity-80 hover:bg-hospital-blue/10 hover:text-hospital-blue hover:opacity-100'
                 }`}
               >
                 <svg
@@ -313,7 +313,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Logout Button */}
             <button
               onClick={handleLogout}
-              className="clay-btn clay-btn-outline px-3 py-1.5 text-xs text-rose-500 hover:text-rose-600 font-bold"
+              className="clay-btn clay-btn-outline px-3 py-1.5 text-xs text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1.5 cursor-pointer"
             >
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -385,8 +385,14 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
       {/* Global Search Overlay Placeholder */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[var(--background)]/80 backdrop-blur-sm">
-          <div className="w-full max-w-2xl clay-card p-4">
+        <div 
+          onClick={() => setIsSearchOpen(false)}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[var(--background)]/80 backdrop-blur-sm animate-fade-in"
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl clay-card p-4 shadow-2xl"
+          >
             <div className="flex items-center gap-3 border-b border-[var(--glass-border)] pb-3">
               <svg className="h-6 w-6 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -397,7 +403,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
                 className="flex-1 bg-transparent text-[var(--foreground)] text-lg focus:outline-none"
                 autoFocus
               />
-              <button onClick={() => setIsSearchOpen(false)} className="text-[var(--foreground)] opacity-50 hover:opacity-100 font-bold px-2">ESC</button>
+              <button onClick={() => setIsSearchOpen(false)} className="text-[var(--foreground)] opacity-50 hover:opacity-100 font-bold px-2 text-xs border border-[var(--glass-border)] rounded py-1">ESC</button>
             </div>
             <div className="py-8 text-center text-[var(--foreground)] opacity-50 text-sm">
               Search results will appear here...
