@@ -12,7 +12,9 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
   let prisma: PrismaService;
 
   const mockPrismaService = {
-    $transaction: jest.fn().mockImplementation((callback) => callback(mockPrismaService)),
+    $transaction: jest
+      .fn()
+      .mockImplementation((callback) => callback(mockPrismaService)),
     $executeRaw: jest.fn().mockResolvedValue(1),
     staff: {
       findMany: jest.fn(),
@@ -72,21 +74,34 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
 
     mockPrismaService.staff.findMany = jest.fn();
     mockPrismaService.staff.findUnique = jest.fn();
-    mockPrismaService.systemConfig.findFirst = jest.fn().mockImplementation(async (args) => {
-      if (args.where.configKey === 'RECENT_ASSIGNMENT_THRESHOLD_MINUTES') {
-        return { configValue: '60' };
-      }
-      if (args.where.configKey === 'RECENT_ASSIGNMENT_PENALTY') {
-        return { configValue: '20.0' };
-      }
-      return null;
-    });
-    mockPrismaService.role.findUnique = jest.fn().mockResolvedValue({ id: 'admin-role-id' });
-    mockPrismaService.user.findFirst = jest.fn().mockResolvedValue({ id: 'admin-user-id' });
+    mockPrismaService.systemConfig.findFirst = jest
+      .fn()
+      .mockImplementation(async (args) => {
+        if (args.where.configKey === 'RECENT_ASSIGNMENT_THRESHOLD_MINUTES') {
+          return { configValue: '60' };
+        }
+        if (args.where.configKey === 'RECENT_ASSIGNMENT_PENALTY') {
+          return { configValue: '20.0' };
+        }
+        return null;
+      });
+    mockPrismaService.role.findUnique = jest
+      .fn()
+      .mockResolvedValue({ id: 'admin-role-id' });
+    mockPrismaService.user.findFirst = jest
+      .fn()
+      .mockResolvedValue({ id: 'admin-user-id' });
     mockPrismaService.user.findMany = jest.fn().mockResolvedValue([]);
-    mockPrismaService.assignment.create = jest.fn().mockImplementation((args) => ({ id: 'new-assignment-id', ...args.data }));
+    mockPrismaService.assignment.create = jest
+      .fn()
+      .mockImplementation((args) => ({
+        id: 'new-assignment-id',
+        ...args.data,
+      }));
     mockPrismaService.assignment.findMany = jest.fn().mockResolvedValue([]);
-    mockPrismaService.assignment.findUnique = jest.fn().mockResolvedValue({ id: 'new-assignment-id', status: 'Sent' });
+    mockPrismaService.assignment.findUnique = jest
+      .fn()
+      .mockResolvedValue({ id: 'new-assignment-id', status: 'Sent' });
     mockPrismaService.assignment.update = jest.fn();
     mockPrismaService.assignmentHistory.create = jest.fn();
     mockPrismaService.assignmentEngineLog = { create: jest.fn() };
@@ -161,7 +176,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -175,7 +190,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T18:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -200,7 +215,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T02:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -226,7 +241,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -249,7 +264,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -272,7 +287,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -287,7 +302,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -300,7 +315,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -313,7 +328,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'X-Ray' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -334,7 +349,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'MRI' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -353,7 +368,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       const result = await service.candidateSelection(
         { requestType: 'emergency', location: 'ED-1', modality: 'MRI' },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -377,7 +392,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
           modality: 'X-Ray',
           cArmRequests: [{ qualificationLock: true }],
         },
-        now
+        now,
       );
 
       expect(result).toHaveLength(0);
@@ -401,7 +416,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
           modality: 'X-Ray',
           cArmRequests: [{ qualificationLock: true }],
         },
-        now
+        now,
       );
 
       expect(result).toHaveLength(1);
@@ -467,9 +482,11 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
         ],
       });
 
-      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(mockRequest);
-      mockPrismaService.systemConfig.findFirst
-        .mockImplementation(async (args) => {
+      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
+      mockPrismaService.systemConfig.findFirst.mockImplementation(
+        async (args) => {
           if (args.where.configKey === 'RECENT_ASSIGNMENT_THRESHOLD_MINUTES') {
             return { configValue: '60' };
           }
@@ -477,17 +494,25 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
             return { configValue: '20.0' };
           }
           return null;
-        });
+        },
+      );
 
-      mockPrismaService.staff.findMany.mockResolvedValue([candidateA, candidateB]);
+      mockPrismaService.staff.findMany.mockResolvedValue([
+        candidateA,
+        candidateB,
+      ]);
       mockPrismaService.staff.findUnique.mockImplementation(async (args) => {
         if (args.where.id === 'tech-a') return candidateA;
         if (args.where.id === 'tech-b') return candidateB;
         return null;
       });
 
-      mockPrismaService.role.findUnique.mockResolvedValue({ id: 'admin-role-id' });
-      mockPrismaService.user.findFirst.mockResolvedValue({ id: 'admin-user-id' });
+      mockPrismaService.role.findUnique.mockResolvedValue({
+        id: 'admin-role-id',
+      });
+      mockPrismaService.user.findFirst.mockResolvedValue({
+        id: 'admin-user-id',
+      });
       mockPrismaService.assignment.create.mockImplementation((args) => {
         return { id: 'new-assignment-id', ...args.data };
       });
@@ -495,7 +520,11 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z');
       jest.useFakeTimers().setSystemTime(now);
 
-      const result = await service.assignRequest('request-123', 'emergency', 'admin-user-id');
+      const result = await service.assignRequest(
+        'request-123',
+        'emergency',
+        'admin-user-id',
+      );
 
       // Total A = 100 + 100 + 40 + 2.0 (timezone-adjusted) + 100 (Emergency priority boost) - 0 = 342.0
       expect(result.assignment!.score).toBeCloseTo(342.0);
@@ -535,7 +564,9 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
         ],
       });
 
-      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(mockRequest);
+      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
       mockPrismaService.staff.findMany.mockResolvedValue([candidateA]);
 
       // Mock that after lock select, candidate A availability is read as Off Shift (changed concurrently)
@@ -548,7 +579,7 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       jest.useFakeTimers().setSystemTime(now);
 
       await expect(
-        service.assignRequest('request-123', 'emergency', 'admin-user-id')
+        service.assignRequest('request-123', 'emergency', 'admin-user-id'),
       ).rejects.toThrow(BadRequestException);
 
       jest.useRealTimers();
@@ -563,17 +594,27 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
         triagePriority: 1,
       };
 
-      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(mockRequest);
+      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
       mockPrismaService.staff.findMany.mockResolvedValue([]); // No candidates
-      mockPrismaService.user.findMany.mockResolvedValue([{ id: 'supervisor-1' }]);
+      mockPrismaService.user.findMany.mockResolvedValue([
+        { id: 'supervisor-1' },
+      ]);
 
-      const result = await service.assignRequest('request-empty', 'emergency', 'admin-user-id');
+      const result = await service.assignRequest(
+        'request-empty',
+        'emergency',
+        'admin-user-id',
+      );
 
       expect(result.escalated).toBe(true);
-      expect(mockPrismaService.emergencyRequest.update).toHaveBeenCalledWith(expect.objectContaining({
-        where: { id: 'request-empty' },
-        data: { status: 'Unassigned_Escalated' },
-      }));
+      expect(mockPrismaService.emergencyRequest.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'request-empty' },
+          data: { status: 'Unassigned_Escalated' },
+        }),
+      );
     });
 
     it('should send alerts and trigger re-assignment if emergency request is unacknowledged for 15m', async () => {
@@ -599,11 +640,15 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
 
       mockPrismaService.assignment.findMany.mockResolvedValue([mockAssignment]);
       mockPrismaService.notification.findMany.mockResolvedValue([]); // No notifications sent yet
-      mockPrismaService.user.findMany.mockResolvedValue([{ id: 'supervisor-1' }]);
+      mockPrismaService.user.findMany.mockResolvedValue([
+        { id: 'supervisor-1' },
+      ]);
       mockPrismaService.staff.findMany.mockResolvedValue([]); // No new candidates on re-assignment
 
       // Spy on assignRequest
-      const assignRequestSpy = jest.spyOn(service, 'assignRequest').mockResolvedValue({ escalated: true } as any);
+      const assignRequestSpy = jest
+        .spyOn(service, 'assignRequest')
+        .mockResolvedValue({ escalated: true });
 
       await service.checkAssignmentTimeouts();
 
@@ -624,25 +669,35 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       );
 
       // Verify transaction queries (cancellation and release)
-      expect(mockPrismaService.assignment.update).toHaveBeenCalledWith(expect.objectContaining({
-        where: { id: 'assignment-timeout' },
-        data: {
-          status: 'Cancelled',
-          escalationCount: { increment: 1 },
-        },
-      }));
+      expect(mockPrismaService.assignment.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'assignment-timeout' },
+          data: {
+            status: 'Cancelled',
+            escalationCount: { increment: 1 },
+          },
+        }),
+      );
 
-      expect(mockPrismaService.staff.update).toHaveBeenCalledWith(expect.objectContaining({
-        where: { id: 'tech-timeout' },
-        data: { availability: 'Available' },
-      }));
+      expect(mockPrismaService.staff.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'tech-timeout' },
+          data: { availability: 'Available' },
+        }),
+      );
 
-      expect(mockPrismaService.emergencyRequest.update).toHaveBeenCalledWith(expect.objectContaining({
-        where: { id: 'request-timeout' },
-        data: { status: 'Pending', assignmentId: null },
-      }));
+      expect(mockPrismaService.emergencyRequest.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'request-timeout' },
+          data: { status: 'Pending', assignmentId: null },
+        }),
+      );
 
-      expect(assignRequestSpy).toHaveBeenCalledWith('request-timeout', 'emergency', 'admin-user-id');
+      expect(assignRequestSpy).toHaveBeenCalledWith(
+        'request-timeout',
+        'emergency',
+        'admin-user-id',
+      );
 
       assignRequestSpy.mockRestore();
       jest.useRealTimers();
@@ -679,7 +734,9 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
         ],
       });
 
-      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(mockRequest);
+      mockPrismaService.emergencyRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
       mockPrismaService.staff.findMany.mockResolvedValue([candidateA]);
       mockPrismaService.staff.findUnique.mockResolvedValue(candidateA);
 
@@ -689,22 +746,30 @@ describe('RouterService Step 2 Gates & Scoring Engine', () => {
       const now = new Date('2026-06-12T10:00:00Z'); // difference is 600 seconds (10m)
       jest.useFakeTimers().setSystemTime(now);
 
-      const result = await service.assignRequest('request-123', 'emergency', 'admin-user-id');
+      const result = await service.assignRequest(
+        'request-123',
+        'emergency',
+        'admin-user-id',
+      );
 
       expect(result.assignment).toBeDefined();
-      expect(mockPrismaService.assignment.create).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({
-          assignmentTime: 600,
+      expect(mockPrismaService.assignment.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            assignmentTime: 600,
+          }),
         }),
-      }));
+      );
 
-      expect(mockLogCreate).toHaveBeenCalledWith(expect.objectContaining({
-        data: expect.objectContaining({
-          requestId: 'request-123',
-          modality: 'CT',
-          winnerId: 'tech-a',
+      expect(mockLogCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            requestId: 'request-123',
+            modality: 'CT',
+            winnerId: 'tech-a',
+          }),
         }),
-      }));
+      );
 
       jest.useRealTimers();
     });

@@ -1,4 +1,12 @@
-import { Controller, Post, Get, Body, Param, Req, ForbiddenException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Req,
+  ForbiddenException,
+} from '@nestjs/common';
 import { RouterService } from './router.service';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 
@@ -31,13 +39,20 @@ export class RouterController {
   @Post('override/:id')
   async override(
     @Param('id') id: string,
-    @Body() body: { type: 'theatre' | 'emergency'; staffId: string; reason: string },
+    @Body()
+    body: { type: 'theatre' | 'emergency'; staffId: string; reason: string },
     @Req() req: any,
   ) {
     const user = req.user;
     if (!user || !user.sub) {
       throw new ForbiddenException('Supervisor details not found in token');
     }
-    return this.routerService.manualOverride(id, body.type, body.staffId, user.sub, body.reason);
+    return this.routerService.manualOverride(
+      id,
+      body.type,
+      body.staffId,
+      user.sub,
+      body.reason,
+    );
   }
 }

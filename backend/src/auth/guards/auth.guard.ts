@@ -1,4 +1,9 @@
-import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
@@ -24,12 +29,18 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<Request & { user?: any }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: any }>();
     if (request.user) {
       return true;
     }
     const token = this.extractTokenFromHeader(request);
-    const ipAddress = request.ip || request.headers['x-forwarded-for'] || request.connection?.remoteAddress || '';
+    const ipAddress =
+      request.ip ||
+      request.headers['x-forwarded-for'] ||
+      request.connection?.remoteAddress ||
+      '';
     const deviceId = request.headers['x-device-id'] || '';
 
     if (!token) {
@@ -64,7 +75,9 @@ export class AuthGuard implements CanActivate {
       if (err instanceof UnauthorizedException) {
         throw err;
       }
-      throw new UnauthorizedException('Invalid or expired authentication token');
+      throw new UnauthorizedException(
+        'Invalid or expired authentication token',
+      );
     }
     return true;
   }

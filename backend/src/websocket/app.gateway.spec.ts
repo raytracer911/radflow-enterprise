@@ -36,7 +36,10 @@ describe('AppGateway', () => {
       } as any;
 
       gateway.handleConnection(mockClient);
-      expect(mockClient.on).toHaveBeenCalledWith('message', expect.any(Function));
+      expect(mockClient.on).toHaveBeenCalledWith(
+        'message',
+        expect.any(Function),
+      );
 
       gateway.handleDisconnect(mockClient);
     });
@@ -61,7 +64,7 @@ describe('AppGateway', () => {
       await new Promise(process.nextTick);
 
       expect(mockClient.send).toHaveBeenCalledWith(
-        expect.stringContaining('503 System Under Maintenance')
+        expect.stringContaining('503 System Under Maintenance'),
       );
     });
   });
@@ -86,7 +89,7 @@ describe('AppGateway', () => {
       gateway.broadcast('test_event', { data: 'ok' });
 
       expect(mockClientOpen.send).toHaveBeenCalledWith(
-        JSON.stringify({ event: 'test_event', data: { data: 'ok' } })
+        JSON.stringify({ event: 'test_event', data: { data: 'ok' } }),
       );
       expect(mockClientClosed.send).not.toHaveBeenCalled();
     });

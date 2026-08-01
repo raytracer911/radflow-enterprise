@@ -30,14 +30,24 @@ describe('Production Telemetry & Rollback Specifications', () => {
     $queryRaw: jest.fn().mockResolvedValue([{ count: 3 }]),
     $executeRawUnsafe: jest.fn().mockResolvedValue(1),
     systemConfig: {
-      findFirst: jest.fn().mockResolvedValue({ id: 'cfg-1', configKey: 'system_version', configValue: 'v1.0', key: 'system_version', value: 'v1.0' }),
+      findFirst: jest.fn().mockResolvedValue({
+        id: 'cfg-1',
+        configKey: 'system_version',
+        configValue: 'v1.0',
+        key: 'system_version',
+        value: 'v1.0',
+      }),
       update: jest.fn().mockResolvedValue({}),
       create: jest.fn().mockResolvedValue({}),
       findMany: jest.fn().mockResolvedValue([]),
       count: jest.fn().mockResolvedValue(0),
     },
     backupLog: {
-      findFirst: jest.fn().mockResolvedValue({ id: 'bk-1', status: 'Verified', createdAt: new Date() }),
+      findFirst: jest.fn().mockResolvedValue({
+        id: 'bk-1',
+        status: 'Verified',
+        createdAt: new Date(),
+      }),
       create: jest.fn().mockResolvedValue({}),
       update: jest.fn().mockResolvedValue({}),
     },
@@ -48,13 +58,21 @@ describe('Production Telemetry & Rollback Specifications', () => {
       count: jest.fn().mockResolvedValue(0),
     },
     migrationHistory: {
-      create: jest.fn().mockResolvedValue({ id: 'history-1', currentVersion: 'v1.5', scriptName: 'Upgrade', executionStatus: 'Pending' }),
+      create: jest.fn().mockResolvedValue({
+        id: 'history-1',
+        currentVersion: 'v1.5',
+        scriptName: 'Upgrade',
+        executionStatus: 'Pending',
+      }),
       update: jest.fn().mockResolvedValue({}),
     },
   };
 
   const mockBackupService = {
-    triggerManualBackup: jest.fn().mockResolvedValue({ filename: 'backup-v1.0.enc', path: '/backups/backup-v1.0.enc' }),
+    triggerManualBackup: jest.fn().mockResolvedValue({
+      filename: 'backup-v1.0.enc',
+      path: '/backups/backup-v1.0.enc',
+    }),
     restoreBackup: jest.fn().mockResolvedValue(true),
   };
 
@@ -96,8 +114,12 @@ describe('Production Telemetry & Rollback Specifications', () => {
     }).compile();
 
     migrationService = module.get<MigrationService>(MigrationService);
-    resourceMonitorService = module.get<ResourceMonitorService>(ResourceMonitorService);
-    interceptor = module.get<PerformanceTelemetryInterceptor>(PerformanceTelemetryInterceptor);
+    resourceMonitorService = module.get<ResourceMonitorService>(
+      ResourceMonitorService,
+    );
+    interceptor = module.get<PerformanceTelemetryInterceptor>(
+      PerformanceTelemetryInterceptor,
+    );
 
     prisma = module.get<PrismaService>(PrismaService);
     backupService = module.get<BackupService>(BackupService);
@@ -130,7 +152,9 @@ describe('Production Telemetry & Rollback Specifications', () => {
       interceptor.intercept(context, next).subscribe({
         next: () => {
           expect(mockLogger.warn).toHaveBeenCalledWith(
-            expect.stringContaining('[SLA BREACH] Core API SLA breached: GET /api/v1/users/profile took 600.000ms'),
+            expect.stringContaining(
+              '[SLA BREACH] Core API SLA breached: GET /api/v1/users/profile took 600.000ms',
+            ),
             'PerformanceTelemetry',
           );
           performance.now = originalNow;
@@ -163,7 +187,9 @@ describe('Production Telemetry & Rollback Specifications', () => {
       interceptor.intercept(context, next).subscribe({
         next: () => {
           expect(mockLogger.warn).toHaveBeenCalledWith(
-            expect.stringContaining('[SLA BREACH] Emergency Notifications SLA breached: POST /api/v1/emergency/requests took 5200.000ms'),
+            expect.stringContaining(
+              '[SLA BREACH] Emergency Notifications SLA breached: POST /api/v1/emergency/requests took 5200.000ms',
+            ),
             'PerformanceTelemetry',
           );
           performance.now = originalNow;
@@ -176,32 +202,39 @@ describe('Production Telemetry & Rollback Specifications', () => {
   describe('Resource Sampling Monitor', () => {
     it('should ingest footprints without thread blocks and broadcast metrics via ws', async () => {
       (fs.existsSync as jest.Mock).mockReturnValue(true);
-      const writeSpy = jest.spyOn(fs, 'appendFileSync').mockImplementation(() => {});
+      const writeSpy = jest
+        .spyOn(fs, 'appendFileSync')
+        .mockImplementation(() => {});
       const memorySpy = jest.spyOn(process, 'memoryUsage').mockReturnValue({
         heapUsed: 40 * 1024 * 1024,
         heapTotal: 100 * 1024 * 1024,
         rss: 120 * 1024 * 1024,
         external: 5 * 1024 * 1024,
         arrayBuffers: 0,
-      } as any);
-      const cpuSpy = jest.spyOn(resourceMonitorService as any, 'getCpuUsage').mockReturnValue(5.0);
+      });
+      const cpuSpy = jest
+        .spyOn(resourceMonitorService as any, 'getCpuUsage')
+        .mockReturnValue(5.0);
 
       await resourceMonitorService.collectAndBroadcastMetrics();
 
-      expect(mockGateway.broadcast).toHaveBeenCalledWith('system_health', expect.objectContaining({
-        server: 'healthy',
-        database: 'healthy',
-        backup: 'healthy',
-        notification: 'healthy',
-        integration: 'healthy',
-        metrics: expect.objectContaining({
-          cpu: 5.0,
-          memoryUsed: 40,
-          memoryTotal: 100,
-          postgresPool: 3,
-          redisQueue: 0,
+      expect(mockGateway.broadcast).toHaveBeenCalledWith(
+        'system_health',
+        expect.objectContaining({
+          server: 'healthy',
+          database: 'healthy',
+          backup: 'healthy',
+          notification: 'healthy',
+          integration: 'healthy',
+          metrics: expect.objectContaining({
+            cpu: 5.0,
+            memoryUsed: 40,
+            memoryTotal: 100,
+            postgresPool: 3,
+            redisQueue: 0,
+          }),
         }),
-      }));
+      );
 
       expect(writeSpy).toHaveBeenCalled();
       writeSpy.mockRestore();
@@ -216,15 +249,28 @@ describe('Production Telemetry & Rollback Specifications', () => {
       const mockScript = registry[0];
 
       // Force verification script failure in mock
-      jest.spyOn(mockScript, 'validate').mockRejectedValue(new Error('Validation failed mock'));
+      jest
+        .spyOn(mockScript, 'validate')
+        .mockRejectedValue(new Error('Validation failed mock'));
       const rollbackSpy = jest.spyOn(mockScript, 'rollback');
 
       await expect(
-        migrationService.executeMigration('v1.5', 'actor-1', '127.0.0.1', 'device-1')
-      ).rejects.toThrow('Migration failed: Validation script returned an error');
+        migrationService.executeMigration(
+          'v1.5',
+          'actor-1',
+          '127.0.0.1',
+          'device-1',
+        ),
+      ).rejects.toThrow(
+        'Migration failed: Validation script returned an error',
+      );
 
       // Verify rollbacks
-      expect(mockBackupService.restoreBackup).toHaveBeenCalledWith('backup-v1.0.enc', 'actor-1', 'full');
+      expect(mockBackupService.restoreBackup).toHaveBeenCalledWith(
+        'backup-v1.0.enc',
+        'actor-1',
+        'full',
+      );
       expect(rollbackSpy).toHaveBeenCalled();
     });
   });

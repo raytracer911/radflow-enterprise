@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { AuditService } from '../audit/audit.service';
@@ -23,17 +28,19 @@ export class CArmService {
     if (cur === next) return;
 
     const VALID_TRANSITIONS: Record<string, string[]> = {
-      'Created': ['Assigned', 'Cancelled'],
-      'Assigned': ['Confirmed', 'Created', 'Cancelled'],
-      'Confirmed': ['In Progress', 'Cancelled'],
+      Created: ['Assigned', 'Cancelled'],
+      Assigned: ['Confirmed', 'Created', 'Cancelled'],
+      Confirmed: ['In Progress', 'Cancelled'],
       'In Progress': ['Completed', 'Cancelled'],
-      'Completed': [],
-      'Cancelled': []
+      Completed: [],
+      Cancelled: [],
     };
 
     const allowed = VALID_TRANSITIONS[cur] || [];
     if (!allowed.includes(next)) {
-      throw new BadRequestException(`Invalid state transition for C-Arm request from ${currentStatus} to ${newStatus}`);
+      throw new BadRequestException(
+        `Invalid state transition for C-Arm request from ${currentStatus} to ${newStatus}`,
+      );
     }
   }
 
@@ -53,10 +60,13 @@ export class CArmService {
     });
 
     if (!parentCase) {
-      throw new NotFoundException(`Parent surgical case with ID ${data.theatreRequestId} not found`);
+      throw new NotFoundException(
+        `Parent surgical case with ID ${data.theatreRequestId} not found`,
+      );
     }
 
-    const lock = data.qualificationLock !== undefined ? data.qualificationLock : true;
+    const lock =
+      data.qualificationLock !== undefined ? data.qualificationLock : true;
 
     if (data.assignedStaffId) {
       const staff = await this.prisma.staff.findUnique({
@@ -69,12 +79,16 @@ export class CArmService {
       });
 
       if (!staff) {
-        throw new NotFoundException(`Staff profile with ID ${data.assignedStaffId} not found`);
+        throw new NotFoundException(
+          `Staff profile with ID ${data.assignedStaffId} not found`,
+        );
       }
 
       if (lock) {
         const hasCArmCertification = staff.staffQualifications.some(
-          (sq) => sq.qualification.name.toUpperCase() === 'C-ARM' || sq.qualification.code?.toUpperCase() === 'C-ARM',
+          (sq) =>
+            sq.qualification.name.toUpperCase() === 'C-ARM' ||
+            sq.qualification.code?.toUpperCase() === 'C-ARM',
         );
         if (!hasCArmCertification) {
           throw new BadRequestException(
@@ -91,7 +105,8 @@ export class CArmService {
         assignedStaffId: data.assignedStaffId || null,
         reminderSent: false,
         status: 'Created',
-        theatreRoomId: data.theatreRoomId || parentCase.theatreRoom || parentCase.location,
+        theatreRoomId:
+          data.theatreRoomId || parentCase.theatreRoom || parentCase.location,
         scheduledIncisionTime: new Date(data.scheduledDatetime),
         equipmentStatus: 'Pending',
         qualificationLock: lock,
@@ -131,12 +146,16 @@ export class CArmService {
     });
 
     if (!staff) {
-      throw new NotFoundException(`Staff profile with ID ${data.staffId} not found`);
+      throw new NotFoundException(
+        `Staff profile with ID ${data.staffId} not found`,
+      );
     }
 
     if (request.qualificationLock) {
       const hasCArmCertification = staff.staffQualifications.some(
-        (sq) => sq.qualification.name.toUpperCase() === 'C-ARM' || sq.qualification.code?.toUpperCase() === 'C-ARM',
+        (sq) =>
+          sq.qualification.name.toUpperCase() === 'C-ARM' ||
+          sq.qualification.code?.toUpperCase() === 'C-ARM',
       );
       if (!hasCArmCertification) {
         throw new BadRequestException(
@@ -198,7 +217,9 @@ export class CArmService {
     }
 
     if (!request.assignedStaffId) {
-      throw new BadRequestException(`Cannot send reminder: No technologist has been assigned to C-Arm request ${id}`);
+      throw new BadRequestException(
+        `Cannot send reminder: No technologist has been assigned to C-Arm request ${id}`,
+      );
     }
 
     const userId = request.assignedStaff?.userId;
@@ -215,10 +236,14 @@ export class CArmService {
           },
         );
       } catch (err: any) {
-        this.logger.error(`Failed to queue BullMQ C-Arm notification reminder: ${err.message || err}`);
+        this.logger.error(
+          `Failed to queue BullMQ C-Arm notification reminder: ${err.message || err}`,
+        );
       }
     } else {
-      this.logger.warn(`No userId linked to staff assignee ${request.assignedStaffId}. SMS/App reminder skipped.`);
+      this.logger.warn(
+        `No userId linked to staff assignee ${request.assignedStaffId}. SMS/App reminder skipped.`,
+      );
     }
 
     const updated = await this.prisma.cArmRequest.update({

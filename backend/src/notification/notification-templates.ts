@@ -182,7 +182,16 @@ export const NOTIFICATION_METADATA = {
   },
   ntf028: {
     name: 'Notification Delivery States',
-    values: ['Created', 'Queued', 'Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Escalated', 'Failed'],
+    values: [
+      'Created',
+      'Queued',
+      'Sent',
+      'Delivered',
+      'Viewed',
+      'Acknowledged',
+      'Escalated',
+      'Failed',
+    ],
   },
   ntf029: {
     name: 'High Priority Retry Policy',
@@ -202,15 +211,32 @@ export const NOTIFICATION_METADATA = {
   },
   ntf033: {
     name: 'Assignment Escalation Policy Flow',
-    flow: ['Assignment Created', 'Reminder', 'Reminder', 'Supervisor Alert', 'Reassignment'],
+    flow: [
+      'Assignment Created',
+      'Reminder',
+      'Reminder',
+      'Supervisor Alert',
+      'Reassignment',
+    ],
   },
   ntf034: {
     name: 'Emergency Escalation Policy Flow',
-    flow: ['Emergency Created', 'Reminder', 'Reminder', 'Supervisor Alert', 'Department Alert'],
+    flow: [
+      'Emergency Created',
+      'Reminder',
+      'Reminder',
+      'Supervisor Alert',
+      'Department Alert',
+    ],
   },
   ntf035: {
     name: 'Theatre Escalation Policy Flow',
-    flow: ['Theatre Scheduled', 'Reminder', 'No Confirmation', 'Supervisor Alert'],
+    flow: [
+      'Theatre Scheduled',
+      'Reminder',
+      'No Confirmation',
+      'Supervisor Alert',
+    ],
   },
   ntf036: {
     name: 'C-Arm Escalation Policy Flow',

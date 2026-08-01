@@ -43,7 +43,9 @@ export class PreUpgradeValidatorService {
     // 2. Storage Check (Statfs with safe fallback)
     let freeSpaceBytes = 10 * 1024 * 1024 * 1024; // 10 GB default
     try {
-      const fsStats = (fs as any).statfsSync ? (fs as any).statfsSync('.') : null;
+      const fsStats = (fs as any).statfsSync
+        ? (fs as any).statfsSync('.')
+        : null;
       if (fsStats) {
         freeSpaceBytes = fsStats.bfree * fsStats.bsize;
       }
@@ -65,7 +67,9 @@ export class PreUpgradeValidatorService {
     let ageMinutes = 0;
     if (recentBackup) {
       backupStatus = 'Valid';
-      ageMinutes = Math.round((Date.now() - recentBackup.createdAt.getTime()) / (60 * 1000));
+      ageMinutes = Math.round(
+        (Date.now() - recentBackup.createdAt.getTime()) / (60 * 1000),
+      );
     }
 
     // 4. Active Clinician Sessions (Active refresh tokens count)
@@ -79,7 +83,10 @@ export class PreUpgradeValidatorService {
 
     return {
       databaseHealth: { status: dbStatus, latencyMs },
-      storage: { status: storageStatus, freeSpaceGb: parseFloat(freeSpaceGb.toFixed(2)) },
+      storage: {
+        status: storageStatus,
+        freeSpaceGb: parseFloat(freeSpaceGb.toFixed(2)),
+      },
       lastBackup: {
         status: backupStatus,
         timestamp: recentBackup?.createdAt,
@@ -104,7 +111,19 @@ export class PreUpgradeValidatorService {
 
     try {
       // Fetch data for Full Export
-      const [users, staff, shifts, staffShifts, qualifications, assignments, emergencyReqs, theatreReqs, configs, reports, auditLogs] = await Promise.all([
+      const [
+        users,
+        staff,
+        shifts,
+        staffShifts,
+        qualifications,
+        assignments,
+        emergencyReqs,
+        theatreReqs,
+        configs,
+        reports,
+        auditLogs,
+      ] = await Promise.all([
         this.prisma.user.findMany(),
         this.prisma.staff.findMany(),
         this.prisma.shift.findMany(),
@@ -130,7 +149,10 @@ export class PreUpgradeValidatorService {
         emergencyReqs,
         theatreReqs,
       };
-      const fullPath = path.join(backupDir, `pre_upgrade_full_export_${timestamp}.json`);
+      const fullPath = path.join(
+        backupDir,
+        `pre_upgrade_full_export_${timestamp}.json`,
+      );
       fs.writeFileSync(fullPath, JSON.stringify(fullExport, null, 2), 'utf8');
       filesCreated.push(fullPath);
 
@@ -139,8 +161,15 @@ export class PreUpgradeValidatorService {
         exportedAt: new Date().toISOString(),
         configs,
       };
-      const configPath = path.join(backupDir, `pre_upgrade_config_export_${timestamp}.json`);
-      fs.writeFileSync(configPath, JSON.stringify(configExport, null, 2), 'utf8');
+      const configPath = path.join(
+        backupDir,
+        `pre_upgrade_config_export_${timestamp}.json`,
+      );
+      fs.writeFileSync(
+        configPath,
+        JSON.stringify(configExport, null, 2),
+        'utf8',
+      );
       filesCreated.push(configPath);
 
       // 3. Audit Export
@@ -148,7 +177,10 @@ export class PreUpgradeValidatorService {
         exportedAt: new Date().toISOString(),
         auditLogs,
       };
-      const auditPath = path.join(backupDir, `pre_upgrade_audit_export_${timestamp}.json`);
+      const auditPath = path.join(
+        backupDir,
+        `pre_upgrade_audit_export_${timestamp}.json`,
+      );
       fs.writeFileSync(auditPath, JSON.stringify(auditExport, null, 2), 'utf8');
       filesCreated.push(auditPath);
 
@@ -156,7 +188,9 @@ export class PreUpgradeValidatorService {
       return { backupFiles: filesCreated };
     } catch (err: any) {
       delete process.env.BYPASS_RETENTION_GUARD;
-      throw new InternalServerErrorException(`System state export failed: ${err.message}`);
+      throw new InternalServerErrorException(
+        `System state export failed: ${err.message}`,
+      );
     }
   }
 }

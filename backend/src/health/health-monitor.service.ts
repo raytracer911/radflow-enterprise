@@ -13,12 +13,15 @@ export class HealthMonitorService implements OnModuleInit {
 
   constructor(
     private readonly prisma: PrismaService,
-    @InjectQueue('notification-queue') private readonly notificationQueue: Queue,
+    @InjectQueue('notification-queue')
+    private readonly notificationQueue: Queue,
     @Inject('REDIS_CLIENT') private readonly redis: Redis,
   ) {}
 
   onModuleInit() {
-    this.logger.log('Automated Health Monitor Service initialized. Running health check sweep every 60 seconds.');
+    this.logger.log(
+      'Automated Health Monitor Service initialized. Running health check sweep every 60 seconds.',
+    );
   }
 
   @Cron(CronExpression.EVERY_MINUTE)
@@ -48,14 +51,19 @@ export class HealthMonitorService implements OnModuleInit {
     } catch (err: any) {
       redisStatus = 'Unhealthy';
       redisError = err.message || String(err);
-      await this.logHealthIncident('RedisQueue', 'Critical', { error: redisError });
+      await this.logHealthIncident('RedisQueue', 'Critical', {
+        error: redisError,
+      });
     }
 
     // 3. Verify Local Storage / Write Permission
     let storageStatus = 'Healthy';
     let storageError = '';
     try {
-      const tempFile = path.resolve(process.cwd(), 'health_check_monitor_temp.txt');
+      const tempFile = path.resolve(
+        process.cwd(),
+        'health_check_monitor_temp.txt',
+      );
       fs.writeFileSync(tempFile, 'health check OK', 'utf8');
       if (fs.existsSync(tempFile)) {
         fs.unlinkSync(tempFile);
@@ -63,14 +71,18 @@ export class HealthMonitorService implements OnModuleInit {
     } catch (err: any) {
       storageStatus = 'Unhealthy';
       storageError = err.message || String(err);
-      await this.logHealthIncident('LocalStorage', 'Critical', { error: storageError });
+      await this.logHealthIncident('LocalStorage', 'Critical', {
+        error: storageError,
+      });
     }
 
     // 4. Verify Disk Capacity (Disk Full Alert)
     let diskStatus = 'Sufficient';
     let freeSpaceBytes = 10 * 1024 * 1024 * 1024; // 10 GB default
     try {
-      const fsStats = (fs as any).statfsSync ? (fs as any).statfsSync('.') : null;
+      const fsStats = (fs as any).statfsSync
+        ? (fs as any).statfsSync('.')
+        : null;
       if (fsStats) {
         freeSpaceBytes = fsStats.bfree * fsStats.bsize;
       }
@@ -97,7 +109,8 @@ export class HealthMonitorService implements OnModuleInit {
       if (failedBackups.length > 0) {
         await this.logHealthIncident('BackupEngine', 'Critical', {
           failedCount: failedBackups.length,
-          message: 'One or more scheduled/manual database backup runs failed recently.',
+          message:
+            'One or more scheduled/manual database backup runs failed recently.',
         });
       }
     } catch (err) {}
@@ -105,26 +118,36 @@ export class HealthMonitorService implements OnModuleInit {
     // 6. Verify Integrations (Integration Failure Alert)
     try {
       const oneMinuteAgo = new Date(Date.now() - 60 * 1000);
-      const failedIntegrations = await this.prisma.integrationErrorQueue.findMany({
-        where: {
-          status: 'Pending_Review',
-          timestamp: { gte: oneMinuteAgo },
-        },
-      });
+      const failedIntegrations =
+        await this.prisma.integrationErrorQueue.findMany({
+          where: {
+            status: 'Pending_Review',
+            timestamp: { gte: oneMinuteAgo },
+          },
+        });
 
       if (failedIntegrations.length > 0) {
         await this.logHealthIncident('IntegrationBroker', 'Warning', {
           failedCount: failedIntegrations.length,
-          message: 'New failed integration message segments detected in error queue.',
+          message:
+            'New failed integration message segments detected in error queue.',
         });
       }
     } catch (err) {}
 
-    this.logger.log(`Health sweep completed. DB: ${dbStatus}, Redis: ${redisStatus}, Storage: ${storageStatus}, Disk: ${diskStatus}`);
+    this.logger.log(
+      `Health sweep completed. DB: ${dbStatus}, Redis: ${redisStatus}, Storage: ${storageStatus}, Disk: ${diskStatus}`,
+    );
   }
 
-  private async logHealthIncident(serviceName: string, status: 'Warning' | 'Critical', details: Record<string, any>) {
-    this.logger.warn(`Health incident detected on ${serviceName}: ${details.message || details.error || 'Unhealthy state'}`);
+  private async logHealthIncident(
+    serviceName: string,
+    status: 'Warning' | 'Critical',
+    details: Record<string, any>,
+  ) {
+    this.logger.warn(
+      `Health incident detected on ${serviceName}: ${details.message || details.error || 'Unhealthy state'}`,
+    );
     try {
       await this.prisma.systemHealthLog.create({
         data: {
@@ -137,7 +160,9 @@ export class HealthMonitorService implements OnModuleInit {
         },
       });
     } catch (err: any) {
-      this.logger.error(`Failed to log health incident to database: ${err.message}`);
+      this.logger.error(
+        `Failed to log health incident to database: ${err.message}`,
+      );
     }
   }
 }

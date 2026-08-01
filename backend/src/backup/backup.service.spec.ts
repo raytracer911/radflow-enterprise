@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { BackupService } from './backup.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AppLogger } from '../logger/app-logger.service';
-import { UnauthorizedException, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as child_process from 'child_process';
@@ -22,7 +26,10 @@ describe('BackupService', () => {
   const mockPrismaService = {
     user: {
       findMany: jest.fn().mockResolvedValue([]),
-      findUnique: jest.fn().mockResolvedValue({ id: 'admin-uuid', role: { name: 'Administrator' } }),
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'admin-uuid',
+        role: { name: 'Administrator' },
+      }),
     },
     role: { findMany: jest.fn().mockResolvedValue([]) },
     shift: { findMany: jest.fn().mockResolvedValue([]) },
@@ -38,7 +45,12 @@ describe('BackupService', () => {
       create: jest.fn().mockResolvedValue({ id: 'mock-log-id' }),
       update: jest.fn().mockResolvedValue({}),
       findMany: jest.fn().mockResolvedValue([]),
-      findFirst: jest.fn().mockResolvedValue({ id: 'mock-log-id', fileName: 'backup.enc', verificationStatus: 'Verified', status: 'Completed' }),
+      findFirst: jest.fn().mockResolvedValue({
+        id: 'mock-log-id',
+        fileName: 'backup.enc',
+        verificationStatus: 'Verified',
+        status: 'Completed',
+      }),
       delete: jest.fn().mockResolvedValue({}),
     },
     systemHealthLog: {
@@ -80,9 +92,13 @@ describe('BackupService', () => {
       service.onModuleInit();
 
       expect(fs.existsSync).toHaveBeenCalledWith('/var/lib/radflow/backups');
-      expect(fs.mkdirSync).toHaveBeenCalledWith('/var/lib/radflow/backups', { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith('/var/lib/radflow/backups', {
+        recursive: true,
+      });
       expect(logger.log).toHaveBeenCalledWith(
-        expect.stringContaining('Backup directory initialized at /var/lib/radflow/backups'),
+        expect.stringContaining(
+          'Backup directory initialized at /var/lib/radflow/backups',
+        ),
         'BackupService',
       );
     });
@@ -102,7 +118,10 @@ describe('BackupService', () => {
         expect.stringContaining('Failed to create backup directory'),
         'BackupService',
       );
-      expect(fs.mkdirSync).toHaveBeenCalledWith(expect.stringContaining('backups'), { recursive: true });
+      expect(fs.mkdirSync).toHaveBeenCalledWith(
+        expect.stringContaining('backups'),
+        { recursive: true },
+      );
     });
   });
 
@@ -206,7 +225,9 @@ describe('BackupService', () => {
       await service.rotateBackups();
 
       expect(fs.unlinkSync).toHaveBeenCalledWith('/backups/monthly_old.enc');
-      expect(fs.unlinkSync).not.toHaveBeenCalledWith('/backups/monthly_new.enc');
+      expect(fs.unlinkSync).not.toHaveBeenCalledWith(
+        '/backups/monthly_new.enc',
+      );
       expect(mockPrismaService.backupLog.delete).toHaveBeenCalledWith({
         where: { id: 'log-old-monthly' },
       });
@@ -238,9 +259,11 @@ describe('BackupService', () => {
 
   describe('runBackup & triggers', () => {
     it('should generate, encrypt, and verified backup output', async () => {
-      (child_process.exec as unknown as jest.Mock).mockImplementation((cmd, cb) => {
-        cb(new Error('pg_dump missing'), '', '');
-      });
+      (child_process.exec as unknown as jest.Mock).mockImplementation(
+        (cmd, cb) => {
+          cb(new Error('pg_dump missing'), '', '');
+        },
+      );
       (fs.writeFileSync as jest.Mock).mockImplementation(() => {});
 
       // Intercept write file calls to make readFileSync verify work
@@ -248,7 +271,7 @@ describe('BackupService', () => {
       (fs.writeFileSync as jest.Mock).mockImplementation((path, buf) => {
         savedBuffer = buf;
       });
-      
+
       const { Readable } = require('stream');
       (fs.createReadStream as jest.Mock).mockImplementation(() => {
         const readable = new Readable();
@@ -281,11 +304,13 @@ describe('BackupService', () => {
     });
 
     it('should log Failed status and trigger a Critical alert to systemHealthLog if verification fails', async () => {
-      (child_process.exec as unknown as jest.Mock).mockImplementation((cmd, cb) => {
-        cb(new Error('pg_dump missing'), '', '');
-      });
+      (child_process.exec as unknown as jest.Mock).mockImplementation(
+        (cmd, cb) => {
+          cb(new Error('pg_dump missing'), '', '');
+        },
+      );
       (fs.writeFileSync as jest.Mock).mockImplementation(() => {});
-      
+
       const { Readable } = require('stream');
       (fs.createReadStream as jest.Mock).mockImplementation(() => {
         const readable = new Readable();
@@ -324,8 +349,11 @@ describe('BackupService', () => {
 
   describe('restoreBackup', () => {
     it('should throw UnauthorizedException if actor is not an Administrator', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'user-uuid', role: { name: 'Supervisor' } });
-      
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'user-uuid',
+        role: { name: 'Supervisor' },
+      });
+
       let error: any;
       try {
         await service.restoreBackup('backup.enc', 'user-uuid');
@@ -338,7 +366,10 @@ describe('BackupService', () => {
     });
 
     it('should throw NotFoundException if backup file does not exist', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'admin-uuid', role: { name: 'Administrator' } });
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'admin-uuid',
+        role: { name: 'Administrator' },
+      });
       (fs.existsSync as jest.Mock).mockReturnValue(false);
 
       let error: any;
@@ -352,7 +383,10 @@ describe('BackupService', () => {
     });
 
     it('should check integrity (checksum) and throw BadRequestException on mismatch', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'admin-uuid', role: { name: 'Administrator' } });
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'admin-uuid',
+        role: { name: 'Administrator' },
+      });
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       const invalidPackage = {
@@ -363,7 +397,9 @@ describe('BackupService', () => {
         payload: JSON.stringify({ configs: [] }),
       };
 
-      const encrypted = (service as any).encryptBuffer(Buffer.from(JSON.stringify(invalidPackage), 'utf8'));
+      const encrypted = (service as any).encryptBuffer(
+        Buffer.from(JSON.stringify(invalidPackage), 'utf8'),
+      );
       (fs.readFileSync as jest.Mock).mockReturnValue(encrypted);
 
       let error: any;
@@ -378,11 +414,17 @@ describe('BackupService', () => {
     });
 
     it('should check compatibility version and throw BadRequestException on mismatch', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'admin-uuid', role: { name: 'Administrator' } });
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'admin-uuid',
+        role: { name: 'Administrator' },
+      });
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       const payloadStr = JSON.stringify({ configs: [] });
-      const checksum = crypto.createHash('sha256').update(payloadStr).digest('hex');
+      const checksum = crypto
+        .createHash('sha256')
+        .update(payloadStr)
+        .digest('hex');
 
       const incompatiblePackage = {
         version: '0.9.0', // incompatible
@@ -392,7 +434,9 @@ describe('BackupService', () => {
         payload: payloadStr,
       };
 
-      const encrypted = (service as any).encryptBuffer(Buffer.from(JSON.stringify(incompatiblePackage), 'utf8'));
+      const encrypted = (service as any).encryptBuffer(
+        Buffer.from(JSON.stringify(incompatiblePackage), 'utf8'),
+      );
       (fs.readFileSync as jest.Mock).mockReturnValue(encrypted);
 
       let error: any;
@@ -407,7 +451,10 @@ describe('BackupService', () => {
     });
 
     it('should parse programmatic JSON and execute transactions to restore database in full mode', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'admin-uuid', role: { name: 'Administrator' } });
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'admin-uuid',
+        role: { name: 'Administrator' },
+      });
       (fs.existsSync as jest.Mock).mockReturnValue(true);
       (fs.statSync as jest.Mock).mockReturnValue({ size: 1024 });
 
@@ -415,7 +462,10 @@ describe('BackupService', () => {
         configs: [{ id: 'config-1', configKey: 'key', configValue: 'val' }],
       };
       const payloadStr = JSON.stringify(mockDataPayload);
-      const checksum = crypto.createHash('sha256').update(payloadStr).digest('hex');
+      const checksum = crypto
+        .createHash('sha256')
+        .update(payloadStr)
+        .digest('hex');
 
       const validPackage = {
         version: '1.0.0',
@@ -423,10 +473,17 @@ describe('BackupService', () => {
         dumpedAt: new Date().toISOString(),
         checksum,
         payload: payloadStr,
-        staticFiles: [{ filename: 'report1.json', content: Buffer.from('hello').toString('base64') }],
+        staticFiles: [
+          {
+            filename: 'report1.json',
+            content: Buffer.from('hello').toString('base64'),
+          },
+        ],
       };
 
-      const encrypted = (service as any).encryptBuffer(Buffer.from(JSON.stringify(validPackage), 'utf8'));
+      const encrypted = (service as any).encryptBuffer(
+        Buffer.from(JSON.stringify(validPackage), 'utf8'),
+      );
       (fs.readFileSync as jest.Mock).mockReturnValue(encrypted);
 
       const mockTx = {
@@ -449,15 +506,23 @@ describe('BackupService', () => {
       };
 
       const mockPrisma = prisma as any;
-      mockPrisma.$transaction = jest.fn().mockImplementation(async (callback) => {
-        return callback(mockTx);
-      });
+      mockPrisma.$transaction = jest
+        .fn()
+        .mockImplementation(async (callback) => {
+          return callback(mockTx);
+        });
 
-      const result = await service.restoreBackup('backup.enc', 'admin-uuid', 'full');
+      const result = await service.restoreBackup(
+        'backup.enc',
+        'admin-uuid',
+        'full',
+      );
 
       expect(result.success).toBe(true);
       expect(mockTx.systemConfig.deleteMany).toHaveBeenCalled();
-      expect(mockTx.systemConfig.createMany).toHaveBeenCalledWith({ data: mockDataPayload.configs });
+      expect(mockTx.systemConfig.createMany).toHaveBeenCalledWith({
+        data: mockDataPayload.configs,
+      });
     });
   });
 
@@ -487,7 +552,12 @@ describe('BackupService', () => {
     });
 
     it('should resolve system recovery metrics for valid disaster profiles', async () => {
-      const profiles = ['SERVER_FAILURE', 'DATABASE_FAILURE', 'STORAGE_FAILURE', 'NETWORK_FAILURE'];
+      const profiles = [
+        'SERVER_FAILURE',
+        'DATABASE_FAILURE',
+        'STORAGE_FAILURE',
+        'NETWORK_FAILURE',
+      ];
       for (const profile of profiles) {
         const result = await drService.simulateFailover(profile);
         expect(result.failoverType).toBe(profile);
@@ -500,11 +570,17 @@ describe('BackupService', () => {
     });
 
     it('should throw BadRequestException for invalid disaster profiles', async () => {
-      await expect(drService.simulateFailover('ALIEN_INVASION')).rejects.toThrow(BadRequestException);
+      await expect(
+        drService.simulateFailover('ALIEN_INVASION'),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should trigger simulation in controller and log audit event', async () => {
-      const req = { user: { sub: 'admin-id' }, ip: '127.0.0.1', headers: { 'x-device-id': 'dev-123' } };
+      const req = {
+        user: { sub: 'admin-id' },
+        ip: '127.0.0.1',
+        headers: { 'x-device-id': 'dev-123' },
+      };
       const body = { failoverType: 'SERVER_FAILURE' as const };
 
       const result = await drController.simulateFailover(req, body);

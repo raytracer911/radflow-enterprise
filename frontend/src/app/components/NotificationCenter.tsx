@@ -110,7 +110,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
                   const parsed = typeof notif.payload === 'string' ? JSON.parse(notif.payload) : notif.payload;
                   assignmentId = parsed.data?.assignmentId || parsed.assignmentId || parsed.entityId || null;
                   category = parsed.data?.category || parsed.category || null;
-                } catch (e) {}
+                } catch {}
               }
 
               // Determine if this is an Emergency or Theatre request

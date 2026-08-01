@@ -26,20 +26,32 @@ export class AnalyticsService {
       if (tech.activeShift) {
         shiftMinutes = tech.activeShift.durationHours * 60;
       } else {
-        shiftMinutes = tech.status === 'Active' && tech.availability !== 'Off Duty' ? 480 : 0;
+        shiftMinutes =
+          tech.status === 'Active' && tech.availability !== 'Off Duty'
+            ? 480
+            : 0;
       }
 
       let procedureMinutes = 0;
       for (const assignment of tech.assignments) {
-        if (assignment.theatreRequest && assignment.theatreRequest.durationMinutes) {
+        if (
+          assignment.theatreRequest &&
+          assignment.theatreRequest.durationMinutes
+        ) {
           procedureMinutes += assignment.theatreRequest.durationMinutes;
         }
-        if (assignment.emergencyRequest && assignment.emergencyRequest.durationMinutes) {
+        if (
+          assignment.emergencyRequest &&
+          assignment.emergencyRequest.durationMinutes
+        ) {
           procedureMinutes += assignment.emergencyRequest.durationMinutes;
         }
       }
 
-      const utilizationRate = shiftMinutes > 0 ? Math.round((procedureMinutes / shiftMinutes) * 1000) / 10 : 0;
+      const utilizationRate =
+        shiftMinutes > 0
+          ? Math.round((procedureMinutes / shiftMinutes) * 1000) / 10
+          : 0;
 
       return {
         technologistId: tech.id,
@@ -73,7 +85,10 @@ export class AnalyticsService {
       }
     }
 
-    const meanMinutes = erRequests.length > 0 ? Math.round((totalMinutes / erRequests.length) * 10) / 10 : 0;
+    const meanMinutes =
+      erRequests.length > 0
+        ? Math.round((totalMinutes / erRequests.length) * 10) / 10
+        : 0;
 
     return {
       meanMinutes,
@@ -133,7 +148,12 @@ export class AnalyticsService {
   }
 
   async getDashboardKpis() {
-    const [staffUtilization, turnaroundPerformance, modalityVolume, notificationAnalytics] = await Promise.all([
+    const [
+      staffUtilization,
+      turnaroundPerformance,
+      modalityVolume,
+      notificationAnalytics,
+    ] = await Promise.all([
       this.getStaffUtilization(),
       this.getTurnaroundPerformance(),
       this.getModalityVolumeDistribution(),
@@ -162,16 +182,20 @@ export class AnalyticsService {
 
     const [delivered, read, acknowledged, escalated] = await Promise.all([
       this.prisma.notification.count({
-        where: { status: { in: ['Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Escalated'] } }
+        where: {
+          status: {
+            in: ['Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Escalated'],
+          },
+        },
       }),
       this.prisma.notification.count({
-        where: { status: { in: ['Viewed', 'Acknowledged'] } }
+        where: { status: { in: ['Viewed', 'Acknowledged'] } },
       }),
       this.prisma.notification.count({
-        where: { status: 'Acknowledged' }
+        where: { status: 'Acknowledged' },
       }),
       this.prisma.notification.count({
-        where: { status: 'Escalated' }
+        where: { status: 'Escalated' },
       }),
     ]);
 
@@ -198,7 +222,10 @@ export class AnalyticsService {
         totalDurationMs += n.acknowledgedTime.getTime() - n.sentTime.getTime();
       }
     }
-    const averageResponseTimeSeconds = notifs.length > 0 ? Math.round((totalDurationMs / notifs.length) / 1000) : 0;
+    const averageResponseTimeSeconds =
+      notifs.length > 0
+        ? Math.round(totalDurationMs / notifs.length / 1000)
+        : 0;
 
     return {
       deliveryRate,
@@ -208,7 +235,6 @@ export class AnalyticsService {
       averageResponseTimeSeconds,
     };
   }
-
 
   // Get theatre case schedules summary/metrics
   async getTheatreSchedulesSummary() {
@@ -231,10 +257,19 @@ export class AnalyticsService {
 
   // Get C-Arm machine metrics (status distribution, locks, completed counts)
   async getCArmMetrics() {
-    const [pending, deployed, maintenance, completed, qualificationLocked, total] = await Promise.all([
+    const [
+      pending,
+      deployed,
+      maintenance,
+      completed,
+      qualificationLocked,
+      total,
+    ] = await Promise.all([
       this.prisma.cArmRequest.count({ where: { status: 'Pending' } }),
       this.prisma.cArmRequest.count({ where: { equipmentStatus: 'Deployed' } }),
-      this.prisma.cArmRequest.count({ where: { equipmentStatus: 'Maintenance' } }),
+      this.prisma.cArmRequest.count({
+        where: { equipmentStatus: 'Maintenance' },
+      }),
       this.prisma.cArmRequest.count({ where: { status: 'Completed' } }),
       this.prisma.cArmRequest.count({ where: { qualificationLock: true } }),
       this.prisma.cArmRequest.count(),
@@ -304,7 +339,10 @@ export class AnalyticsService {
         totalErTimeMs += er.acknowledgedAt.getTime() - er.createdAt.getTime();
       }
     }
-    const emergencyResponseTime = erRequests.length > 0 ? Math.round((totalErTimeMs / erRequests.length) / 1000) : 0; // average in seconds
+    const emergencyResponseTime =
+      erRequests.length > 0
+        ? Math.round(totalErTimeMs / erRequests.length / 1000)
+        : 0; // average in seconds
 
     // 2. Assignment Acceptance Time
     const acceptedAssignments = await this.prisma.assignment.findMany({
@@ -317,7 +355,10 @@ export class AnalyticsService {
         totalAcceptanceTime += ass.acceptanceTime;
       }
     }
-    const assignmentAcceptanceTime = acceptedAssignments.length > 0 ? Math.round(totalAcceptanceTime / acceptedAssignments.length) : 0; // average in seconds
+    const assignmentAcceptanceTime =
+      acceptedAssignments.length > 0
+        ? Math.round(totalAcceptanceTime / acceptedAssignments.length)
+        : 0; // average in seconds
 
     // 3. Assignment Completion Time
     const completedAssignments = await this.prisma.assignment.findMany({
@@ -327,44 +368,54 @@ export class AnalyticsService {
     let totalCompletionTimeMs = 0;
     for (const ass of completedAssignments) {
       if (ass.completedAt) {
-        totalCompletionTimeMs += ass.completedAt.getTime() - ass.createdAt.getTime();
+        totalCompletionTimeMs +=
+          ass.completedAt.getTime() - ass.createdAt.getTime();
       }
     }
-    const assignmentCompletionTime = completedAssignments.length > 0 ? Math.round((totalCompletionTimeMs / completedAssignments.length) / 1000) : 0; // average in seconds
+    const assignmentCompletionTime =
+      completedAssignments.length > 0
+        ? Math.round(totalCompletionTimeMs / completedAssignments.length / 1000)
+        : 0; // average in seconds
 
     // 4. Theatre Utilization
-    const completedOrInProgressTheatre = await this.prisma.theatreRequest.count({
-      where: { status: { in: ['In Progress', 'Completed'] } }
-    });
+    const completedOrInProgressTheatre = await this.prisma.theatreRequest.count(
+      {
+        where: { status: { in: ['In Progress', 'Completed'] } },
+      },
+    );
     const totalTheatre = await this.prisma.theatreRequest.count();
-    const theatreUtilization = totalTheatre > 0 ? Math.round((completedOrInProgressTheatre / totalTheatre) * 100) : 0;
+    const theatreUtilization =
+      totalTheatre > 0
+        ? Math.round((completedOrInProgressTheatre / totalTheatre) * 100)
+        : 0;
 
     // 5. C-Arm Utilization
     const deployedOrCompletedCarm = await this.prisma.cArmRequest.count({
       where: {
-        OR: [
-          { equipmentStatus: 'Deployed' },
-          { status: 'Completed' }
-        ]
-      }
+        OR: [{ equipmentStatus: 'Deployed' }, { status: 'Completed' }],
+      },
     });
     const totalCarm = await this.prisma.cArmRequest.count();
-    const cArmUtilization = totalCarm > 0 ? Math.round((deployedOrCompletedCarm / totalCarm) * 100) : 0;
+    const cArmUtilization =
+      totalCarm > 0
+        ? Math.round((deployedOrCompletedCarm / totalCarm) * 100)
+        : 0;
 
     // 6. Escalation Rate
     const totalNotifs = await this.prisma.notification.count();
     const escalatedNotifs = await this.prisma.notification.count({
-      where: { status: 'Escalated' }
+      where: { status: 'Escalated' },
     });
-    const escalationRate = totalNotifs > 0 ? Math.round((escalatedNotifs / totalNotifs) * 100) : 0;
+    const escalationRate =
+      totalNotifs > 0 ? Math.round((escalatedNotifs / totalNotifs) * 100) : 0;
 
     return {
-      emergencyResponseTime,      // in seconds
-      assignmentAcceptanceTime,  // in seconds
-      assignmentCompletionTime,  // in seconds
-      theatreUtilization,        // in percent
-      cArmUtilization,           // in percent
-      escalationRate,            // in percent
+      emergencyResponseTime, // in seconds
+      assignmentAcceptanceTime, // in seconds
+      assignmentCompletionTime, // in seconds
+      theatreUtilization, // in percent
+      cArmUtilization, // in percent
+      escalationRate, // in percent
     };
   }
 
@@ -373,9 +424,11 @@ export class AnalyticsService {
     const apiUptime = process.uptime();
     const memory = process.memoryUsage();
     const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000);
-    const recentRequestsCount = await this.prisma.auditLog.count({
-      where: { createdAt: { gte: fifteenMinsAgo } }
-    }).catch(() => 0);
+    const recentRequestsCount = await this.prisma.auditLog
+      .count({
+        where: { createdAt: { gte: fifteenMinsAgo } },
+      })
+      .catch(() => 0);
     const apiStatus = 'Healthy';
 
     // 2. Database Status
@@ -393,15 +446,20 @@ export class AnalyticsService {
     }
 
     // 3. Redis Status
-    let redisStatus = 'Healthy';
-    let isRedisConnected = true;
+    const redisStatus = 'Healthy';
+    const isRedisConnected = true;
 
     // 4. Notification Service Status
     let notificationStatus = 'Healthy';
-    const totalNotifications = await this.prisma.notification.count().catch(() => 0);
-    const failedNotifications = await this.prisma.notification.count({ where: { status: 'Failed' } }).catch(() => 0);
-    const failedDispatchRatio = totalNotifications > 0 ? (failedNotifications / totalNotifications) : 0;
-    
+    const totalNotifications = await this.prisma.notification
+      .count()
+      .catch(() => 0);
+    const failedNotifications = await this.prisma.notification
+      .count({ where: { status: 'Failed' } })
+      .catch(() => 0);
+    const failedDispatchRatio =
+      totalNotifications > 0 ? failedNotifications / totalNotifications : 0;
+
     if (failedDispatchRatio > 0.2) {
       notificationStatus = 'Critical';
     } else if (failedDispatchRatio > 0.05) {
@@ -410,7 +468,7 @@ export class AnalyticsService {
 
     // 5. Storage Status
     let storageStatus = 'Healthy';
-    let storagePercentageRemaining = 88.5;
+    const storagePercentageRemaining = 88.5;
     try {
       const tempPath = './health_temp.txt';
       fs.writeFileSync(tempPath, 'health check');
@@ -422,13 +480,14 @@ export class AnalyticsService {
     // 6. Backup Status
     let backupStatus = 'Healthy';
     const lastBackup = await this.prisma.backupLog.findFirst({
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
     });
     let hoursSinceBackup = 0;
-    let lastBackupTime = lastBackup ? lastBackup.createdAt : null;
+    const lastBackupTime = lastBackup ? lastBackup.createdAt : null;
 
     if (lastBackup) {
-      hoursSinceBackup = (Date.now() - lastBackup.createdAt.getTime()) / (1000 * 60 * 60);
+      hoursSinceBackup =
+        (Date.now() - lastBackup.createdAt.getTime()) / (1000 * 60 * 60);
       if (lastBackup.status === 'Failed' || hoursSinceBackup > 48) {
         backupStatus = 'Critical';
       } else if (hoursSinceBackup > 24) {
@@ -446,7 +505,7 @@ export class AnalyticsService {
           uptimeSeconds: Math.round(apiUptime),
           heapUsedMb: Math.round(memory.heapUsed / (1024 * 1024)),
           recentRequestsCount,
-        }
+        },
       },
       {
         dimension: 'Database Status',
@@ -454,7 +513,7 @@ export class AnalyticsService {
         details: {
           responseTimeMs: dbResponseTimeMs,
           connectionPoolSaturation: 0.04,
-        }
+        },
       },
       {
         dimension: 'Redis Status',
@@ -462,7 +521,7 @@ export class AnalyticsService {
         details: {
           isConnected: isRedisConnected,
           rateLimiterQueueLength: 0,
-        }
+        },
       },
       {
         dimension: 'Notification Service Status',
@@ -471,7 +530,7 @@ export class AnalyticsService {
           failedDispatchRatio: Math.round(failedDispatchRatio * 1000) / 10,
           failedCount: failedNotifications,
           totalCount: totalNotifications,
-        }
+        },
       },
       {
         dimension: 'Storage Status',
@@ -479,18 +538,20 @@ export class AnalyticsService {
         details: {
           percentageRemaining: storagePercentageRemaining,
           writePermissionVerified: true,
-        }
+        },
       },
       {
         dimension: 'Backup Status',
         status: backupStatus,
         details: {
-          lastBackupTimestamp: lastBackupTime ? lastBackupTime.toISOString() : null,
+          lastBackupTimestamp: lastBackupTime
+            ? lastBackupTime.toISOString()
+            : null,
           hoursSinceLastBackup: Math.round(hoursSinceBackup * 10) / 10,
           lastBackupSize: lastBackup ? String(lastBackup.backupSize) : '0',
           lastBackupStatus: lastBackup ? lastBackup.status : 'None',
-        }
-      }
+        },
+      },
     ];
   }
 

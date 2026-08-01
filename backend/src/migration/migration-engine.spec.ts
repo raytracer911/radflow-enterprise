@@ -18,7 +18,10 @@ describe('Migration & Maintenance Engine', () => {
   let auditService: AuditService;
 
   const mockBackupService = {
-    triggerManualBackup: jest.fn().mockResolvedValue({ filename: 'backup-1.enc', path: '/backups/backup-1.enc' }),
+    triggerManualBackup: jest.fn().mockResolvedValue({
+      filename: 'backup-1.enc',
+      path: '/backups/backup-1.enc',
+    }),
     restoreBackup: jest.fn().mockResolvedValue(true),
   };
 
@@ -90,7 +93,9 @@ describe('Migration & Maintenance Engine', () => {
     }).compile();
 
     migrationService = module.get<MigrationService>(MigrationService);
-    preUpgradeService = module.get<PreUpgradeValidatorService>(PreUpgradeValidatorService);
+    preUpgradeService = module.get<PreUpgradeValidatorService>(
+      PreUpgradeValidatorService,
+    );
     prisma = module.get<PrismaService>(PrismaService);
     auditService = module.get<AuditService>(AuditService);
   });
@@ -139,7 +144,10 @@ describe('Migration & Maintenance Engine', () => {
     it('should execute Upgrade -> Validate sequentially and save history on success', async () => {
       mockPrismaService.systemConfig.findFirst.mockResolvedValue(null); // No validation failure flag
 
-      const result = await migrationService.executeMigration('v1.5', 'admin-uuid');
+      const result = await migrationService.executeMigration(
+        'v1.5',
+        'admin-uuid',
+      );
 
       expect(result.success).toBe(true);
       expect(result.status).toBe('Success');
@@ -176,8 +184,10 @@ describe('Migration & Maintenance Engine', () => {
       });
 
       await expect(
-        migrationService.executeMigration('v1.5', 'admin-uuid')
-      ).rejects.toThrow('Migration failed: Validation script returned an error');
+        migrationService.executeMigration('v1.5', 'admin-uuid'),
+      ).rejects.toThrow(
+        'Migration failed: Validation script returned an error',
+      );
 
       expect(mockPrismaService.migrationHistory.update).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -204,7 +214,7 @@ describe('Migration & Maintenance Engine', () => {
       mockConfigService = {
         getBoolean: jest.fn(),
       };
-      guard = new MaintenanceModeGuard(mockConfigService as any);
+      guard = new MaintenanceModeGuard(mockConfigService);
     });
 
     it('should allow all requests when maintenance mode is disabled', async () => {
@@ -236,7 +246,7 @@ describe('Migration & Maintenance Engine', () => {
       } as ExecutionContext;
 
       await expect(guard.canActivate(mockContext)).rejects.toThrow(
-        ServiceUnavailableException
+        ServiceUnavailableException,
       );
     });
 

@@ -16,7 +16,17 @@ import { BullModule } from '@nestjs/bullmq';
     }),
   ],
   controllers: [AnalyticsController, ExportController],
-  providers: [AnalyticsService, KpiEngineService, ExportService, ResourceMonitorService],
-  exports: [AnalyticsService, KpiEngineService, ExportService, ResourceMonitorService],
+  providers: [
+    AnalyticsService,
+    KpiEngineService,
+    ExportService,
+    ResourceMonitorService,
+  ],
+  exports: [
+    AnalyticsService,
+    KpiEngineService,
+    ExportService,
+    ResourceMonitorService,
+  ],
 })
 export class AnalyticsModule {}

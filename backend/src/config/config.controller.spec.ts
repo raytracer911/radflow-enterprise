@@ -103,10 +103,17 @@ describe('ConfigController', () => {
   describe('toggleEmergency', () => {
     it('should update emergency_workflow_enabled and log audit event', async () => {
       const mockReq = { user: { sub: 'admin-uuid', username: 'admin' } };
-      mockConfigService.getAll.mockResolvedValue({ emergency_workflow_enabled: 'true' });
+      mockConfigService.getAll.mockResolvedValue({
+        emergency_workflow_enabled: 'true',
+      });
 
-      const result = await controller.toggleEmergency(mockReq, { enabled: true });
-      expect(service.set).toHaveBeenCalledWith('emergency_workflow_enabled', 'true');
+      const result = await controller.toggleEmergency(mockReq, {
+        enabled: true,
+      });
+      expect(service.set).toHaveBeenCalledWith(
+        'emergency_workflow_enabled',
+        'true',
+      );
       expect(auditService.logEvent).toHaveBeenCalledWith(
         'CONFIG_UPDATED',
         'admin-uuid',
@@ -124,10 +131,15 @@ describe('ConfigController', () => {
   describe('toggleTheatre', () => {
     it('should update theatre_workflow_enabled and log audit event', async () => {
       const mockReq = { user: { sub: 'admin-uuid', username: 'admin' } };
-      mockConfigService.getAll.mockResolvedValue({ theatre_workflow_enabled: 'true' });
+      mockConfigService.getAll.mockResolvedValue({
+        theatre_workflow_enabled: 'true',
+      });
 
       const result = await controller.toggleTheatre(mockReq, { enabled: true });
-      expect(service.set).toHaveBeenCalledWith('theatre_workflow_enabled', 'true');
+      expect(service.set).toHaveBeenCalledWith(
+        'theatre_workflow_enabled',
+        'true',
+      );
       expect(auditService.logEvent).toHaveBeenCalledWith(
         'CONFIG_UPDATED',
         'admin-uuid',
@@ -147,7 +159,9 @@ describe('ConfigController', () => {
       const mockReq = { user: { sub: 'admin-uuid', username: 'admin' } };
       mockConfigService.getAll.mockResolvedValue({ ESCALATION_MINUTES: '45' });
 
-      const result = await controller.updateKey(mockReq, 'ESCALATION_MINUTES', { value: '45' });
+      const result = await controller.updateKey(mockReq, 'ESCALATION_MINUTES', {
+        value: '45',
+      });
       expect(service.set).toHaveBeenCalledWith('ESCALATION_MINUTES', '45');
       expect(auditService.logEvent).toHaveBeenCalledWith(
         'CONFIG_UPDATED',

@@ -32,7 +32,9 @@ export class ConfigService implements OnModuleInit {
           value: defaultValue,
         },
       });
-      console.log(`[Config Seed] Initialized default config key "${key}" to "${defaultValue}".`);
+      console.log(
+        `[Config Seed] Initialized default config key "${key}" to "${defaultValue}".`,
+      );
     }
   }
 

@@ -1,4 +1,10 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { AppLogger } from '../../logger/app-logger.service';
 import { Request, Response } from 'express';
 
@@ -22,12 +28,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
         : { message: 'Internal server error' };
 
     const message =
-      typeof rawMessage === 'object' && rawMessage !== null && 'message' in rawMessage
+      typeof rawMessage === 'object' &&
+      rawMessage !== null &&
+      'message' in rawMessage
         ? (rawMessage as any).message
         : rawMessage;
 
     const trace = exception instanceof Error ? exception.stack : undefined;
-    const errorMessage = exception instanceof Error ? exception.message : String(exception);
+    const errorMessage =
+      exception instanceof Error ? exception.message : String(exception);
 
     // Filter by status code to route to critical or warn
     if (status >= 500) {

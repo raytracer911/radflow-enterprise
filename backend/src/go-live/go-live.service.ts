@@ -1,4 +1,8 @@
-import { Injectable, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { BackupService } from '../backup/backup.service';
 import { RouterService } from '../router/router.service';
@@ -51,15 +55,15 @@ export class GoLiveService {
 
     // Enforce isolation hard rule: Production databases must never be targeted by non-prod environments
     if (nodeEnv !== 'production') {
-      const isProdDb = 
-        dbUrl.toLowerCase().includes('prod') || 
-        dbUrl.toLowerCase().includes('production') || 
+      const isProdDb =
+        dbUrl.toLowerCase().includes('prod') ||
+        dbUrl.toLowerCase().includes('production') ||
         dbUrl.toLowerCase().includes('rds.amazonaws.com') ||
         dbUrl.toLowerCase().includes('51215'); // Assume port 51215 is production database port signature
 
       if (isProdDb) {
         throw new EnvironmentIsolationException(
-          `Staging environment '${nodeEnv}' is targeting a production database endpoint. Data security policy violation.`
+          `Staging environment '${nodeEnv}' is targeting a production database endpoint. Data security policy violation.`,
         );
       }
     }
@@ -79,18 +83,24 @@ export class GoLiveService {
     });
 
     if (!staff) {
-      throw new PilotAccessBlockedException('User is not associated with a clinician profile.');
+      throw new PilotAccessBlockedException(
+        'User is not associated with a clinician profile.',
+      );
     }
 
-    const isSenior = staff.employmentStatus?.toLowerCase().includes('senior') || staff.status?.toLowerCase().includes('senior');
-    
+    const isSenior =
+      staff.employmentStatus?.toLowerCase().includes('senior') ||
+      staff.status?.toLowerCase().includes('senior');
+
     // Check custom pilot configurations stored in system config (e.g. pilot_user_<id>)
-    const pilotUserConfig = await this.configService.get(`pilot_user_${user.id}`);
+    const pilotUserConfig = await this.configService.get(
+      `pilot_user_${user.id}`,
+    );
     const isSelected = pilotUserConfig === 'true';
 
     if (!isSenior && !isSelected) {
       throw new PilotAccessBlockedException(
-        `Access restricted. Clinician ${staff.firstName} ${staff.lastName} is not part of the active Pilot Group.`
+        `Access restricted. Clinician ${staff.firstName} ${staff.lastName} is not part of the active Pilot Group.`,
       );
     }
 
@@ -151,7 +161,7 @@ export class GoLiveService {
 
     if (missing.length > 0) {
       throw new GoLiveBlockException(
-        `Production cutover blocked. Unresolved readiness parameters: ${missing.join(', ')}`
+        `Production cutover blocked. Unresolved readiness parameters: ${missing.join(', ')}`,
       );
     }
 
@@ -164,7 +174,13 @@ export class GoLiveService {
   // 4. 5-STAGE GO-LIVE WORKFLOW ENGINE
   async executeGoLiveWorkflow(actorId: string): Promise<{
     success: boolean;
-    stages: Array<{ stage: number; name: string; durationMs: number; status: string; log?: string }>;
+    stages: Array<{
+      stage: number;
+      name: string;
+      durationMs: number;
+      status: string;
+      log?: string;
+    }>;
     timestamp: string;
   }> {
     // Pre-Execution Checks
@@ -174,17 +190,23 @@ export class GoLiveService {
     const pilotStatus = await this.getPilotDurationStatus();
     if (!pilotStatus.clearanceGranted) {
       throw new PilotDurationViolationException(
-        `Pilot duration is ${pilotStatus.durationDaysFormatted} days. Production cutover requires active pilot run of exactly 2-4 weeks (14-28 days).`
+        `Pilot duration is ${pilotStatus.durationDaysFormatted} days. Production cutover requires active pilot run of exactly 2-4 weeks (14-28 days).`,
       );
     }
 
     const stagesResults: any[] = [];
-    this.logger.log('[Go-Live Engine] Initializing un-bypassable 5-stage production cutover sequence.', 'GoLiveService');
+    this.logger.log(
+      '[Go-Live Engine] Initializing un-bypassable 5-stage production cutover sequence.',
+      'GoLiveService',
+    );
 
     // --- STAGE 1: FINAL DATABASE BACKUP ---
     const s1Start = performance.now();
     try {
-      this.logger.log('[Go-Live Stage 1] Running final database backup snapshot...', 'GoLiveService');
+      this.logger.log(
+        '[Go-Live Stage 1] Running final database backup snapshot...',
+        'GoLiveService',
+      );
       const backup = await this.backupService.triggerManualBackup('weekly');
       stagesResults.push({
         stage: 1,
@@ -201,15 +223,20 @@ export class GoLiveService {
         status: 'Failed',
         log: err.message,
       });
-      throw new GoLiveBlockException(`Stage 1 (Final Backup) failed: ${err.message}`);
+      throw new GoLiveBlockException(
+        `Stage 1 (Final Backup) failed: ${err.message}`,
+      );
     }
 
     // --- STAGE 2: CONTAINER DEPLOYMENT ---
     const s2Start = performance.now();
     try {
-      this.logger.log('[Go-Live Stage 2] Initiating production container asset launch...', 'GoLiveService');
+      this.logger.log(
+        '[Go-Live Stage 2] Initiating production container asset launch...',
+        'GoLiveService',
+      );
       // Simulated container deployment wait
-      await new Promise(resolve => setTimeout(resolve, 150));
+      await new Promise((resolve) => setTimeout(resolve, 150));
       stagesResults.push({
         stage: 2,
         name: 'Deploy',
@@ -231,12 +258,15 @@ export class GoLiveService {
     // --- STAGE 3: SCHEMA VALIDATION ---
     const s3Start = performance.now();
     try {
-      this.logger.log('[Go-Live Stage 3] Verifying database structure...', 'GoLiveService');
+      this.logger.log(
+        '[Go-Live Stage 3] Verifying database structure...',
+        'GoLiveService',
+      );
       // Assert critical tables exist and are queries-ready
       await this.prisma.$queryRawUnsafe('SELECT COUNT(*) FROM users');
       await this.prisma.$queryRawUnsafe('SELECT COUNT(*) FROM staff');
       await this.prisma.$queryRawUnsafe('SELECT COUNT(*) FROM system_config');
-      
+
       stagesResults.push({
         stage: 3,
         name: 'Validation',
@@ -252,7 +282,9 @@ export class GoLiveService {
         status: 'Failed',
         log: err.message,
       });
-      throw new GoLiveBlockException(`Stage 3 (Validation) failed: ${err.message}`);
+      throw new GoLiveBlockException(
+        `Stage 3 (Validation) failed: ${err.message}`,
+      );
     }
 
     // --- STAGE 4: SMOKE TESTING ---
@@ -260,8 +292,11 @@ export class GoLiveService {
     const tempUserUsername = `smoke-test-user-${Date.now()}`;
     let tempUser: any = null;
     try {
-      this.logger.log('[Go-Live Stage 4] Triggering automated smoke testing workflows...', 'GoLiveService');
-      
+      this.logger.log(
+        '[Go-Live Stage 4] Triggering automated smoke testing workflows...',
+        'GoLiveService',
+      );
+
       // A. Create mock user
       tempUser = await this.prisma.user.create({
         data: {
@@ -300,7 +335,9 @@ export class GoLiveService {
     } catch (err: any) {
       if (tempUser) {
         process.env.BYPASS_RETENTION_GUARD = 'true';
-        await this.prisma.user.delete({ where: { id: tempUser.id } }).catch(() => {});
+        await this.prisma.user
+          .delete({ where: { id: tempUser.id } })
+          .catch(() => {});
         delete process.env.BYPASS_RETENTION_GUARD;
       }
       stagesResults.push({
@@ -310,17 +347,25 @@ export class GoLiveService {
         status: 'Failed',
         log: err.message,
       });
-      throw new GoLiveBlockException(`Stage 4 (Smoke Testing) failed: ${err.message}`);
+      throw new GoLiveBlockException(
+        `Stage 4 (Smoke Testing) failed: ${err.message}`,
+      );
     }
 
     // --- STAGE 5: GO LIVE FORMAL LAUNCH ---
     const s5Start = performance.now();
     try {
-      this.logger.log('[Go-Live Stage 5] Setting production platform active and disabling maintenance lock...', 'GoLiveService');
-      
+      this.logger.log(
+        '[Go-Live Stage 5] Setting production platform active and disabling maintenance lock...',
+        'GoLiveService',
+      );
+
       await this.configService.set('maintenance_mode', 'false');
       await this.configService.set('platform_state', 'active');
-      await this.configService.set('hypercare_start_date', new Date().toISOString());
+      await this.configService.set(
+        'hypercare_start_date',
+        new Date().toISOString(),
+      );
       await this.configService.set('hypercare_status', 'active');
 
       stagesResults.push({
@@ -338,20 +383,27 @@ export class GoLiveService {
         status: 'Failed',
         log: err.message,
       });
-      throw new GoLiveBlockException(`Stage 5 (Go Live) failed: ${err.message}`);
+      throw new GoLiveBlockException(
+        `Stage 5 (Go Live) failed: ${err.message}`,
+      );
     }
 
-    this.logger.log('[Go-Live Engine] Cutover sequence completed. Platform is active.', 'GoLiveService');
+    this.logger.log(
+      '[Go-Live Engine] Cutover sequence completed. Platform is active.',
+      'GoLiveService',
+    );
 
     // Create Audit Log of Go-Live Execution
-    await this.prisma.auditLog.create({
-      data: {
-        userId: actorId,
-        action: 'PLATFORM_GO_LIVE',
-        entityType: 'SystemConfig',
-        newValue: { platform_state: 'active', maintenance_mode: 'false' },
-      },
-    }).catch(() => {});
+    await this.prisma.auditLog
+      .create({
+        data: {
+          userId: actorId,
+          action: 'PLATFORM_GO_LIVE',
+          entityType: 'SystemConfig',
+          newValue: { platform_state: 'active', maintenance_mode: 'false' },
+        },
+      })
+      .catch(() => {});
 
     return {
       success: true,

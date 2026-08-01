@@ -7,7 +7,10 @@ import { NotificationPayloadDto } from './dto/notification-payload.dto';
 export class FcmNotificationBroker {
   private readonly logger = new Logger(FcmNotificationBroker.name);
 
-  async send(fcmToken: string, payload: NotificationPayloadDto): Promise<string> {
+  async send(
+    fcmToken: string,
+    payload: NotificationPayloadDto,
+  ): Promise<string> {
     const serialized = JSON.stringify(payload);
 
     // Determine if external Firebase configuration is loaded.
@@ -16,16 +19,21 @@ export class FcmNotificationBroker {
     const isFirebaseConfigLoaded =
       process.env.FIREBASE_CONFIG_LOADED === 'true' ||
       !!process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-      (process.env.FIREBASE_PRIVATE_KEY && process.env.FIREBASE_PRIVATE_KEY.length > 100);
+      (process.env.FIREBASE_PRIVATE_KEY &&
+        process.env.FIREBASE_PRIVATE_KEY.length > 100);
 
     if (!isFirebaseConfigLoaded) {
       // Clean development mock fallback that prints the fully serialized payload string to terminal log
-      this.logger.log(`[DEVELOPMENT MOCK FALLBACK] FCM configuration not loaded. Serialized payload: ${serialized}`);
+      this.logger.log(
+        `[DEVELOPMENT MOCK FALLBACK] FCM configuration not loaded. Serialized payload: ${serialized}`,
+      );
       return 'mock_msg_id_' + Date.now();
     }
 
     try {
-      this.logger.log(`Directing push traffic to external Firebase channels for token: ${fcmToken.substring(0, 10)}...`);
+      this.logger.log(
+        `Directing push traffic to external Firebase channels for token: ${fcmToken.substring(0, 10)}...`,
+      );
 
       if (getApps().length === 0) {
         throw new Error('Firebase Admin SDK has not been initialized');
@@ -64,10 +72,14 @@ export class FcmNotificationBroker {
       };
 
       const messageId = await getMessaging().send(message);
-      this.logger.log(`FCM push directed successfully. Message ID: ${messageId}`);
+      this.logger.log(
+        `FCM push directed successfully. Message ID: ${messageId}`,
+      );
       return messageId;
     } catch (err: any) {
-      this.logger.error(`Failed to direct traffic to external push channel: ${err.message}`);
+      this.logger.error(
+        `Failed to direct traffic to external push channel: ${err.message}`,
+      );
       throw err;
     }
   }

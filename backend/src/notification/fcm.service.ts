@@ -1,4 +1,10 @@
-import { Injectable, OnModuleInit, Logger, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  Logger,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { initializeApp, getApps, App, cert } from 'firebase-admin/app';
 import { FcmNotificationBroker } from './fcm-notification.broker';
@@ -25,15 +31,20 @@ export class FcmService implements OnModuleInit {
           credential: cert({
             projectId: 'radflow-enterprise',
             clientEmail: 'fcm-admin@radflow-enterprise.iam.gserviceaccount.com',
-            privateKey: '-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQ...', // mock key
+            privateKey:
+              '-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQ...', // mock key
           }),
         });
-        this.logger.log('Firebase Admin SDK initialized successfully (with fallback dummy credentials).');
+        this.logger.log(
+          'Firebase Admin SDK initialized successfully (with fallback dummy credentials).',
+        );
       } else {
         this.firebaseApp = getApps()[0];
       }
     } catch (err: any) {
-      this.logger.warn(`Firebase Admin SDK failed to initialize: ${err.message}`);
+      this.logger.warn(
+        `Firebase Admin SDK failed to initialize: ${err.message}`,
+      );
     }
   }
 
@@ -44,18 +55,27 @@ export class FcmService implements OnModuleInit {
     body: string,
     dataPayload: Record<string, string> = {},
   ): Promise<string> {
-    this.logger.log(`Dispatching FCM alert to token: ${token.substring(0, 10)}...`);
+    this.logger.log(
+      `Dispatching FCM alert to token: ${token.substring(0, 10)}...`,
+    );
 
     // Fetch retry limit
     const retryConfig = await this.prisma.systemConfig.findFirst({
       where: {
         OR: [
-          { configKey: { equals: 'NOTIFICATION_RETRY_COUNT', mode: 'insensitive' } },
+          {
+            configKey: {
+              equals: 'NOTIFICATION_RETRY_COUNT',
+              mode: 'insensitive',
+            },
+          },
           { key: { equals: 'NOTIFICATION_RETRY_COUNT', mode: 'insensitive' } },
         ],
       },
     });
-    const maxAttempts = retryConfig ? parseInt(retryConfig.configValue || retryConfig.value || '3', 10) : 3;
+    const maxAttempts = retryConfig
+      ? parseInt(retryConfig.configValue || retryConfig.value || '3', 10)
+      : 3;
 
     const payloadDto = new NotificationPayloadDto();
     payloadDto.title = title;
@@ -71,12 +91,16 @@ export class FcmService implements OnModuleInit {
     while (attempts < maxAttempts) {
       try {
         attempts++;
-        this.logger.log(`FCM dispatch attempt ${attempts} of ${maxAttempts} for notification ${notificationId}`);
+        this.logger.log(
+          `FCM dispatch attempt ${attempts} of ${maxAttempts} for notification ${notificationId}`,
+        );
         messageId = await this.broker.send(token, payloadDto);
         break; // Success!
       } catch (err: any) {
         lastError = err;
-        this.logger.warn(`FCM dispatch attempt ${attempts} failed: ${err.message}`);
+        this.logger.warn(
+          `FCM dispatch attempt ${attempts} failed: ${err.message}`,
+        );
         if (attempts < maxAttempts) {
           // brief delay between retries
           await new Promise((resolve) => setTimeout(resolve, 500));
@@ -92,15 +116,21 @@ export class FcmService implements OnModuleInit {
       });
       await this.notificationService.updateStatus(notificationId, 'Sent');
 
-      this.logger.log(`Notification ${notificationId} successfully sent after ${attempts} attempts. FCM ID: ${messageId}`);
+      this.logger.log(
+        `Notification ${notificationId} successfully sent after ${attempts} attempts. FCM ID: ${messageId}`,
+      );
       return messageId;
     } else {
-      this.logger.error(`FCM dispatch failed after ${maxAttempts} attempts for notification ${notificationId}: ${lastError?.message}`);
+      this.logger.error(
+        `FCM dispatch failed after ${maxAttempts} attempts for notification ${notificationId}: ${lastError?.message}`,
+      );
 
       try {
         await this.notificationService.updateStatus(notificationId, 'Failed');
       } catch (innerErr: any) {
-        this.logger.error(`Failed to update status to Failed: ${innerErr.message}`);
+        this.logger.error(
+          `Failed to update status to Failed: ${innerErr.message}`,
+        );
       }
 
       // Append the error reason to system health logs
@@ -111,17 +141,23 @@ export class FcmService implements OnModuleInit {
             status: 'Unhealthy',
             details: {
               notificationId,
-              error: lastError?.message || `FCM dispatch failed after ${maxAttempts} attempts`,
+              error:
+                lastError?.message ||
+                `FCM dispatch failed after ${maxAttempts} attempts`,
               attempts,
             },
           },
         });
       } catch (healthLogErr: any) {
-        this.logger.error(`Failed to create system health log: ${healthLogErr.message}`);
+        this.logger.error(
+          `Failed to create system health log: ${healthLogErr.message}`,
+        );
       }
 
-      throw lastError || new Error(`FCM dispatch failed after ${maxAttempts} attempts`);
+      throw (
+        lastError ||
+        new Error(`FCM dispatch failed after ${maxAttempts} attempts`)
+      );
     }
   }
-
 }

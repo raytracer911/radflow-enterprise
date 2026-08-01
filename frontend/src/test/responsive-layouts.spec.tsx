@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-namespace */
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import React from 'react';
 
 // Type declarations for Jest globals to ensure clean typescript compilation in frontend next build

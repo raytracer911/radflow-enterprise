@@ -48,7 +48,10 @@ describe('AllExceptionsFilter', () => {
   });
 
   it('should catch HttpExceptions and log them as warn if status < 500', () => {
-    const exception = new HttpException('Bad Request Claim', HttpStatus.BAD_REQUEST);
+    const exception = new HttpException(
+      'Bad Request Claim',
+      HttpStatus.BAD_REQUEST,
+    );
 
     filter.catch(exception, mockArgumentsHost);
 
@@ -76,6 +79,8 @@ describe('AllExceptionsFilter', () => {
       exception.stack,
       expect.any(Object),
     );
-    expect(mockResponse.status).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(mockResponse.status).toHaveBeenCalledWith(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
   });
 });

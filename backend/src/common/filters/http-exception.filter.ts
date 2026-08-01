@@ -1,4 +1,10 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { Response, Request } from 'express';
 import { AppLogger } from '../../logger/app-logger.service';
 
@@ -26,13 +32,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
 
     if (typeof exceptionResponse === 'string') {
       message = exceptionResponse;
-    } else if (typeof exceptionResponse === 'object' && exceptionResponse !== null) {
+    } else if (
+      typeof exceptionResponse === 'object' &&
+      exceptionResponse !== null
+    ) {
       const rawMessage = (exceptionResponse as any).message;
       if (Array.isArray(rawMessage)) {
         errors = rawMessage;
         message = 'Validation failed';
       } else {
-        message = rawMessage || (exceptionResponse as any).error || 'An error occurred';
+        message =
+          rawMessage || (exceptionResponse as any).error || 'An error occurred';
       }
 
       if ((exceptionResponse as any).errors) {
@@ -43,7 +53,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     const trace = exception instanceof Error ? exception.stack : undefined;
-    const errorMessage = exception instanceof Error ? exception.message : String(exception);
+    const errorMessage =
+      exception instanceof Error ? exception.message : String(exception);
 
     // Filter by status code to route to critical or warn
     if (status >= 500) {
@@ -65,10 +76,18 @@ export class HttpExceptionFilter implements ExceptionFilter {
     }
 
     let code = 'SYSTEM_ERROR';
-    const exceptionResponseStr = exceptionResponse ? (typeof exceptionResponse === 'string' ? exceptionResponse : JSON.stringify(exceptionResponse)) : '';
+    const exceptionResponseStr = exceptionResponse
+      ? typeof exceptionResponse === 'string'
+        ? exceptionResponse
+        : JSON.stringify(exceptionResponse)
+      : '';
     const combinedMsg = errorMessage + ' ' + exceptionResponseStr;
-    
-    if (status === 400 || message === 'Validation failed' || errors.length > 0) {
+
+    if (
+      status === 400 ||
+      message === 'Validation failed' ||
+      errors.length > 0
+    ) {
       code = 'VALIDATION_ERROR';
     } else if (status === 401) {
       code = 'AUTHENTICATION_ERROR';
@@ -77,13 +96,17 @@ export class HttpExceptionFilter implements ExceptionFilter {
     } else if (status === 404) {
       code = 'NOT_FOUND';
     } else if (status === 409) {
-      const isDuplicate = combinedMsg.toLowerCase().includes('duplicate') || combinedMsg.toLowerCase().includes('unique constraint') || combinedMsg.toLowerCase().includes('already exists');
+      const isDuplicate =
+        combinedMsg.toLowerCase().includes('duplicate') ||
+        combinedMsg.toLowerCase().includes('unique constraint') ||
+        combinedMsg.toLowerCase().includes('already exists');
       code = isDuplicate ? 'DUPLICATE_RECORD' : 'CONFLICT';
     } else if (status >= 500) {
       code = 'SYSTEM_ERROR';
     }
 
-    let detailedMessage = typeof message === 'string' ? message : String(message);
+    let detailedMessage =
+      typeof message === 'string' ? message : String(message);
     if (errors && errors.length > 0) {
       detailedMessage = errors.join(', ');
     }

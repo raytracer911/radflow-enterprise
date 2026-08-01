@@ -9,7 +9,9 @@ jest.mock('fs', () => {
     writeFileSync: jest.fn(),
     existsSync: jest.fn().mockReturnValue(true),
     unlinkSync: jest.fn(),
-    statfsSync: jest.fn().mockReturnValue({ bfree: 10, bsize: 1024 * 1024 * 1024 }),
+    statfsSync: jest
+      .fn()
+      .mockReturnValue({ bfree: 10, bsize: 1024 * 1024 * 1024 }),
   };
 });
 
@@ -35,7 +37,10 @@ describe('HealthMonitorService', () => {
       providers: [
         HealthMonitorService,
         { provide: PrismaService, useValue: mockPrismaService },
-        { provide: 'BullQueue_notification-queue', useValue: mockNotificationQueue },
+        {
+          provide: 'BullQueue_notification-queue',
+          useValue: mockNotificationQueue,
+        },
         {
           provide: 'REDIS_CLIENT',
           useValue: { ping: jest.fn().mockResolvedValue('PONG') },
@@ -63,7 +68,9 @@ describe('HealthMonitorService', () => {
     });
 
     it('should create system health log if database ping fails', async () => {
-      mockPrismaService.$queryRaw.mockRejectedValue(new Error('DB Connection Refused'));
+      mockPrismaService.$queryRaw.mockRejectedValue(
+        new Error('DB Connection Refused'),
+      );
 
       await service.handleAutomatedHealthSweep();
 
@@ -79,7 +86,9 @@ describe('HealthMonitorService', () => {
 
     it('should create system health log if Redis queue check fails', async () => {
       mockPrismaService.$queryRaw.mockResolvedValue([1]);
-      mockNotificationQueue.getJobCounts.mockRejectedValue(new Error('Redis Connection Timeout'));
+      mockNotificationQueue.getJobCounts.mockRejectedValue(
+        new Error('Redis Connection Timeout'),
+      );
 
       await service.handleAutomatedHealthSweep();
 
@@ -95,7 +104,9 @@ describe('HealthMonitorService', () => {
 
     it('should log backup failure if failed backup logs exist', async () => {
       mockPrismaService.$queryRaw.mockResolvedValue([1]);
-      mockPrismaService.backupLog.findMany.mockResolvedValue([{ id: 'backup-1', status: 'Failed' }]);
+      mockPrismaService.backupLog.findMany.mockResolvedValue([
+        { id: 'backup-1', status: 'Failed' },
+      ]);
 
       await service.handleAutomatedHealthSweep();
 
@@ -111,7 +122,9 @@ describe('HealthMonitorService', () => {
 
     it('should log integration failure warning if pending integration errors exist', async () => {
       mockPrismaService.$queryRaw.mockResolvedValue([1]);
-      mockPrismaService.integrationErrorQueue.findMany.mockResolvedValue([{ id: 'err-1', status: 'Pending_Review' }]);
+      mockPrismaService.integrationErrorQueue.findMany.mockResolvedValue([
+        { id: 'err-1', status: 'Pending_Review' },
+      ]);
 
       await service.handleAutomatedHealthSweep();
 

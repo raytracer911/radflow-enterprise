@@ -1,25 +1,60 @@
-import { Controller, Post, Delete, Body, Req, Param, UseGuards, UnauthorizedException, BadRequestException, HttpCode, HttpStatus, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Delete,
+  Body,
+  Req,
+  Param,
+  UseGuards,
+  UnauthorizedException,
+  BadRequestException,
+  HttpCode,
+  HttpStatus,
+  ParseUUIDPipe,
+} from '@nestjs/common';
 import { NotificationService } from './notification.service';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiProperty,
+} from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsOptional } from 'class-validator';
 
 export class DeviceRegisterDto {
-  @ApiProperty({ example: 'Android', description: 'Platform details e.g., Android, iOS, Chrome', required: true })
+  @ApiProperty({
+    example: 'Android',
+    description: 'Platform details e.g., Android, iOS, Chrome',
+    required: true,
+  })
   @IsNotEmpty()
   @IsString()
   platform: string;
 
-  @ApiProperty({ example: 'fcm-token-1234567890', description: 'Stores active Firebase cloud routing token string', required: true })
+  @ApiProperty({
+    example: 'fcm-token-1234567890',
+    description: 'Stores active Firebase cloud routing token string',
+    required: true,
+  })
   @IsNotEmpty()
   @IsString()
   fcmToken: string;
 
-  @ApiProperty({ example: 'device-uuid-12345', description: 'Unique tracking device key', required: false })
+  @ApiProperty({
+    example: 'device-uuid-12345',
+    description: 'Unique tracking device key',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   deviceId?: string;
 
-  @ApiProperty({ example: 'Chrome', description: 'Browser signature', required: false })
+  @ApiProperty({
+    example: 'Chrome',
+    description: 'Browser signature',
+    required: false,
+  })
   @IsOptional()
   @IsString()
   browserType?: string;
@@ -45,7 +80,8 @@ export class DevicesController {
       throw new BadRequestException('FCM token is required');
     }
 
-    const deviceId = dto.deviceId || `${dto.platform}-${userId.substring(0, 8)}`;
+    const deviceId =
+      dto.deviceId || `${dto.platform}-${userId.substring(0, 8)}`;
     const browserType = dto.browserType || 'App';
 
     return this.notificationService.registerDevice(userId, {

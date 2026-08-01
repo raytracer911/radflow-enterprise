@@ -1,4 +1,10 @@
-import { CanActivate, ExecutionContext, Injectable, ForbiddenException, Inject } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  ForbiddenException,
+  Inject,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { AppLogger } from '../../logger/app-logger.service';
 import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
@@ -26,10 +32,10 @@ export class PermissionGuard implements CanActivate {
       return true;
     }
 
-    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(PERMISSIONS_KEY, [
-      context.getHandler(),
-      context.getClass(),
-    ]);
+    const requiredPermissions = this.reflector.getAllAndOverride<string[]>(
+      PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
     if (!requiredPermissions || requiredPermissions.length === 0) {
       return true;
@@ -37,7 +43,11 @@ export class PermissionGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest();
     const user = request.user;
-    const ipAddress = request.ip || request.headers?.['x-forwarded-for'] || request.connection?.remoteAddress || '';
+    const ipAddress =
+      request.ip ||
+      request.headers?.['x-forwarded-for'] ||
+      request.connection?.remoteAddress ||
+      '';
     const deviceId = request.headers?.['x-device-id'] || '';
 
     if (!user || (!user.userId && !user.sub)) {
@@ -51,8 +61,10 @@ export class PermissionGuard implements CanActivate {
       const redisKey = `permissions:${userId}`;
       try {
         // 1. Try to get permissions from Redis cache
-        const cachedPermissions = this.redis ? await this.redis.get(redisKey) : null;
-        
+        const cachedPermissions = this.redis
+          ? await this.redis.get(redisKey)
+          : null;
+
         if (cachedPermissions) {
           userPermissions = JSON.parse(cachedPermissions);
         } else if (this.prisma && this.prisma.user) {
@@ -63,23 +75,34 @@ export class PermissionGuard implements CanActivate {
               role: {
                 include: {
                   rolePermissions: {
-                    include: { permission: true }
-                  }
-                }
-              }
-            }
+                    include: { permission: true },
+                  },
+                },
+              },
+            },
           });
 
           if (dbUser && dbUser.role && dbUser.role.rolePermissions) {
-            userPermissions = dbUser.role.rolePermissions.map(rp => rp.permission.code);
+            userPermissions = dbUser.role.rolePermissions.map(
+              (rp) => rp.permission.code,
+            );
             // Cache for 15 minutes
             if (this.redis) {
-              await this.redis.set(redisKey, JSON.stringify(userPermissions), 'EX', 900);
+              await this.redis.set(
+                redisKey,
+                JSON.stringify(userPermissions),
+                'EX',
+                900,
+              );
             }
           }
         }
       } catch (err) {
-        this.logger.error(`Error loading permissions for user ${userId}: ${err.message}`, err.stack, 'PermissionGuard');
+        this.logger.error(
+          `Error loading permissions for user ${userId}: ${err.message}`,
+          err.stack,
+          'PermissionGuard',
+        );
       }
     }
 
@@ -99,18 +122,26 @@ export class PermissionGuard implements CanActivate {
         },
       );
 
-      this.auditService.logEvent(
-        'PERMISSION_VIOLATION',
-        userId,
-        { requiredPermissions, userPermissions: null },
-        'Access denied: Missing permissions context',
-        ipAddress,
-        deviceId,
-      ).catch((err) => {
-        this.logger.error(`Failed to log PERMISSION_VIOLATION to DB: ${err.message}`, err.stack, 'PermissionGuard');
-      });
+      this.auditService
+        .logEvent(
+          'PERMISSION_VIOLATION',
+          userId,
+          { requiredPermissions, userPermissions: null },
+          'Access denied: Missing permissions context',
+          ipAddress,
+          deviceId,
+        )
+        .catch((err) => {
+          this.logger.error(
+            `Failed to log PERMISSION_VIOLATION to DB: ${err.message}`,
+            err.stack,
+            'PermissionGuard',
+          );
+        });
 
-      throw new ForbiddenException('Access denied: Missing permissions context');
+      throw new ForbiddenException(
+        'Access denied: Missing permissions context',
+      );
     }
 
     const hasPermission = requiredPermissions.every((perm) =>
@@ -130,16 +161,22 @@ export class PermissionGuard implements CanActivate {
         },
       );
 
-      this.auditService.logEvent(
-        'PERMISSION_VIOLATION',
-        userId,
-        { requiredPermissions, userPermissions },
-        'Access denied: Insufficient permissions',
-        ipAddress,
-        deviceId,
-      ).catch((err) => {
-        this.logger.error(`Failed to log PERMISSION_VIOLATION to DB: ${err.message}`, err.stack, 'PermissionGuard');
-      });
+      this.auditService
+        .logEvent(
+          'PERMISSION_VIOLATION',
+          userId,
+          { requiredPermissions, userPermissions },
+          'Access denied: Insufficient permissions',
+          ipAddress,
+          deviceId,
+        )
+        .catch((err) => {
+          this.logger.error(
+            `Failed to log PERMISSION_VIOLATION to DB: ${err.message}`,
+            err.stack,
+            'PermissionGuard',
+          );
+        });
 
       throw new ForbiddenException('Access denied: Insufficient permissions');
     }

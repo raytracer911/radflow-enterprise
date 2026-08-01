@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 
@@ -30,14 +34,14 @@ export class QualificationService {
     return qual;
   }
 
-  async create(actorId: string | null, data: { name: string; description?: string; code?: string }) {
+  async create(
+    actorId: string | null,
+    data: { name: string; description?: string; code?: string },
+  ) {
     // Check if name or code already exists
     const existing = await this.prisma.qualification.findFirst({
       where: {
-        OR: [
-          { name: data.name },
-          ...(data.code ? [{ code: data.code }] : []),
-        ],
+        OR: [{ name: data.name }, ...(data.code ? [{ code: data.code }] : [])],
       },
     });
 
@@ -64,18 +68,31 @@ export class QualificationService {
     return newQual;
   }
 
-  async update(actorId: string | null, id: string, data: { name?: string; description?: string; code?: string; active?: boolean }) {
+  async update(
+    actorId: string | null,
+    id: string,
+    data: {
+      name?: string;
+      description?: string;
+      code?: string;
+      active?: boolean;
+    },
+  ) {
     const original = await this.findOne(id);
 
     if (data.name && data.name !== original.name) {
-      const existing = await this.prisma.qualification.findUnique({ where: { name: data.name } });
+      const existing = await this.prisma.qualification.findUnique({
+        where: { name: data.name },
+      });
       if (existing) {
         throw new ConflictException('Qualification name already exists');
       }
     }
 
     if (data.code && data.code !== original.code) {
-      const existing = await this.prisma.qualification.findUnique({ where: { code: data.code } });
+      const existing = await this.prisma.qualification.findUnique({
+        where: { code: data.code },
+      });
       if (existing) {
         throw new ConflictException('Qualification code already exists');
       }

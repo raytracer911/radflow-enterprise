@@ -61,7 +61,11 @@ describe('QualificationsController', () => {
       mockQualificationService.create.mockResolvedValue(mockQual);
 
       const mockReq = { user: { sub: 'admin-uuid' } };
-      const dto = { name: 'MRI', description: 'MRI certified', code: 'QUAL-MRI' };
+      const dto = {
+        name: 'MRI',
+        description: 'MRI certified',
+        code: 'QUAL-MRI',
+      };
 
       const result = await controller.create(mockReq, dto);
       expect(result).toEqual(mockQual);
@@ -79,7 +83,11 @@ describe('QualificationsController', () => {
 
       const result = await controller.update('qual-uuid', dto, mockReq);
       expect(result).toEqual(mockQual);
-      expect(service.update).toHaveBeenCalledWith('admin-uuid', 'qual-uuid', dto);
+      expect(service.update).toHaveBeenCalledWith(
+        'admin-uuid',
+        'qual-uuid',
+        dto,
+      );
     });
   });
 

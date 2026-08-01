@@ -1,12 +1,27 @@
-import { Injectable, NotFoundException, BadRequestException, Logger, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from '../notification/notification.service';
 import { AuditService } from '../audit/audit.service';
 import { AppGateway } from '../websocket/app.gateway';
-import { WorkflowService, EmergencyState, TheatreState } from '../workflow/workflow.service';
+import {
+  WorkflowService,
+  EmergencyState,
+  TheatreState,
+} from '../workflow/workflow.service';
 
-function getAbsoluteDateInTimezone(shiftDate: Date, timeObj: Date, timezone: string): Date {
+function getAbsoluteDateInTimezone(
+  shiftDate: Date,
+  timeObj: Date,
+  timezone: string,
+): Date {
   const year = shiftDate.getUTCFullYear();
   const month = shiftDate.getUTCMonth();
   const day = shiftDate.getUTCDate();
@@ -15,7 +30,9 @@ function getAbsoluteDateInTimezone(shiftDate: Date, timeObj: Date, timezone: str
   const minutes = timeObj.getUTCMinutes();
   const seconds = timeObj.getUTCSeconds();
 
-  const utcGuess = new Date(Date.UTC(year, month, day, hours, minutes, seconds));
+  const utcGuess = new Date(
+    Date.UTC(year, month, day, hours, minutes, seconds),
+  );
 
   try {
     const formatter = new Intl.DateTimeFormat('en-US', {
@@ -43,7 +60,7 @@ function getAbsoluteDateInTimezone(shiftDate: Date, timeObj: Date, timezone: str
       partMap.day,
       partMap.hour === 24 ? 0 : partMap.hour,
       partMap.minute,
-      partMap.second
+      partMap.second,
     );
 
     const diff = utcGuess.getTime() - localGuess;
@@ -66,7 +83,6 @@ export class RouterService {
     private workflowService: WorkflowService,
   ) {}
 
-
   // Automated Candidate Pool Generator (TDD Volume 6 Step 1)
   async candidateSelection(
     request: {
@@ -78,16 +94,23 @@ export class RouterService {
       cArmRequests?: Array<{ qualificationLock?: boolean }>;
     },
     now: Date = new Date(),
-    prismaInstance: any = this.prisma
+    prismaInstance: any = this.prisma,
   ): Promise<any[]> {
     // 1. Isolate the target facility location
-    const targetLocation = request.requestType === 'theatre' ? (request.theatreRoom || request.location) : request.location;
-    this.logger.log(`Isolating target facility location: ${targetLocation} for request type ${request.requestType}`);
+    const targetLocation =
+      request.requestType === 'theatre'
+        ? request.theatreRoom || request.location
+        : request.location;
+    this.logger.log(
+      `Isolating target facility location: ${targetLocation} for request type ${request.requestType}`,
+    );
 
     // 2. Programmatically extract the specific imaging requirements
     const modality = request.modality?.toUpperCase();
-    const isCArmSpecialized = (modality === 'C-ARM') ||
-      (request.requestType === 'theatre' && request.cArmRequests?.some((c: any) => c.qualificationLock));
+    const isCArmSpecialized =
+      modality === 'C-ARM' ||
+      (request.requestType === 'theatre' &&
+        request.cArmRequests?.some((c: any) => c.qualificationLock));
 
     const todayDate = new Date(now);
     todayDate.setUTCHours(0, 0, 0, 0);
@@ -123,11 +146,13 @@ export class RouterService {
       where: {
         isActive: true,
         status: { not: 'Inactive' },
-        ...(excludedStaffIds.length > 0 ? {
-          id: {
-            notIn: excludedStaffIds,
-          },
-        } : {}),
+        ...(excludedStaffIds.length > 0
+          ? {
+              id: {
+                notIn: excludedStaffIds,
+              },
+            }
+          : {}),
         // Availability State Filter
         availability: {
           notIn: ['Off Shift', 'On Leave', 'Off Duty', 'Inactive'],
@@ -151,7 +176,12 @@ export class RouterService {
               status: 'Approved',
               leaveType: {
                 name: {
-                  in: ['Annual Leave', 'Sick Leave', 'Emergency Leave', 'Study Leave'],
+                  in: [
+                    'Annual Leave',
+                    'Sick Leave',
+                    'Emergency Leave',
+                    'Study Leave',
+                  ],
                 },
               },
               startDate: { lte: now },
@@ -197,7 +227,9 @@ export class RouterService {
       if (!staff.isActive || staff.status === 'Inactive') {
         return false;
       }
-      const availabilityNorm = staff.availability ? staff.availability.toUpperCase() : '';
+      const availabilityNorm = staff.availability
+        ? staff.availability.toUpperCase()
+        : '';
       const isEscalation = excludedStaffIds.length > 0;
       const allowedAvailabilities = ['AVAILABLE'];
       if (isEscalation) {
@@ -208,8 +240,12 @@ export class RouterService {
       }
 
       // Maximum Active Assignments Cap (A3)
-      const activeTasksCount = staff.assignments.filter((a: any) =>
-        a.status !== 'Completed' && a.status !== 'Cancelled' && a.status !== 'Closed' && a.status !== 'Rejected'
+      const activeTasksCount = staff.assignments.filter(
+        (a: any) =>
+          a.status !== 'Completed' &&
+          a.status !== 'Cancelled' &&
+          a.status !== 'Closed' &&
+          a.status !== 'Rejected',
       ).length;
       if (activeTasksCount >= (staff.maxActiveAssignments ?? 3)) {
         return false;
@@ -223,7 +259,10 @@ export class RouterService {
         if (!template || !template.active) return false;
 
         // Enforce Department-Specific template / shift restriction
-        if (template.departmentId && staff.departmentId !== template.departmentId) {
+        if (
+          template.departmentId &&
+          staff.departmentId !== template.departmentId
+        ) {
           return false;
         }
         if (ss.departmentId && staff.departmentId !== ss.departmentId) {
@@ -236,13 +275,28 @@ export class RouterService {
         const startTimeObj = ss.startTime || template.startTime;
         const endTimeObj = ss.endTime || template.endTime;
 
-        const timezone = ss.timezone || template?.timezone || ss.shift?.timezone || staff.timezone || 'Asia/Riyadh';
-        const shiftStart = getAbsoluteDateInTimezone(shiftDate, startTimeObj, timezone);
-        let shiftEnd = getAbsoluteDateInTimezone(shiftDate, endTimeObj, timezone);
+        const timezone =
+          ss.timezone ||
+          template?.timezone ||
+          ss.shift?.timezone ||
+          staff.timezone ||
+          'Asia/Riyadh';
+        const shiftStart = getAbsoluteDateInTimezone(
+          shiftDate,
+          startTimeObj,
+          timezone,
+        );
+        let shiftEnd = getAbsoluteDateInTimezone(
+          shiftDate,
+          endTimeObj,
+          timezone,
+        );
 
         // Crossover check (e.g. 22:00 to 06:00)
-        const tempStartVal = startTimeObj.getUTCHours() * 60 + startTimeObj.getUTCMinutes();
-        const tempEndVal = endTimeObj.getUTCHours() * 60 + endTimeObj.getUTCMinutes();
+        const tempStartVal =
+          startTimeObj.getUTCHours() * 60 + startTimeObj.getUTCMinutes();
+        const tempEndVal =
+          endTimeObj.getUTCHours() * 60 + endTimeObj.getUTCMinutes();
         if (tempStartVal > tempEndVal) {
           shiftEnd.setUTCDate(shiftEnd.getUTCDate() + 1);
         }
@@ -263,14 +317,35 @@ export class RouterService {
         if (leave.status !== 'Approved') return false;
 
         const leaveTypeName = leave.leaveType?.name || '';
-        const targetLeaveTypes = ['Annual Leave', 'Sick Leave', 'Emergency Leave', 'Study Leave'];
+        const targetLeaveTypes = [
+          'Annual Leave',
+          'Sick Leave',
+          'Emergency Leave',
+          'Study Leave',
+        ];
         if (!targetLeaveTypes.includes(leaveTypeName)) return false;
 
         const start = new Date(leave.startDate);
         const end = new Date(leave.endDate);
 
-        const startUtc = Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), start.getUTCDate(), 0, 0, 0, 0);
-        const endUtc = Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate(), 23, 59, 59, 999);
+        const startUtc = Date.UTC(
+          start.getUTCFullYear(),
+          start.getUTCMonth(),
+          start.getUTCDate(),
+          0,
+          0,
+          0,
+          0,
+        );
+        const endUtc = Date.UTC(
+          end.getUTCFullYear(),
+          end.getUTCMonth(),
+          end.getUTCDate(),
+          23,
+          59,
+          59,
+          999,
+        );
 
         const nowUtc = now.getTime();
         return nowUtc >= startUtc && nowUtc <= endUtc;
@@ -279,11 +354,20 @@ export class RouterService {
       if (isLeaveActive) return false;
 
       // Modality Qualification Hard-Match Engine
-      const qualificationsList = staff.staffQualifications.map((sq: any) =>
-        sq.qualification.code?.trim().toUpperCase() || sq.qualification.name.trim().toUpperCase()
+      const qualificationsList = staff.staffQualifications.map(
+        (sq: any) =>
+          sq.qualification.code?.trim().toUpperCase() ||
+          sq.qualification.name.trim().toUpperCase(),
       );
 
-      const mappedModalities = ['CT', 'MRI', 'ULTRASOUND', 'MAMMOGRAPHY', 'PORTABLE', 'C-ARM'];
+      const mappedModalities = [
+        'CT',
+        'MRI',
+        'ULTRASOUND',
+        'MAMMOGRAPHY',
+        'PORTABLE',
+        'C-ARM',
+      ];
       const reqModality = request.modality?.trim().toUpperCase();
 
       if (reqModality && mappedModalities.includes(reqModality)) {
@@ -301,7 +385,11 @@ export class RouterService {
   }
 
   // Automatically assign a request to the highest scoring eligible technologist
-  async assignRequest(requestId: string, requestType: 'theatre' | 'emergency', callerUserId?: string) {
+  async assignRequest(
+    requestId: string,
+    requestType: 'theatre' | 'emergency',
+    callerUserId?: string,
+  ) {
     // 1. Fetch the request details
     let request: any = null;
     if (requestType === 'theatre') {
@@ -310,7 +398,9 @@ export class RouterService {
         include: { cArmRequests: true },
       });
     } else {
-      request = await this.prisma.emergencyRequest.findUnique({ where: { id: requestId } });
+      request = await this.prisma.emergencyRequest.findUnique({
+        where: { id: requestId },
+      });
     }
 
     if (!request) {
@@ -318,33 +408,49 @@ export class RouterService {
     }
 
     if (request.status !== 'Pending') {
-      throw new BadRequestException(`Request is already processed: ${request.status}`);
+      throw new BadRequestException(
+        `Request is already processed: ${request.status}`,
+      );
     }
 
-    const requiresCArmQualification = requestType === 'theatre' && request.cArmRequests?.some((c: any) => c.qualificationLock);
+    const requiresCArmQualification =
+      requestType === 'theatre' &&
+      request.cArmRequests?.some((c: any) => c.qualificationLock);
     const now = new Date();
 
     // Perform candidate selection, scoring, locking, and assignment updates inside a strict SQL database transaction block
     const result = await this.prisma.$transaction(async (tx) => {
       // Fetch eligible candidates using transactional client
-      const candidates = await this.candidateSelection({
-        id: request.id,
-        requestType,
-        location: request.location || request.theatreRoom,
-        theatreRoom: request.theatreRoom,
-        modality: request.modality,
-        cArmRequests: request.cArmRequests,
-      }, now, tx);
+      const candidates = await this.candidateSelection(
+        {
+          id: request.id,
+          requestType,
+          location: request.location || request.theatreRoom,
+          theatreRoom: request.theatreRoom,
+          modality: request.modality,
+          cArmRequests: request.cArmRequests,
+        },
+        now,
+        tx,
+      );
 
       if (candidates.length === 0) {
         if (requestType === 'theatre') {
-          await this.workflowService.theatreStateMachine.transition(request.status as TheatreState, 'Unassigned_Escalated', {});
+          await this.workflowService.theatreStateMachine.transition(
+            request.status as TheatreState,
+            'Unassigned_Escalated',
+            {},
+          );
           await tx.theatreRequest.update({
             where: { id: requestId },
             data: { status: 'Unassigned_Escalated' },
           });
         } else {
-          await this.workflowService.emergencyStateMachine.transition(request.status as EmergencyState, 'Unassigned_Escalated', {});
+          await this.workflowService.emergencyStateMachine.transition(
+            request.status as EmergencyState,
+            'Unassigned_Escalated',
+            {},
+          );
           await tx.emergencyRequest.update({
             where: { id: requestId },
             data: { status: 'Unassigned_Escalated' },
@@ -361,30 +467,55 @@ export class RouterService {
         where: { configKey: 'RECENT_ASSIGNMENT_PENALTY' },
       });
 
-      const thresholdMinutes = thresholdConfig ? parseInt(thresholdConfig.configValue || thresholdConfig.value || '60', 10) : 60;
-      const penaltyValue = penaltyConfig ? parseFloat(penaltyConfig.configValue || penaltyConfig.value || '20.0') : 20.0;
+      const thresholdMinutes = thresholdConfig
+        ? parseInt(
+            thresholdConfig.configValue || thresholdConfig.value || '60',
+            10,
+          )
+        : 60;
+      const penaltyValue = penaltyConfig
+        ? parseFloat(penaltyConfig.configValue || penaltyConfig.value || '20.0')
+        : 20.0;
 
       // Compute scores for each candidate technologist
       const scoredCandidates = candidates.map((c) => {
         // A. Qualification Score (+100)
-        const qualificationsList = c.staffQualifications.map((sq: any) =>
-          sq.qualification.code?.trim().toUpperCase() || sq.qualification.name.trim().toUpperCase()
+        const qualificationsList = c.staffQualifications.map(
+          (sq: any) =>
+            sq.qualification.code?.trim().toUpperCase() ||
+            sq.qualification.name.trim().toUpperCase(),
         );
         const reqModality = request.modality?.trim().toUpperCase();
-        const qualificationScore = qualificationsList.includes(reqModality) ? 100 : 0;
+        const qualificationScore = qualificationsList.includes(reqModality)
+          ? 100
+          : 0;
 
         // B. Availability Score (A12)
         let availabilityScore = 0;
-        const normAvailability = c.availability ? c.availability.toUpperCase() : '';
+        const normAvailability = c.availability
+          ? c.availability.toUpperCase()
+          : '';
         if (normAvailability === 'AVAILABLE') availabilityScore = 100;
-        else if (normAvailability === 'ON-CALL' || normAvailability === 'ON_CALL') availabilityScore = 70;
+        else if (
+          normAvailability === 'ON-CALL' ||
+          normAvailability === 'ON_CALL'
+        )
+          availabilityScore = 70;
         else if (normAvailability === 'BUSY') availabilityScore = 30;
-        else if (normAvailability === 'ON PROCEDURE' || normAvailability === 'ON_PROCEDURE') availabilityScore = 10;
+        else if (
+          normAvailability === 'ON PROCEDURE' ||
+          normAvailability === 'ON_PROCEDURE'
+        )
+          availabilityScore = 10;
         else availabilityScore = 0;
 
         // C. Workload Score (Fairness/Balancing)
-        const activeTasksCount = c.assignments.filter((a: any) =>
-          a.status !== 'Completed' && a.status !== 'Cancelled' && a.status !== 'Closed' && a.status !== 'Rejected'
+        const activeTasksCount = c.assignments.filter(
+          (a: any) =>
+            a.status !== 'Completed' &&
+            a.status !== 'Cancelled' &&
+            a.status !== 'Closed' &&
+            a.status !== 'Rejected',
         ).length;
 
         let workloadScore = 0;
@@ -405,12 +536,27 @@ export class RouterService {
           const startTimeObj = ss.startTime || template.startTime;
           const endTimeObj = ss.endTime || template.endTime;
 
-          const timezone = ss.timezone || template?.timezone || ss.shift?.timezone || c.timezone || 'Asia/Riyadh';
-          const shiftStart = getAbsoluteDateInTimezone(shiftDate, startTimeObj, timezone);
-          let shiftEnd = getAbsoluteDateInTimezone(shiftDate, endTimeObj, timezone);
+          const timezone =
+            ss.timezone ||
+            template?.timezone ||
+            ss.shift?.timezone ||
+            c.timezone ||
+            'Asia/Riyadh';
+          const shiftStart = getAbsoluteDateInTimezone(
+            shiftDate,
+            startTimeObj,
+            timezone,
+          );
+          const shiftEnd = getAbsoluteDateInTimezone(
+            shiftDate,
+            endTimeObj,
+            timezone,
+          );
 
-          const tempStartVal = startTimeObj.getUTCHours() * 60 + startTimeObj.getUTCMinutes();
-          const tempEndVal = endTimeObj.getUTCHours() * 60 + endTimeObj.getUTCMinutes();
+          const tempStartVal =
+            startTimeObj.getUTCHours() * 60 + startTimeObj.getUTCMinutes();
+          const tempEndVal =
+            endTimeObj.getUTCHours() * 60 + endTimeObj.getUTCMinutes();
           if (tempStartVal > tempEndVal) {
             shiftEnd.setUTCDate(shiftEnd.getUTCDate() + 1);
           }
@@ -430,7 +576,10 @@ export class RouterService {
         // E. Recent Assignment Penalty
         let lastCompletedTime: Date | null = c.lastProcedureCompletedAt;
         for (const a of c.assignments) {
-          if (a.completedAt && (!lastCompletedTime || a.completedAt > lastCompletedTime)) {
+          if (
+            a.completedAt &&
+            (!lastCompletedTime || a.completedAt > lastCompletedTime)
+          ) {
             lastCompletedTime = a.completedAt;
           }
         }
@@ -445,7 +594,13 @@ export class RouterService {
         }
 
         const emergencyPriorityBoost = requestType === 'emergency' ? 100 : 0;
-        const totalScore = qualificationScore + availabilityScore + workloadScore + shiftRemainingScore + emergencyPriorityBoost - recentPenalty;
+        const totalScore =
+          qualificationScore +
+          availabilityScore +
+          workloadScore +
+          shiftRemainingScore +
+          emergencyPriorityBoost -
+          recentPenalty;
 
         return {
           candidate: c,
@@ -482,16 +637,27 @@ export class RouterService {
         where: { id: winner.candidate.id },
       });
 
-      if (!freshStaff || ['Off Shift', 'On Leave', 'Off Duty', 'Inactive'].includes(freshStaff.availability)) {
-        throw new BadRequestException('Selected candidate availability changed due to concurrent assignment');
+      if (
+        !freshStaff ||
+        ['Off Shift', 'On Leave', 'Off Duty', 'Inactive'].includes(
+          freshStaff.availability,
+        )
+      ) {
+        throw new BadRequestException(
+          'Selected candidate availability changed due to concurrent assignment',
+        );
       }
 
       // Resolve createdBy user ID
       let userId = callerUserId;
       if (!userId) {
-        const adminRole = await tx.role.findUnique({ where: { name: 'Administrator' } });
+        const adminRole = await tx.role.findUnique({
+          where: { name: 'Administrator' },
+        });
         if (adminRole) {
-          const adminUser = await tx.user.findFirst({ where: { roleId: adminRole.id } });
+          const adminUser = await tx.user.findFirst({
+            where: { roleId: adminRole.id },
+          });
           userId = adminUser?.id;
         }
       }
@@ -500,7 +666,9 @@ export class RouterService {
         userId = anyUser?.id;
       }
       if (!userId) {
-        throw new BadRequestException('No system users found to associate with this assignment');
+        throw new BadRequestException(
+          'No system users found to associate with this assignment',
+        );
       }
 
       const breakdown = {
@@ -515,17 +683,24 @@ export class RouterService {
         timestamp: now.toISOString(),
       };
 
-      const assignmentTime = Math.round((now.getTime() - request.createdAt.getTime()) / 1000);
+      const assignmentTime = Math.round(
+        (now.getTime() - request.createdAt.getTime()) / 1000,
+      );
 
       const newAssignment = await tx.assignment.create({
         data: {
           assignmentType: 'AUTOMATIC',
           assignedStaffId: winner.candidate.id,
-          priority: requestType === 'emergency'
-            ? (request.triagePriority === 1 ? 'Critical' : request.triagePriority === 2 ? 'High' : 'Urgent')
-            : 'Routine',
+          priority:
+            requestType === 'emergency'
+              ? request.triagePriority === 1
+                ? 'Critical'
+                : request.triagePriority === 2
+                  ? 'High'
+                  : 'Urgent'
+              : 'Routine',
           status: 'Sent',
-          createdBy: userId!,
+          createdBy: userId,
           score: winner.scores.total,
           scoreBreakdown: JSON.stringify(breakdown),
           assignmentTime,
@@ -558,7 +733,11 @@ export class RouterService {
       });
 
       if (requestType === 'theatre') {
-        await this.workflowService.theatreStateMachine.transition(request.status as TheatreState, 'Sent', {});
+        await this.workflowService.theatreStateMachine.transition(
+          request.status as TheatreState,
+          'Sent',
+          {},
+        );
         await tx.theatreRequest.update({
           where: { id: requestId },
           data: {
@@ -567,7 +746,11 @@ export class RouterService {
           },
         });
       } else {
-        await this.workflowService.emergencyStateMachine.transition(request.status as EmergencyState, 'Sent', {});
+        await this.workflowService.emergencyStateMachine.transition(
+          request.status as EmergencyState,
+          'Sent',
+          {},
+        );
         await tx.emergencyRequest.update({
           where: { id: requestId },
           data: {
@@ -610,11 +793,13 @@ export class RouterService {
             sup.id,
             'No available technologists!',
             `Request ${requestId} of type ${requestType} could not be auto-assigned. Status updated to Unassigned_Escalated.`,
-            { requestId, requestType }
+            { requestId, requestType },
           );
         }
       } catch (err: any) {
-        this.logger.error(`Failed to notify supervisors: ${err.message || err}`);
+        this.logger.error(
+          `Failed to notify supervisors: ${err.message || err}`,
+        );
       }
 
       let updatedRequest: any = null;
@@ -663,7 +848,9 @@ export class RouterService {
           );
         }
       } catch (err: any) {
-        this.logger.error(`Failed to queue notification: ${err.message || err}`);
+        this.logger.error(
+          `Failed to queue notification: ${err.message || err}`,
+        );
       }
     }
 
@@ -699,10 +886,12 @@ export class RouterService {
     requestType: 'theatre' | 'emergency',
     staffId: string,
     supervisorUserId: string,
-    reason: string
+    reason: string,
   ) {
     if (!reason || reason.trim() === '') {
-      throw new BadRequestException('Bypassing routing requires an override reason payload');
+      throw new BadRequestException(
+        'Bypassing routing requires an override reason payload',
+      );
     }
 
     let request: any = null;
@@ -712,7 +901,9 @@ export class RouterService {
         include: { cArmRequests: true },
       });
     } else {
-      request = await this.prisma.emergencyRequest.findUnique({ where: { id: requestId } });
+      request = await this.prisma.emergencyRequest.findUnique({
+        where: { id: requestId },
+      });
     }
 
     if (!request) {
@@ -731,22 +922,43 @@ export class RouterService {
       throw new NotFoundException(`Staff profile with ID ${staffId} not found`);
     }
 
-    const requiresCArmQualification = requestType === 'theatre' && request.cArmRequests?.some((c: any) => c.qualificationLock);
+    const requiresCArmQualification =
+      requestType === 'theatre' &&
+      request.cArmRequests?.some((c: any) => c.qualificationLock);
     if (requiresCArmQualification) {
-      const hasCArmCertification = staff.staffQualifications.some((sq) => sq.qualification.name.toUpperCase() === 'C-ARM' || sq.qualification.code?.toUpperCase() === 'C-ARM');
+      const hasCArmCertification = staff.staffQualifications.some(
+        (sq) =>
+          sq.qualification.name.toUpperCase() === 'C-ARM' ||
+          sq.qualification.code?.toUpperCase() === 'C-ARM',
+      );
       if (!hasCArmCertification) {
-        throw new BadRequestException(`Surgical Case requires a C-Arm machine. Technologist ${staff.firstName} ${staff.lastName} does not possess the mandatory 'C-Arm Certification' (C-ARM) qualification.`);
+        throw new BadRequestException(
+          `Surgical Case requires a C-Arm machine. Technologist ${staff.firstName} ${staff.lastName} does not possess the mandatory 'C-Arm Certification' (C-ARM) qualification.`,
+        );
       }
     }
 
-    const reqModality = (request.requestedModality || request.modality)?.trim().toUpperCase();
-    const qualificationsList = staff.staffQualifications.map((sq: any) =>
-      sq.qualification.code?.trim().toUpperCase() || sq.qualification.name.trim().toUpperCase()
+    const reqModality = (request.requestedModality || request.modality)
+      ?.trim()
+      .toUpperCase();
+    const qualificationsList = staff.staffQualifications.map(
+      (sq: any) =>
+        sq.qualification.code?.trim().toUpperCase() ||
+        sq.qualification.name.trim().toUpperCase(),
     );
-    const mappedModalities = ['CT', 'MRI', 'ULTRASOUND', 'MAMMOGRAPHY', 'PORTABLE', 'C-ARM'];
+    const mappedModalities = [
+      'CT',
+      'MRI',
+      'ULTRASOUND',
+      'MAMMOGRAPHY',
+      'PORTABLE',
+      'C-ARM',
+    ];
     if (reqModality && mappedModalities.includes(reqModality)) {
       if (!qualificationsList.includes(reqModality)) {
-        throw new BadRequestException(`Technologist ${staff.firstName} ${staff.lastName} does not possess the mandatory '${reqModality}' qualification.`);
+        throw new BadRequestException(
+          `Technologist ${staff.firstName} ${staff.lastName} does not possess the mandatory '${reqModality}' qualification.`,
+        );
       }
     }
 
@@ -767,9 +979,14 @@ export class RouterService {
         data: {
           assignmentType: 'MANUAL',
           assignedStaffId: staffId,
-          priority: requestType === 'emergency'
-            ? (request.triagePriority === 1 ? 'Critical' : request.triagePriority === 2 ? 'High' : 'Urgent')
-            : 'Routine',
+          priority:
+            requestType === 'emergency'
+              ? request.triagePriority === 1
+                ? 'Critical'
+                : request.triagePriority === 2
+                  ? 'High'
+                  : 'Urgent'
+              : 'Routine',
           status: 'Sent',
           createdBy: supervisorUserId,
           score: 100.0,
@@ -779,7 +996,11 @@ export class RouterService {
 
       // Update Request status
       if (requestType === 'theatre') {
-        await this.workflowService.theatreStateMachine.transition(request.status as TheatreState, 'Sent', {});
+        await this.workflowService.theatreStateMachine.transition(
+          request.status as TheatreState,
+          'Sent',
+          {},
+        );
         await tx.theatreRequest.update({
           where: { id: requestId },
           data: {
@@ -788,7 +1009,11 @@ export class RouterService {
           },
         });
       } else {
-        await this.workflowService.emergencyStateMachine.transition(request.status as EmergencyState, 'Sent', {});
+        await this.workflowService.emergencyStateMachine.transition(
+          request.status as EmergencyState,
+          'Sent',
+          {},
+        );
         await tx.emergencyRequest.update({
           where: { id: requestId },
           data: {
@@ -858,7 +1083,9 @@ export class RouterService {
           );
         }
       } catch (err: any) {
-        this.logger.error(`Failed to queue notification: ${err.message || err}`);
+        this.logger.error(
+          `Failed to queue notification: ${err.message || err}`,
+        );
       }
     }
 
@@ -899,16 +1126,26 @@ export class RouterService {
     });
 
     if (!assignment) {
-      throw new NotFoundException(`Assignment with ID ${assignmentId} not found`);
+      throw new NotFoundException(
+        `Assignment with ID ${assignmentId} not found`,
+      );
     }
 
-    if (assignment.status === 'Completed' || assignment.status === 'Cancelled') {
-      throw new BadRequestException('Cannot reassign completed or cancelled assignments');
+    if (
+      assignment.status === 'Completed' ||
+      assignment.status === 'Cancelled'
+    ) {
+      throw new BadRequestException(
+        'Cannot reassign completed or cancelled assignments',
+      );
     }
 
-    const linkedRequest = assignment.theatreRequest || assignment.emergencyRequest;
+    const linkedRequest =
+      assignment.theatreRequest || assignment.emergencyRequest;
     if (!linkedRequest) {
-      throw new BadRequestException('Cannot reassign an assignment without a linked request');
+      throw new BadRequestException(
+        'Cannot reassign an assignment without a linked request',
+      );
     }
 
     const requestType = assignment.theatreRequest ? 'theatre' : 'emergency';
@@ -965,14 +1202,19 @@ export class RouterService {
       `SLA breach reassignment triggered on assignment ${assignmentId}. Reason: ${reason || 'SLA timeout'}.`,
     );
 
-
     // Broadcast the cancellation events
-    const updatedAssign = await this.prisma.assignment.findUnique({ where: { id: assignmentId } });
+    const updatedAssign = await this.prisma.assignment.findUnique({
+      where: { id: assignmentId },
+    });
     this.gateway.broadcast('assignment_updated', updatedAssign);
     this.gateway.broadcast('Assignment Updated', updatedAssign);
 
     // 5. Trigger new auto-assignment to search for the next candidate
-    const routingResult = await this.assignRequest(requestId, requestType, actorId);
+    const routingResult = await this.assignRequest(
+      requestId,
+      requestType,
+      actorId,
+    );
 
     return routingResult;
   }
@@ -1034,8 +1276,11 @@ export class RouterService {
         const elapsedMins = elapsedMs / (1000 * 60);
 
         const isEmergency = !!assignment.emergencyRequest;
-        const requestId = assignment.emergencyRequest?.id || assignment.theatreRequest?.id;
-        const requestType = assignment.emergencyRequest ? 'emergency' : 'theatre';
+        const requestId =
+          assignment.emergencyRequest?.id || assignment.theatreRequest?.id;
+        const requestType = assignment.emergencyRequest
+          ? 'emergency'
+          : 'theatre';
 
         if (!requestId) continue;
 
@@ -1043,7 +1288,13 @@ export class RouterService {
         const sentNotifications = await this.prisma.notification.findMany({
           where: {
             userId: assignment.staff.userId,
-            notificationType: { in: ['ASSIGNMENT_REMINDER_1', 'ASSIGNMENT_REMINDER_2', 'ASSIGNMENT_REMINDER_3'] },
+            notificationType: {
+              in: [
+                'ASSIGNMENT_REMINDER_1',
+                'ASSIGNMENT_REMINDER_2',
+                'ASSIGNMENT_REMINDER_3',
+              ],
+            },
             payload: { contains: assignment.id },
           },
           select: { notificationType: true },
@@ -1076,7 +1327,9 @@ export class RouterService {
               );
             }
           } catch (err: any) {
-            this.logger.error(`Failed to alert supervisors during escalation: ${err.message || err}`);
+            this.logger.error(
+              `Failed to alert supervisors during escalation: ${err.message || err}`,
+            );
           }
 
           // Cancel current assignment and release clinician
@@ -1118,21 +1371,28 @@ export class RouterService {
           );
 
           // Broadcast updates
-          const updatedAssign = await this.prisma.assignment.findUnique({ where: { id: assignment.id } });
+          const updatedAssign = await this.prisma.assignment.findUnique({
+            where: { id: assignment.id },
+          });
           this.gateway.broadcast('assignment_updated', updatedAssign);
           this.gateway.broadcast('Assignment Updated', updatedAssign);
 
-          const updatedRequest = await this.prisma.emergencyRequest.findUnique({ where: { id: requestId } });
+          const updatedRequest = await this.prisma.emergencyRequest.findUnique({
+            where: { id: requestId },
+          });
           this.gateway.broadcast('emergency_request_updated', updatedRequest);
           this.gateway.broadcast('Emergency Updated', updatedRequest);
 
           // Trigger auto-routing for next candidate
           try {
-            await this.assignRequest(requestId, 'emergency', assignment.createdBy);
+            await this.assignRequest(
+              requestId,
+              'emergency',
+              assignment.createdBy,
+            );
           } catch (err: any) {
             // Fallback is handled inside assignRequest
           }
-
         } else if (elapsedMins >= 15) {
           if (!sentTypes.includes('ASSIGNMENT_REMINDER_3')) {
             await this.notificationService.queueAlert(
@@ -1166,7 +1426,10 @@ export class RouterService {
         }
       }
     } catch (err: any) {
-      this.logger.error(`Error in checkAssignmentTimeouts: ${err.message || err}`, err.stack);
+      this.logger.error(
+        `Error in checkAssignmentTimeouts: ${err.message || err}`,
+        err.stack,
+      );
     }
   }
 }

@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 
 describe('UsersService', () => {
@@ -62,37 +66,48 @@ describe('UsersService', () => {
 
   describe('findOne', () => {
     it('should return user details if found', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'user-uuid', username: 'admin' });
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'user-uuid',
+        username: 'admin',
+      });
       const result = await service.findOne('user-uuid');
       expect(result.username).toBe('admin');
     });
 
     it('should throw NotFoundException if user not found', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
-      await expect(service.findOne('invalid-uuid')).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('invalid-uuid')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('create', () => {
     it('should throw BadRequestException if role does not exist', async () => {
       mockPrismaService.role.findUnique.mockResolvedValue(null);
-      await expect(service.create('actor-uuid', {
-        username: 'user',
-        email: 'e@r.com',
-        passwordHash: 'P123!',
-        roleId: 'role-missing',
-      })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.create('actor-uuid', {
+          username: 'user',
+          email: 'e@r.com',
+          passwordHash: 'P123!',
+          roleId: 'role-missing',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw ConflictException if username or email already exists', async () => {
       mockPrismaService.role.findUnique.mockResolvedValue({ id: 'role-uuid' });
-      mockPrismaService.user.findFirst.mockResolvedValue({ id: 'existing-uuid' });
-      await expect(service.create('actor-uuid', {
-        username: 'user',
-        email: 'e@r.com',
-        passwordHash: 'P123!',
-        roleId: 'role-uuid',
-      })).rejects.toThrow(ConflictException);
+      mockPrismaService.user.findFirst.mockResolvedValue({
+        id: 'existing-uuid',
+      });
+      await expect(
+        service.create('actor-uuid', {
+          username: 'user',
+          email: 'e@r.com',
+          passwordHash: 'P123!',
+          roleId: 'role-uuid',
+        }),
+      ).rejects.toThrow(ConflictException);
     });
 
     it('should successfully create a new user profile', async () => {
@@ -139,10 +154,18 @@ describe('UsersService', () => {
 
   describe('update', () => {
     it('should throw ConflictException if username is taken by another user', async () => {
-      const original = { id: 'user-1', username: 'user1', email: 'u1@m.com', roleId: 'r-1', isActive: true, isLocked: false };
+      const original = {
+        id: 'user-1',
+        username: 'user1',
+        email: 'u1@m.com',
+        roleId: 'r-1',
+        isActive: true,
+        isLocked: false,
+      };
       mockPrismaService.user.findUnique.mockImplementation(async (args) => {
         if (args.where.id === 'user-1') return original;
-        if (args.where.username === 'taken-user') return { id: 'user-2', username: 'taken-user' };
+        if (args.where.username === 'taken-user')
+          return { id: 'user-2', username: 'taken-user' };
         return null;
       });
 
@@ -152,10 +175,18 @@ describe('UsersService', () => {
     });
 
     it('should throw ConflictException if email is taken by another user', async () => {
-      const original = { id: 'user-1', username: 'user1', email: 'u1@m.com', roleId: 'r-1', isActive: true, isLocked: false };
+      const original = {
+        id: 'user-1',
+        username: 'user1',
+        email: 'u1@m.com',
+        roleId: 'r-1',
+        isActive: true,
+        isLocked: false,
+      };
       mockPrismaService.user.findUnique.mockImplementation(async (args) => {
         if (args.where.id === 'user-1') return original;
-        if (args.where.email === 'taken@m.com') return { id: 'user-2', email: 'taken@m.com' };
+        if (args.where.email === 'taken@m.com')
+          return { id: 'user-2', email: 'taken@m.com' };
         return null;
       });
 
@@ -165,7 +196,14 @@ describe('UsersService', () => {
     });
 
     it('should throw BadRequestException if password does not meet complexity requirements', async () => {
-      const original = { id: 'user-1', username: 'user1', email: 'u1@m.com', roleId: 'r-1', isActive: true, isLocked: false };
+      const original = {
+        id: 'user-1',
+        username: 'user1',
+        email: 'u1@m.com',
+        roleId: 'r-1',
+        isActive: true,
+        isLocked: false,
+      };
       mockPrismaService.user.findUnique.mockResolvedValue(original);
 
       await expect(
@@ -174,7 +212,14 @@ describe('UsersService', () => {
     });
 
     it('should throw BadRequestException if password was used recently', async () => {
-      const original = { id: 'user-1', username: 'user1', email: 'u1@m.com', roleId: 'r-1', isActive: true, isLocked: false };
+      const original = {
+        id: 'user-1',
+        username: 'user1',
+        email: 'u1@m.com',
+        roleId: 'r-1',
+        isActive: true,
+        isLocked: false,
+      };
       mockPrismaService.user.findUnique.mockImplementation(async (args) => {
         if (args.where.id === 'user-1') {
           const hash = await bcrypt.hash('ComplexPassword123!', 10);
@@ -188,12 +233,21 @@ describe('UsersService', () => {
       });
 
       await expect(
-        service.update('admin-uuid', 'user-1', { passwordHash: 'ComplexPassword123!' }),
+        service.update('admin-uuid', 'user-1', {
+          passwordHash: 'ComplexPassword123!',
+        }),
       ).rejects.toThrow(BadRequestException);
     });
 
     it('should successfully update user details and push to password history', async () => {
-      const original = { id: 'user-1', username: 'user1', email: 'u1@m.com', roleId: 'r-1', isActive: true, isLocked: false };
+      const original = {
+        id: 'user-1',
+        username: 'user1',
+        email: 'u1@m.com',
+        roleId: 'r-1',
+        isActive: true,
+        isLocked: false,
+      };
       mockPrismaService.user.findUnique.mockImplementation(async (args) => {
         if (args.where.id === 'user-1') {
           const oldHash = await bcrypt.hash('OldPassword123!', 10);
@@ -246,7 +300,10 @@ describe('UsersService', () => {
     it('should de-activate active user', async () => {
       const mockUser = { id: 'user-1', username: 'user1', isActive: true };
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.user.update.mockResolvedValue({ ...mockUser, isActive: false });
+      mockPrismaService.user.update.mockResolvedValue({
+        ...mockUser,
+        isActive: false,
+      });
 
       const result = await service.deactivate('admin-uuid', 'user-1');
 
@@ -273,7 +330,10 @@ describe('UsersService', () => {
     it('should re-activate inactive user', async () => {
       const mockUser = { id: 'user-1', username: 'user1', isActive: false };
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.user.update.mockResolvedValue({ ...mockUser, isActive: true });
+      mockPrismaService.user.update.mockResolvedValue({
+        ...mockUser,
+        isActive: true,
+      });
 
       const result = await service.reactivate('admin-uuid', 'user-1');
 

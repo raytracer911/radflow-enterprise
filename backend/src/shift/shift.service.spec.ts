@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ShiftService } from './shift.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { BadRequestException, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 
 describe('ShiftService', () => {
   let service: ShiftService;
@@ -68,7 +72,7 @@ describe('ShiftService', () => {
   describe('createTemplate', () => {
     it('should create a shift template with Ramadan and seasonal fields', async () => {
       mockPrismaService.shiftTemplate.findFirst.mockResolvedValue(null);
-      
+
       const createdTemplate = {
         id: 'template-uuid',
         shiftName: 'Morning Shift',
@@ -110,20 +114,26 @@ describe('ShiftService', () => {
     });
 
     it('should throw ConflictException if template name exists', async () => {
-      mockPrismaService.shiftTemplate.findFirst.mockResolvedValue({ id: 'existing-uuid' });
+      mockPrismaService.shiftTemplate.findFirst.mockResolvedValue({
+        id: 'existing-uuid',
+      });
 
-      await expect(service.createTemplate('admin-uuid', {
-        shiftName: 'Morning Shift',
-        startTime: '07:00',
-        endTime: '15:00',
-        durationHours: 8.0,
-      })).rejects.toThrow(ConflictException);
+      await expect(
+        service.createTemplate('admin-uuid', {
+          shiftName: 'Morning Shift',
+          startTime: '07:00',
+          endTime: '15:00',
+          durationHours: 8.0,
+        }),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
   describe('assignShift', () => {
     it('should assign a shift in Draft status by default', async () => {
-      mockPrismaService.staff.findUnique.mockResolvedValue({ id: 'staff-uuid' });
+      mockPrismaService.staff.findUnique.mockResolvedValue({
+        id: 'staff-uuid',
+      });
       mockPrismaService.shiftTemplate.findUnique.mockResolvedValue({
         id: 'template-uuid',
         isSeasonal: false,
@@ -188,14 +198,26 @@ describe('ShiftService', () => {
 
   describe('editShiftTimes', () => {
     it('should update individual shift overriding times', async () => {
-      const mockShift = { id: 'shift-1', staffId: 'staff-uuid', shiftDate: new Date(), staff: { firstName: 'Jane', lastName: 'Doe' } };
+      const mockShift = {
+        id: 'shift-1',
+        staffId: 'staff-uuid',
+        shiftDate: new Date(),
+        staff: { firstName: 'Jane', lastName: 'Doe' },
+      };
       mockPrismaService.staffShift.findUnique.mockResolvedValue(mockShift);
-      mockPrismaService.staffShift.update.mockResolvedValue({ ...mockShift, startTime: new Date('1970-01-01T08:00:00Z') });
-
-      const result = await service.editShiftTimes('supervisor-uuid', 'shift-1', {
-        startTime: '08:00',
-        endTime: '16:00',
+      mockPrismaService.staffShift.update.mockResolvedValue({
+        ...mockShift,
+        startTime: new Date('1970-01-01T08:00:00Z'),
       });
+
+      const result = await service.editShiftTimes(
+        'supervisor-uuid',
+        'shift-1',
+        {
+          startTime: '08:00',
+          endTime: '16:00',
+        },
+      );
 
       expect(result).toBeDefined();
       expect(mockPrismaService.staffShift.update).toHaveBeenCalledWith({
@@ -217,7 +239,11 @@ describe('ShiftService', () => {
         shiftDate: new Date('2026-06-12T00:00:00.000Z'),
         staff: { firstName: 'Jane', lastName: 'Doe' },
       };
-      const mockReplacement = { id: 'staff-new', firstName: 'John', lastName: 'Smith' };
+      const mockReplacement = {
+        id: 'staff-new',
+        firstName: 'John',
+        lastName: 'Smith',
+      };
       const mockAssignments = [{ id: 'assign-1', status: 'Assigned' }];
 
       mockPrismaService.staffShift.findUnique.mockResolvedValue(mockShift);

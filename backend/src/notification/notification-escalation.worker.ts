@@ -1,10 +1,19 @@
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger, Inject, forwardRef } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  OnModuleDestroy,
+  Logger,
+  Inject,
+  forwardRef,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from './notification.service';
 import { RouterService } from '../router/router.service';
 
 @Injectable()
-export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestroy {
+export class NotificationEscalationWorker
+  implements OnModuleInit, OnModuleDestroy
+{
   private readonly logger = new Logger(NotificationEscalationWorker.name);
   private intervalId: NodeJS.Timeout | null = null;
 
@@ -16,7 +25,9 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
   ) {}
 
   onModuleInit() {
-    this.logger.log('Notification Escalation Worker initialized. Sweeping every 10 seconds.');
+    this.logger.log(
+      'Notification Escalation Worker initialized. Sweeping every 10 seconds.',
+    );
     this.intervalId = setInterval(() => this.sweepEscalations(), 10000);
   }
 
@@ -31,13 +42,25 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
       const now = new Date();
 
       // Load configurations for reminder intervals (dynamic fallback to 5, 10, 15)
-      const config1 = await this.prisma.systemConfig.findFirst({ where: { configKey: 'REMINDER_INTERVAL_1' } });
-      const config2 = await this.prisma.systemConfig.findFirst({ where: { configKey: 'REMINDER_INTERVAL_2' } });
-      const config3 = await this.prisma.systemConfig.findFirst({ where: { configKey: 'REMINDER_INTERVAL_3' } });
+      const config1 = await this.prisma.systemConfig.findFirst({
+        where: { configKey: 'REMINDER_INTERVAL_1' },
+      });
+      const config2 = await this.prisma.systemConfig.findFirst({
+        where: { configKey: 'REMINDER_INTERVAL_2' },
+      });
+      const config3 = await this.prisma.systemConfig.findFirst({
+        where: { configKey: 'REMINDER_INTERVAL_3' },
+      });
 
-      const interval1 = config1 ? parseInt(config1.configValue || config1.value || '5', 10) : 5;
-      const interval2 = config2 ? parseInt(config2.configValue || config2.value || '10', 10) : 10;
-      const interval3 = config3 ? parseInt(config3.configValue || config3.value || '15', 10) : 15;
+      const interval1 = config1
+        ? parseInt(config1.configValue || config1.value || '5', 10)
+        : 5;
+      const interval2 = config2
+        ? parseInt(config2.configValue || config2.value || '10', 10)
+        : 10;
+      const interval3 = config3
+        ? parseInt(config3.configValue || config3.value || '15', 10)
+        : 15;
 
       // Find active notifications where status sits at 'Sent' or 'Delivered' and has a bound userId
       const pendingNotifications = await this.prisma.notification.findMany({
@@ -59,7 +82,11 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
         if (notif.payload) {
           try {
             const parsed = JSON.parse(notif.payload);
-            assignmentId = parsed.data?.assignmentId || parsed.assignmentId || parsed.entityId || null;
+            assignmentId =
+              parsed.data?.assignmentId ||
+              parsed.assignmentId ||
+              parsed.entityId ||
+              null;
           } catch (e) {}
         }
 
@@ -90,7 +117,9 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
           });
 
           if (!hasLevel3) {
-            this.logger.warn(`[Escalation Level 3] Notification ${notif.id} breached ${limit3}m SLA threshold. Escalating...`);
+            this.logger.warn(
+              `[Escalation Level 3] Notification ${notif.id} breached ${limit3}m SLA threshold. Escalating...`,
+            );
 
             // 1. Create EscalationTracking record
             await this.prisma.escalationTracking.create({
@@ -106,31 +135,40 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
             await this.notificationService.updateStatus(notif.id, 'Escalated');
 
             // 3. Resolve department and supervisors
-            const staff = await this.prisma.staff.findFirst({ where: { userId: notif.userId } });
+            const staff = await this.prisma.staff.findFirst({
+              where: { userId: notif.userId },
+            });
             const departmentId = staff?.departmentId;
 
             const supervisors = await this.prisma.user.findMany({
               where: {
                 isActive: true,
                 role: { name: 'Supervisor' },
-                ...(departmentId ? { staff: { departmentId, isActive: true } } : {}),
+                ...(departmentId
+                  ? { staff: { departmentId, isActive: true } }
+                  : {}),
               },
             });
 
-            const targetSupervisors = supervisors.length > 0
-              ? supervisors
-              : await this.prisma.user.findMany({ where: { isActive: true, role: { name: 'Supervisor' } } });
+            const targetSupervisors =
+              supervisors.length > 0
+                ? supervisors
+                : await this.prisma.user.findMany({
+                    where: { isActive: true, role: { name: 'Supervisor' } },
+                  });
 
             // 4. Notify Supervisors and log NotificationEscalation
             for (const supervisor of targetSupervisors) {
-              await this.prisma.notificationEscalation.create({
-                data: {
-                  notificationId: notif.id,
-                  escalationLevel: 3,
-                  escalatedTo: supervisor.id,
-                  escalatedAt: now,
-                },
-              }).catch(() => {});
+              await this.prisma.notificationEscalation
+                .create({
+                  data: {
+                    notificationId: notif.id,
+                    escalationLevel: 3,
+                    escalatedTo: supervisor.id,
+                    escalatedAt: now,
+                  },
+                })
+                .catch(() => {});
 
               await this.notificationService.queueAlert(
                 'SUPERVISOR_ESCALATION',
@@ -145,7 +183,10 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
             let targetAssignmentId = assignmentId;
             if (!targetAssignmentId && staff) {
               const activeAssignment = await this.prisma.assignment.findFirst({
-                where: { assignedStaffId: staff.id, status: { in: ['Sent', 'Assigned'] } },
+                where: {
+                  assignedStaffId: staff.id,
+                  status: { in: ['Sent', 'Assigned'] },
+                },
               });
               if (activeAssignment) {
                 targetAssignmentId = activeAssignment.id;
@@ -154,9 +195,15 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
 
             if (targetAssignmentId) {
               try {
-                await this.routerService.reassign(targetAssignmentId, notif.userId, `SLA Breach: ${limit3}-minute response timeout`);
+                await this.routerService.reassign(
+                  targetAssignmentId,
+                  notif.userId,
+                  `SLA Breach: ${limit3}-minute response timeout`,
+                );
               } catch (err: any) {
-                this.logger.error(`Failed to execute auto-reassignment for assignment ${targetAssignmentId}: ${err.message}`);
+                this.logger.error(
+                  `Failed to execute auto-reassignment for assignment ${targetAssignmentId}: ${err.message}`,
+                );
               }
             }
           }
@@ -168,7 +215,9 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
           });
 
           if (!hasLevel2) {
-            this.logger.log(`[Escalation Level 2] Dispatching Urgent User Reminder for notification ${notif.id}`);
+            this.logger.log(
+              `[Escalation Level 2] Dispatching Urgent User Reminder for notification ${notif.id}`,
+            );
 
             await this.prisma.escalationTracking.create({
               data: {
@@ -195,7 +244,9 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
           });
 
           if (!hasLevel1) {
-            this.logger.log(`[Escalation Level 1] Dispatching User Reminder for notification ${notif.id}`);
+            this.logger.log(
+              `[Escalation Level 1] Dispatching User Reminder for notification ${notif.id}`,
+            );
 
             await this.prisma.escalationTracking.create({
               data: {
@@ -217,7 +268,10 @@ export class NotificationEscalationWorker implements OnModuleInit, OnModuleDestr
         }
       }
     } catch (err: any) {
-      this.logger.error(`Error sweeping notifications for escalations: ${err.message || err}`, err.stack);
+      this.logger.error(
+        `Error sweeping notifications for escalations: ${err.message || err}`,
+        err.stack,
+      );
     }
   }
 }

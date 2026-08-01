@@ -20,7 +20,9 @@ describe('TransformInterceptor', () => {
       handle: () => of(mockData),
     } as CallHandler;
 
-    const result = await interceptor.intercept(mockContext, mockCallHandler).toPromise();
+    const result = await interceptor
+      .intercept(mockContext, mockCallHandler)
+      .toPromise();
 
     expect(result).toEqual({
       success: true,
@@ -31,12 +33,18 @@ describe('TransformInterceptor', () => {
 
   it('should bypass wrapping if data is already in standard format', async () => {
     const mockContext = {} as ExecutionContext;
-    const mockData = { success: true, message: 'Custom success', data: { id: 2 } };
+    const mockData = {
+      success: true,
+      message: 'Custom success',
+      data: { id: 2 },
+    };
     const mockCallHandler = {
       handle: () => of(mockData),
     } as CallHandler;
 
-    const result = await interceptor.intercept(mockContext, mockCallHandler).toPromise();
+    const result = await interceptor
+      .intercept(mockContext, mockCallHandler)
+      .toPromise();
 
     expect(result).toEqual(mockData);
   });
@@ -47,7 +55,9 @@ describe('TransformInterceptor', () => {
       handle: () => of(null),
     } as CallHandler;
 
-    const result = await interceptor.intercept(mockContext, mockCallHandler).toPromise();
+    const result = await interceptor
+      .intercept(mockContext, mockCallHandler)
+      .toPromise();
 
     expect(result).toEqual({
       success: true,

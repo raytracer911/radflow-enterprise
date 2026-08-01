@@ -1,4 +1,9 @@
-import { Injectable, CanActivate, ExecutionContext, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '../../config/config.service';
 
 @Injectable()
@@ -14,7 +19,8 @@ export class MaintenanceModeGuard implements CanActivate {
     const { method, url } = request;
 
     // Retrieve active maintenance mode config
-    const isMaintenance = await this.configService.getBoolean('maintenance_mode');
+    const isMaintenance =
+      await this.configService.getBoolean('maintenance_mode');
     if (!isMaintenance) {
       return true;
     }

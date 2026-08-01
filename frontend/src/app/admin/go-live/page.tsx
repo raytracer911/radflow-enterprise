@@ -1,15 +1,8 @@
 'use client';
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable @typescript-eslint/no-unused-vars */
 
 import React, { useEffect, useState, startTransition } from 'react';
 import AdminLayout from '@/app/components/layouts/AdminLayout';
 import { useAuthStore } from '@/store/authStore';
-
-interface ChecklistResponse {
-  ready: boolean;
-  checklist: Record<string, boolean>;
-}
 
 interface PilotStatusResponse {
   startDate: string;
@@ -321,7 +314,6 @@ export default function GoLiveConsolePage() {
                   { id: 4, name: 'Smoke Testing', desc: 'Dispatches rapid diagnostic API scans' },
                   { id: 5, name: 'Go Live Launch', desc: 'Flips maintenance lock off globally' },
                 ].map((stage) => {
-                  const isPending = !isExecuting && !workflowResult;
                   const isCurrent = activeStage === stage.id;
                   const isComplete = workflowResult && workflowResult.success;
                   

@@ -28,7 +28,9 @@ describe('IntegrationsController', () => {
 
   const mockPrismaService = {
     integrationErrorQueue: {
-      findMany: jest.fn().mockResolvedValue([{ id: 'err-1', status: 'Pending_Review' }]),
+      findMany: jest
+        .fn()
+        .mockResolvedValue([{ id: 'err-1', status: 'Pending_Review' }]),
     },
   };
 
@@ -79,9 +81,14 @@ describe('IntegrationsController', () => {
 
   describe('retry', () => {
     it('should trigger retry in Hl7IntegrationService', async () => {
-      const result = await controller.retryMessage('err-1', { message: 'MSH...' });
+      const result = await controller.retryMessage('err-1', {
+        message: 'MSH...',
+      });
       expect(result.success).toBe(true);
-      expect(mockHl7Service.retryFailedMessage).toHaveBeenCalledWith('err-1', 'MSH...');
+      expect(mockHl7Service.retryFailedMessage).toHaveBeenCalledWith(
+        'err-1',
+        'MSH...',
+      );
     });
   });
 

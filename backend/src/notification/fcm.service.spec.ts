@@ -49,39 +49,66 @@ describe('FcmService - Push Retry Loop & Health Logging', () => {
   });
 
   it('should succeed on first try', async () => {
-    mockPrismaService.systemConfig.findFirst.mockResolvedValue({ configValue: '3' });
+    mockPrismaService.systemConfig.findFirst.mockResolvedValue({
+      configValue: '3',
+    });
     mockBroker.send.mockResolvedValue('msg-id-1');
 
-    const result = await service.sendNotification('notif-1', 'token-1', 'title', 'body');
+    const result = await service.sendNotification(
+      'notif-1',
+      'token-1',
+      'title',
+      'body',
+    );
 
     expect(result).toBe('msg-id-1');
     expect(broker.send).toHaveBeenCalledTimes(1);
-    expect(notificationService.updateStatus).toHaveBeenCalledWith('notif-1', 'Sent');
+    expect(notificationService.updateStatus).toHaveBeenCalledWith(
+      'notif-1',
+      'Sent',
+    );
   });
 
   it('should retry and succeed on third try', async () => {
-    mockPrismaService.systemConfig.findFirst.mockResolvedValue({ configValue: '3' });
+    mockPrismaService.systemConfig.findFirst.mockResolvedValue({
+      configValue: '3',
+    });
     mockBroker.send
       .mockRejectedValueOnce(new Error('Transient connection drop 1'))
       .mockRejectedValueOnce(new Error('Transient connection drop 2'))
       .mockResolvedValueOnce('msg-id-3');
 
-    const result = await service.sendNotification('notif-1', 'token-1', 'title', 'body');
+    const result = await service.sendNotification(
+      'notif-1',
+      'token-1',
+      'title',
+      'body',
+    );
 
     expect(result).toBe('msg-id-3');
     expect(broker.send).toHaveBeenCalledTimes(3);
-    expect(notificationService.updateStatus).toHaveBeenCalledWith('notif-1', 'Sent');
+    expect(notificationService.updateStatus).toHaveBeenCalledWith(
+      'notif-1',
+      'Sent',
+    );
   });
 
   it('should fail after maximum retries and log to SystemHealthLog', async () => {
-    mockPrismaService.systemConfig.findFirst.mockResolvedValue({ configValue: '3' });
+    mockPrismaService.systemConfig.findFirst.mockResolvedValue({
+      configValue: '3',
+    });
     const finalError = new Error('Persistent FCM crash');
     mockBroker.send.mockRejectedValue(finalError);
 
-    await expect(service.sendNotification('notif-1', 'token-1', 'title', 'body')).rejects.toThrow(finalError);
+    await expect(
+      service.sendNotification('notif-1', 'token-1', 'title', 'body'),
+    ).rejects.toThrow(finalError);
 
     expect(broker.send).toHaveBeenCalledTimes(3);
-    expect(notificationService.updateStatus).toHaveBeenCalledWith('notif-1', 'Failed');
+    expect(notificationService.updateStatus).toHaveBeenCalledWith(
+      'notif-1',
+      'Failed',
+    );
     expect(mockPrismaService.systemHealthLog.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         serviceName: 'FcmService',

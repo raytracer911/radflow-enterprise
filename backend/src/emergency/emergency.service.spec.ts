@@ -121,7 +121,11 @@ describe('EmergencyService', () => {
           }),
         }),
       );
-      expect(mockRouterService.assignRequest).toHaveBeenCalledWith('req-1', 'emergency', 'user-1');
+      expect(mockRouterService.assignRequest).toHaveBeenCalledWith(
+        'req-1',
+        'emergency',
+        'user-1',
+      );
     });
   });
 
@@ -133,8 +137,12 @@ describe('EmergencyService', () => {
       });
 
       // Valid: Created -> Assigned (Sent)
-      mockPrismaService.emergencyRequest.update.mockResolvedValue({ status: 'Accepted' });
-      await expect(service.acknowledge('req-1')).rejects.toThrow(BadRequestException); // Created directly to Accepted is invalid
+      mockPrismaService.emergencyRequest.update.mockResolvedValue({
+        status: 'Accepted',
+      });
+      await expect(service.acknowledge('req-1')).rejects.toThrow(
+        BadRequestException,
+      ); // Created directly to Accepted is invalid
 
       // Let's mock req as Assigned
       mockPrismaService.emergencyRequest.findUnique.mockResolvedValue({
@@ -142,7 +150,9 @@ describe('EmergencyService', () => {
         status: 'Assigned',
         assignment: { id: 'assign-1', assignedStaffId: 'staff-1' },
       });
-      mockPrismaService.staff.findUnique.mockResolvedValue({ userId: 'user-1' });
+      mockPrismaService.staff.findUnique.mockResolvedValue({
+        userId: 'user-1',
+      });
 
       const ackResult = await service.acknowledge('req-1');
       expect(ackResult).toBeDefined();
@@ -154,13 +164,17 @@ describe('EmergencyService', () => {
         status: 'Created',
       });
 
-      await expect(service.close('req-1', 'user-1')).rejects.toThrow(BadRequestException);
+      await expect(service.close('req-1', 'user-1')).rejects.toThrow(
+        BadRequestException,
+      );
 
       mockPrismaService.emergencyRequest.findUnique.mockResolvedValue({
         id: 'req-1',
         status: 'Completed',
       });
-      mockPrismaService.emergencyRequest.update.mockResolvedValue({ status: 'Closed' });
+      mockPrismaService.emergencyRequest.update.mockResolvedValue({
+        status: 'Closed',
+      });
 
       const result = await service.close('req-1', 'user-1');
       expect(result.status).toBe('Closed');

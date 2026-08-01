@@ -20,7 +20,10 @@ describe('PerformanceTelemetryInterceptor', () => {
     interceptor = new PerformanceTelemetryInterceptor(mockLogger);
   });
 
-  const createMockContext = (url: string, method: string = 'GET'): ExecutionContext => {
+  const createMockContext = (
+    url: string,
+    method: string = 'GET',
+  ): ExecutionContext => {
     return {
       switchToHttp: () => ({
         getRequest: () => ({
@@ -61,7 +64,9 @@ describe('PerformanceTelemetryInterceptor', () => {
     interceptor.intercept(context, next).subscribe({
       next: () => {
         expect(mockLogger.warn).toHaveBeenCalledWith(
-          expect.stringContaining('[SLA BREACH] Dashboard SLA breached: GET /api/v1/analytics/dashboard took'),
+          expect.stringContaining(
+            '[SLA BREACH] Dashboard SLA breached: GET /api/v1/analytics/dashboard took',
+          ),
           'PerformanceTelemetry',
         );
         performance.now = originalNow;
@@ -86,7 +91,9 @@ describe('PerformanceTelemetryInterceptor', () => {
     interceptor.intercept(context, next).subscribe({
       next: () => {
         expect(mockLogger.warn).toHaveBeenCalledWith(
-          expect.stringContaining('[SLA BREACH] Emergency Notifications SLA breached: GET /api/v1/notifications/list took'),
+          expect.stringContaining(
+            '[SLA BREACH] Emergency Notifications SLA breached: GET /api/v1/notifications/list took',
+          ),
           'PerformanceTelemetry',
         );
         performance.now = originalNow;
@@ -111,7 +118,9 @@ describe('PerformanceTelemetryInterceptor', () => {
     interceptor.intercept(context, next).subscribe({
       next: () => {
         expect(mockLogger.warn).toHaveBeenCalledWith(
-          expect.stringContaining('[SLA BREACH] Core API SLA breached: GET /api/v1/users/profile took'),
+          expect.stringContaining(
+            '[SLA BREACH] Core API SLA breached: GET /api/v1/users/profile took',
+          ),
           'PerformanceTelemetry',
         );
         performance.now = originalNow;

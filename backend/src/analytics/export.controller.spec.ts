@@ -17,7 +17,11 @@ describe('ExportController', () => {
   } as unknown as express.Response;
 
   const mockRequest = {
-    user: { id: 'user-123', username: 'testuser', role: { name: 'Supervisor' } },
+    user: {
+      id: 'user-123',
+      username: 'testuser',
+      role: { name: 'Supervisor' },
+    },
   };
 
   beforeEach(async () => {
@@ -25,9 +29,7 @@ describe('ExportController', () => {
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ExportController],
-      providers: [
-        { provide: ExportService, useValue: mockExportService },
-      ],
+      providers: [{ provide: ExportService, useValue: mockExportService }],
     }).compile();
 
     controller = module.get<ExportController>(ExportController);
@@ -47,10 +49,18 @@ describe('ExportController', () => {
       };
       mockExportService.generateExport.mockResolvedValue(mockResult);
 
-      const query = { category: 'workforce' as const, startDate: '2026-01-01', endDate: '2026-01-02', format: 'pdf' as any };
+      const query = {
+        category: 'workforce' as const,
+        startDate: '2026-01-01',
+        endDate: '2026-01-02',
+        format: 'pdf' as any,
+      };
       await controller.exportReport(mockRequest, query, mockResponse);
 
-      expect(service.generateExport).toHaveBeenCalledWith(mockRequest.user, query);
+      expect(service.generateExport).toHaveBeenCalledWith(
+        mockRequest.user,
+        query,
+      );
       expect(mockResponse.set).toHaveBeenCalledWith({
         'Content-Type': 'application/pdf',
         'Content-Disposition': 'attachment; filename="report.pdf"',

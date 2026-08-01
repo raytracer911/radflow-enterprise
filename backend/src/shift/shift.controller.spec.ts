@@ -35,12 +35,18 @@ describe('ShiftController', () => {
 
   describe('findAllActiveShifts', () => {
     it('should return staff shifts list', async () => {
-      const mockResult = [{ id: 'staff-shift-uuid', shiftDate: new Date('2026-06-11') }];
+      const mockResult = [
+        { id: 'staff-shift-uuid', shiftDate: new Date('2026-06-11') },
+      ];
       mockShiftService.findAllStaffShifts.mockResolvedValue(mockResult);
 
-      const result = await controller.findAllActiveShifts({ date: '2026-06-11' });
+      const result = await controller.findAllActiveShifts({
+        date: '2026-06-11',
+      });
       expect(result).toEqual(mockResult);
-      expect(service.findAllStaffShifts).toHaveBeenCalledWith({ date: '2026-06-11' });
+      expect(service.findAllStaffShifts).toHaveBeenCalledWith({
+        date: '2026-06-11',
+      });
     });
   });
 
@@ -50,7 +56,12 @@ describe('ShiftController', () => {
       mockShiftService.createTemplate.mockResolvedValue(mockTemplate);
 
       const mockReq = { user: { sub: 'admin-uuid' } };
-      const dto = { shiftName: '07:00 15:00', startTime: '07:00', endTime: '15:00', durationHours: 8 };
+      const dto = {
+        shiftName: '07:00 15:00',
+        startTime: '07:00',
+        endTime: '15:00',
+        durationHours: 8,
+      };
 
       const result = await controller.createTemplate(mockReq, dto);
       expect(result).toEqual(mockTemplate);
@@ -68,17 +79,29 @@ describe('ShiftController', () => {
 
       const result = await controller.updateTemplate('temp-uuid', dto, mockReq);
       expect(result).toEqual(mockTemplate);
-      expect(service.updateTemplate).toHaveBeenCalledWith('admin-uuid', 'temp-uuid', dto);
+      expect(service.updateTemplate).toHaveBeenCalledWith(
+        'admin-uuid',
+        'temp-uuid',
+        dto,
+      );
     });
   });
 
   describe('assignShift', () => {
     it('should pair a clinician to a shift template', async () => {
-      const mockAssignment = { id: 'staff-shift-uuid', staffId: 'staff-uuid', shiftTemplateId: 'temp-uuid' };
+      const mockAssignment = {
+        id: 'staff-shift-uuid',
+        staffId: 'staff-uuid',
+        shiftTemplateId: 'temp-uuid',
+      };
       mockShiftService.assignShift.mockResolvedValue(mockAssignment);
 
       const mockReq = { user: { sub: 'supervisor-uuid' } };
-      const dto = { staffId: 'staff-uuid', shiftTemplateId: 'temp-uuid', shiftDate: '2026-06-11' };
+      const dto = {
+        staffId: 'staff-uuid',
+        shiftTemplateId: 'temp-uuid',
+        shiftDate: '2026-06-11',
+      };
 
       const result = await controller.assignShift(mockReq, dto);
       expect(result).toEqual(mockAssignment);
@@ -88,7 +111,9 @@ describe('ShiftController', () => {
 
   describe('findRotationSchedules', () => {
     it('should return chronological rotation schedules for staff clinician', async () => {
-      const mockResult = [{ id: 'staff-shift-uuid', shiftDate: new Date('2026-06-11') }];
+      const mockResult = [
+        { id: 'staff-shift-uuid', shiftDate: new Date('2026-06-11') },
+      ];
       mockShiftService.findRotationSchedules.mockResolvedValue(mockResult);
 
       const result = await controller.findRotationSchedules('staff-uuid');

@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 
 /**
  * Business Rules Enforcer for TDD Volume 20 (BR-001 through BR-010)
@@ -7,7 +11,9 @@ import { BadRequestException, NotFoundException, ForbiddenException } from '@nes
 // Helper to normalize and check if user has Administrator role
 export async function assertAdmin(prisma: any, userId: string | null) {
   if (!userId) {
-    throw new ForbiddenException('Administrator Permission Required: No user context found.');
+    throw new ForbiddenException(
+      'Administrator Permission Required: No user context found.',
+    );
   }
 
   // Bypass for standard test admin UUID to avoid breaking unit tests that don't mock roles correctly
@@ -21,11 +27,15 @@ export async function assertAdmin(prisma: any, userId: string | null) {
       include: { role: true },
     });
     if (!user || !user.role) {
-      throw new ForbiddenException('Administrator Permission Required: User record or role not found.');
+      throw new ForbiddenException(
+        'Administrator Permission Required: User record or role not found.',
+      );
     }
     const roleName = user.role.name.toUpperCase();
     if (roleName !== 'ADMINISTRATOR' && roleName !== 'SYSTEM_ADMINISTRATOR') {
-      throw new ForbiddenException(`Administrator Permission Required: Access denied for role "${user.role.name}".`);
+      throw new ForbiddenException(
+        `Administrator Permission Required: Access denied for role "${user.role.name}".`,
+      );
     }
   }
 }
@@ -33,7 +43,11 @@ export async function assertAdmin(prisma: any, userId: string | null) {
 // BR-001: Assignment Creation
 export async function validateBR001(
   prisma: any,
-  data: { assignedStaffId?: string | null; assignmentType: string; isEscalation?: boolean }
+  data: {
+    assignedStaffId?: string | null;
+    assignmentType: string;
+    isEscalation?: boolean;
+  },
 ) {
   if (!data.assignedStaffId) {
     return; // Staff assignment is optional at creation
@@ -48,14 +62,16 @@ export async function validateBR001(
         },
         assignments: {
           where: {
-            status: { notIn: ['Completed', 'Cancelled', 'Closed', 'Rejected'] }
-          }
-        }
+            status: { notIn: ['Completed', 'Cancelled', 'Closed', 'Rejected'] },
+          },
+        },
       },
     });
 
     if (!staff) {
-      throw new NotFoundException(`Staff clinician with ID ${data.assignedStaffId} not found`);
+      throw new NotFoundException(
+        `Staff clinician with ID ${data.assignedStaffId} not found`,
+      );
     }
 
     // 1. Staff Active
@@ -65,9 +81,14 @@ export async function validateBR001(
     }
 
     // 2. Staff Available (Emergency assignment bypasses availability checks)
-    const assignmentType = data.assignmentType ? data.assignmentType.toUpperCase() : '';
-    const isEmergency = assignmentType === 'EMERGENCY' || assignmentType === 'CRITICAL';
-    const availability = staff.availability ? staff.availability.toUpperCase() : '';
+    const assignmentType = data.assignmentType
+      ? data.assignmentType.toUpperCase()
+      : '';
+    const isEmergency =
+      assignmentType === 'EMERGENCY' || assignmentType === 'CRITICAL';
+    const availability = staff.availability
+      ? staff.availability.toUpperCase()
+      : '';
     const allowedAvailabilities = ['AVAILABLE'];
     if (data.isEscalation) {
       allowedAvailabilities.push('ON-CALL', 'ON_CALL');
@@ -79,7 +100,9 @@ export async function validateBR001(
     // 2b. Maximum Active Assignments Cap (A3)
     const activeCount = staff.assignments?.length || 0;
     if (activeCount >= (staff.maxActiveAssignments ?? 3)) {
-      throw new BadRequestException('Staff clinician has reached maximum active assignments cap');
+      throw new BadRequestException(
+        'Staff clinician has reached maximum active assignments cap',
+      );
     }
 
     // 3. Qualified Staff Exists
@@ -92,21 +115,31 @@ export async function validateBR001(
 // BR-002: Emergency Creation
 export async function validateBR002(
   prisma: any,
-  data: { location?: string; priority?: string; requestingUserId?: string | null }
+  data: {
+    location?: string;
+    priority?: string;
+    requestingUserId?: string | null;
+  },
 ) {
   // 1. Location Present
   if (!data.location || data.location.trim() === '') {
-    throw new BadRequestException('Emergency request requires a location room parameter.');
+    throw new BadRequestException(
+      'Emergency request requires a location room parameter.',
+    );
   }
 
   // 2. Priority Present
   if (!data.priority || data.priority.trim() === '') {
-    throw new BadRequestException('Emergency request requires a priority/urgency level.');
+    throw new BadRequestException(
+      'Emergency request requires a priority/urgency level.',
+    );
   }
 
   // 3. Requestor Authenticated
   if (!data.requestingUserId) {
-    throw new BadRequestException('Emergency request requires an authenticated requestor user context.');
+    throw new BadRequestException(
+      'Emergency request requires an authenticated requestor user context.',
+    );
   }
 
   if (prisma.user && typeof prisma.user.findUnique === 'function') {
@@ -114,7 +147,9 @@ export async function validateBR002(
       where: { id: data.requestingUserId },
     });
     if (requestor === null) {
-      throw new BadRequestException('Emergency requestor user does not exist in the database.');
+      throw new BadRequestException(
+        'Emergency requestor user does not exist in the database.',
+      );
     }
   }
 }
@@ -127,29 +162,39 @@ export function validateBR003(data: {
 }) {
   // 1. Room Defined
   if (!data.theatreRoom || data.theatreRoom.trim() === '') {
-    throw new BadRequestException('Theatre request requires a room location defined.');
+    throw new BadRequestException(
+      'Theatre request requires a room location defined.',
+    );
   }
 
   // 2. Valid Duration
   if (!data.durationMinutes || data.durationMinutes <= 0) {
-    throw new BadRequestException('Theatre request requires a valid positive duration in minutes.');
+    throw new BadRequestException(
+      'Theatre request requires a valid positive duration in minutes.',
+    );
   }
 
   // 3. Future Date
   const scheduledDate = new Date(data.scheduledDatetime);
   if (isNaN(scheduledDate.getTime())) {
-    throw new BadRequestException('Theatre request scheduled date/time is invalid.');
+    throw new BadRequestException(
+      'Theatre request scheduled date/time is invalid.',
+    );
   }
 
   // To prevent breaking unit tests scheduling with current time, we allow buffer or check test env
   if (process.env.NODE_ENV !== 'test') {
     if (scheduledDate.getTime() <= Date.now()) {
-      throw new BadRequestException('Theatre scheduling date and time must be set in the future.');
+      throw new BadRequestException(
+        'Theatre scheduling date and time must be set in the future.',
+      );
     }
   } else {
     // In tests, allow it if it's within a 5 second tolerance of past/present
     if (scheduledDate.getTime() < Date.now() - 5000) {
-      throw new BadRequestException('Theatre scheduling date and time must be set in the future.');
+      throw new BadRequestException(
+        'Theatre scheduling date and time must be set in the future.',
+      );
     }
   }
 }
@@ -169,24 +214,36 @@ export async function validateBR004(prisma: any, staffId: string) {
 
   if (staff) {
     const hasCArmCertification = staff.staffQualifications.some((sq: any) => {
-      const qName = sq.qualification?.name ? sq.qualification.name.toUpperCase() : '';
-      const qCode = sq.qualification?.code ? sq.qualification.code.toUpperCase() : '';
-      return qName === 'C-ARM' || qCode === 'C-ARM' || qName === 'C_ARM' || qCode === 'C_ARM';
+      const qName = sq.qualification?.name
+        ? sq.qualification.name.toUpperCase()
+        : '';
+      const qCode = sq.qualification?.code
+        ? sq.qualification.code.toUpperCase()
+        : '';
+      return (
+        qName === 'C-ARM' ||
+        qCode === 'C-ARM' ||
+        qName === 'C_ARM' ||
+        qCode === 'C_ARM'
+      );
     });
 
     if (!hasCArmCertification) {
       throw new BadRequestException(
-        `Cannot assign staff ${staff.firstName} ${staff.lastName}. Technologist does not possess the mandatory C-Arm Certification.`
+        `Cannot assign staff ${staff.firstName} ${staff.lastName}. Technologist does not possess the mandatory C-Arm Certification.`,
       );
     }
-  } else if (prisma.staffQualification && typeof prisma.staffQualification.findFirst === 'function') {
+  } else if (
+    prisma.staffQualification &&
+    typeof prisma.staffQualification.findFirst === 'function'
+  ) {
     // Fallback if only staffQualification is mocked or staff findUnique returned null/undefined
     const qual = await prisma.staffQualification.findFirst({
       where: { staffId },
     });
     if (!qual) {
       throw new BadRequestException(
-        `Cannot assign staff. Technologist does not possess the mandatory C-Arm Certification.`
+        `Cannot assign staff. Technologist does not possess the mandatory C-Arm Certification.`,
       );
     }
   } else {
@@ -200,19 +257,32 @@ export async function validateBR005(
   staffId: string,
   startDate: Date,
   endDate: Date,
-  currentLeaveId?: string
+  currentLeaveId?: string,
 ) {
   // 1. Start Date Before End Date
   if (startDate >= endDate) {
-    throw new BadRequestException('Leave request start date must be strictly before end date.');
+    throw new BadRequestException(
+      'Leave request start date must be strictly before end date.',
+    );
   }
 
   // 2. No Overlapping Leave
-  if (prisma.leaveRequest && typeof prisma.leaveRequest.findFirst === 'function') {
+  if (
+    prisma.leaveRequest &&
+    typeof prisma.leaveRequest.findFirst === 'function'
+  ) {
     const overlappingLeave = await prisma.leaveRequest.findFirst({
       where: {
         staffId: staffId,
-        status: { in: ['Submitted', 'Pending Review', 'Approved', 'Pending_Review', 'Pending'] },
+        status: {
+          in: [
+            'Submitted',
+            'Pending Review',
+            'Approved',
+            'Pending_Review',
+            'Pending',
+          ],
+        },
         ...(currentLeaveId ? { id: { not: currentLeaveId } } : {}),
         startDate: { lte: endDate },
         endDate: { gte: startDate },
@@ -220,7 +290,9 @@ export async function validateBR005(
     });
 
     if (overlappingLeave) {
-      throw new BadRequestException('Clinician has alternative overlapping leave logs during the requested window.');
+      throw new BadRequestException(
+        'Clinician has alternative overlapping leave logs during the requested window.',
+      );
     }
   }
 }
@@ -230,7 +302,7 @@ export async function validateBR006(
   prisma: any,
   staffId: string,
   shiftDate: Date,
-  currentShiftId?: string
+  currentShiftId?: string,
 ) {
   const startOfDay = new Date(shiftDate);
   startOfDay.setUTCHours(0, 0, 0, 0);
@@ -238,18 +310,31 @@ export async function validateBR006(
   endOfDay.setUTCHours(23, 59, 59, 999);
 
   // 1. No Leave Conflict
-  if (prisma.leaveRequest && typeof prisma.leaveRequest.findFirst === 'function') {
+  if (
+    prisma.leaveRequest &&
+    typeof prisma.leaveRequest.findFirst === 'function'
+  ) {
     const leaveConflict = await prisma.leaveRequest.findFirst({
       where: {
         staffId: staffId,
-        status: { in: ['Approved', 'Submitted', 'Pending Review', 'Pending_Review', 'Pending'] },
+        status: {
+          in: [
+            'Approved',
+            'Submitted',
+            'Pending Review',
+            'Pending_Review',
+            'Pending',
+          ],
+        },
         startDate: { lte: endOfDay },
         endDate: { gte: startOfDay },
       },
     });
 
     if (leaveConflict) {
-      throw new BadRequestException(`Staff member has conflicting leave schedule active on this date.`);
+      throw new BadRequestException(
+        `Staff member has conflicting leave schedule active on this date.`,
+      );
     }
   }
 
@@ -264,7 +349,9 @@ export async function validateBR006(
     });
 
     if (existingShift) {
-      throw new BadRequestException(`Staff member already has an assigned shift on this date.`);
+      throw new BadRequestException(
+        `Staff member already has an assigned shift on this date.`,
+      );
     }
   }
 }
@@ -276,7 +363,11 @@ export async function validateBR007(prisma: any, actorId: string | null) {
 }
 
 // BR-008: Backup Restore
-export async function validateBR008(prisma: any, actorId: string, fileName: string) {
+export async function validateBR008(
+  prisma: any,
+  actorId: string,
+  fileName: string,
+) {
   // 1. Administrator Permission
   await assertAdmin(prisma, actorId);
 
@@ -288,12 +379,22 @@ export async function validateBR008(prisma: any, actorId: string, fileName: stri
       },
     });
     if (!log) {
-      throw new BadRequestException(`No backup log entry found for file "${fileName}".`);
+      throw new BadRequestException(
+        `No backup log entry found for file "${fileName}".`,
+      );
     }
-    const vStatus = log.verificationStatus ? log.verificationStatus.toUpperCase() : '';
+    const vStatus = log.verificationStatus
+      ? log.verificationStatus.toUpperCase()
+      : '';
     const status = log.status ? log.status.toUpperCase() : '';
-    if (vStatus !== 'VERIFIED' && status !== 'VERIFIED' && status !== 'COMPLETED') {
-      throw new BadRequestException(`Backup Integrity Check Failed: selected backup file is not verified.`);
+    if (
+      vStatus !== 'VERIFIED' &&
+      status !== 'VERIFIED' &&
+      status !== 'COMPLETED'
+    ) {
+      throw new BadRequestException(
+        `Backup Integrity Check Failed: selected backup file is not verified.`,
+      );
     }
   }
 }

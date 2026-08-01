@@ -1,4 +1,7 @@
-import { PrismaService, EnterpriseDataRetentionException } from './prisma.service';
+import {
+  PrismaService,
+  EnterpriseDataRetentionException,
+} from './prisma.service';
 import { PrismaClient } from '@prisma/client';
 
 describe('PrismaService Data Retention Middleware', () => {
@@ -14,7 +17,12 @@ describe('PrismaService Data Retention Middleware', () => {
   });
 
   it('should throw EnterpriseDataRetentionException on delete/deleteMany on protected models when guard is active', async () => {
-    const protectedModels = ['AuditLog', 'AssignmentHistory', 'Report', 'AnalyticsDailySummary'];
+    const protectedModels = [
+      'AuditLog',
+      'AssignmentHistory',
+      'Report',
+      'AnalyticsDailySummary',
+    ];
 
     for (const model of protectedModels) {
       // Translate PascalCase model name to camelCase property on Prisma client
@@ -22,9 +30,11 @@ describe('PrismaService Data Retention Middleware', () => {
       const prismaModel = (prismaService as any)[camelCaseModel];
 
       if (prismaModel) {
-        await expect(prismaModel.delete({ where: { id: '00000000-0000-0000-0000-000000000000' } })).rejects.toThrow(
-          EnterpriseDataRetentionException,
-        );
+        await expect(
+          prismaModel.delete({
+            where: { id: '00000000-0000-0000-0000-000000000000' },
+          }),
+        ).rejects.toThrow(EnterpriseDataRetentionException);
         await expect(prismaModel.deleteMany({})).rejects.toThrow(
           EnterpriseDataRetentionException,
         );
@@ -39,17 +49,23 @@ describe('PrismaService Data Retention Middleware', () => {
 
     // It should proceed past the guard and fail with standard database/prisma error (e.g. record not found or db connection),
     // but NOT the custom EnterpriseDataRetentionException
-    await expect(prismaService.auditLog.delete({ where: { id: '00000000-0000-0000-0000-000000000000' } })).rejects.not.toThrow(
-      EnterpriseDataRetentionException,
-    );
+    await expect(
+      prismaService.auditLog.delete({
+        where: { id: '00000000-0000-0000-0000-000000000000' },
+      }),
+    ).rejects.not.toThrow(EnterpriseDataRetentionException);
   });
 
   it('should run verifyPartitioningReadiness and log table statuses', async () => {
-    const querySpy = jest.spyOn(PrismaClient.prototype, '$queryRawUnsafe').mockResolvedValue([
-      { table_name: 'audit_logs' },
-      { table_name: 'notifications' }
-    ]);
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const querySpy = jest
+      .spyOn(PrismaClient.prototype, '$queryRawUnsafe')
+      .mockResolvedValue([
+        { table_name: 'audit_logs' },
+        { table_name: 'notifications' },
+      ]);
+    const consoleLogSpy = jest
+      .spyOn(console, 'log')
+      .mockImplementation(() => {});
 
     await (prismaService as any).verifyPartitioningReadiness();
 
@@ -59,8 +75,12 @@ describe('PrismaService Data Retention Middleware', () => {
   });
 
   it('should run createBiViews successfully and log views status', async () => {
-    const execSpy = jest.spyOn(PrismaClient.prototype, '$executeRawUnsafe').mockResolvedValue(1);
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const execSpy = jest
+      .spyOn(PrismaClient.prototype, '$executeRawUnsafe')
+      .mockResolvedValue(1);
+    const consoleLogSpy = jest
+      .spyOn(console, 'log')
+      .mockImplementation(() => {});
 
     await (prismaService as any).createBiViews();
 
@@ -70,9 +90,15 @@ describe('PrismaService Data Retention Middleware', () => {
   });
 
   it('should successfully execute onModuleInit and run connection and view setup hooks', async () => {
-    const connectSpy = jest.spyOn(PrismaClient.prototype, '$connect').mockResolvedValue(undefined as any);
-    const partSpy = jest.spyOn(PrismaService.prototype as any, 'verifyPartitioningReadiness').mockResolvedValue(undefined as any);
-    const viewSpy = jest.spyOn(PrismaService.prototype as any, 'createBiViews').mockResolvedValue(undefined as any);
+    const connectSpy = jest
+      .spyOn(PrismaClient.prototype, '$connect')
+      .mockResolvedValue(undefined);
+    const partSpy = jest
+      .spyOn(PrismaService.prototype as any, 'verifyPartitioningReadiness')
+      .mockResolvedValue(undefined as any);
+    const viewSpy = jest
+      .spyOn(PrismaService.prototype as any, 'createBiViews')
+      .mockResolvedValue(undefined as any);
 
     await prismaService.onModuleInit();
 
@@ -95,7 +121,9 @@ describe('PrismaService Data Retention Middleware', () => {
       return { status: 'ok' };
     });
 
-    jest.spyOn((prismaService as any).prisma, '$transaction').mockImplementation(mockTx);
+    jest
+      .spyOn((prismaService as any).prisma, '$transaction')
+      .mockImplementation(mockTx);
 
     const result = await prismaService.$transaction(async () => {});
     expect(result).toEqual({ status: 'ok' });

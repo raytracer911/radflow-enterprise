@@ -10,15 +10,20 @@ describe('BackupController', () => {
 
   const mockBackupService = {
     listAvailableBackups: jest.fn().mockResolvedValue([
-      { filename: 'backup1.sql', sizeBytes: 100, createdAt: new Date().toISOString(), type: 'daily' }
+      {
+        filename: 'backup1.sql',
+        sizeBytes: 100,
+        createdAt: new Date().toISOString(),
+        type: 'daily',
+      },
     ]),
     triggerManualBackup: jest.fn().mockResolvedValue({
       filename: 'backup_manual.sql',
-      path: '/var/lib/radflow/backups/backup_manual.sql'
+      path: '/var/lib/radflow/backups/backup_manual.sql',
     }),
     restoreBackup: jest.fn().mockResolvedValue({
       success: true,
-      message: 'Restored successfully'
+      message: 'Restored successfully',
     }),
   };
 
@@ -49,7 +54,7 @@ describe('BackupController', () => {
       const result = await controller.listBackups();
       expect(service.listAvailableBackups).toHaveBeenCalled();
       expect(result).toEqual([
-        expect.objectContaining({ filename: 'backup1.sql' })
+        expect.objectContaining({ filename: 'backup1.sql' }),
       ]);
     });
   });
@@ -68,7 +73,7 @@ describe('BackupController', () => {
         expect.any(String),
       );
       expect(result).toEqual(
-        expect.objectContaining({ filename: 'backup_manual.sql' })
+        expect.objectContaining({ filename: 'backup_manual.sql' }),
       );
     });
 
@@ -82,8 +87,14 @@ describe('BackupController', () => {
   describe('restoreBackup', () => {
     it('should call restoreBackup and log event', async () => {
       const mockReq = { user: { sub: 'admin-uuid', username: 'admin' } };
-      const result = await controller.restoreBackup(mockReq, { filename: 'backup1.sql' });
-      expect(service.restoreBackup).toHaveBeenCalledWith('backup1.sql', 'admin-uuid', 'full');
+      const result = await controller.restoreBackup(mockReq, {
+        filename: 'backup1.sql',
+      });
+      expect(service.restoreBackup).toHaveBeenCalledWith(
+        'backup1.sql',
+        'admin-uuid',
+        'full',
+      );
       expect(auditService.logEvent).toHaveBeenCalledWith(
         'DATABASE_RESTORED',
         'admin-uuid',

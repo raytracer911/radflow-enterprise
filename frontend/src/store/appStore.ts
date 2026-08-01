@@ -29,7 +29,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const staffList = await staffRepository.fetchStaff();
       set({ staffList, isLoading: false });
-    } catch (error) {
+    } catch {
       set({ isLoading: false });
     }
   },
@@ -39,7 +39,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const shifts = await shiftRepository.fetchShifts(null, 'staff-1', 'Staff');
       set({ shifts, isLoading: false });
-    } catch (error) {
+    } catch {
       set({ shifts: [], isLoading: false });
     }
   },
@@ -49,7 +49,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const assignments = await assignmentRepository.fetchAssignments(null);
       set({ assignments, isLoading: false });
-    } catch (error) {
+    } catch {
       set({ assignments: [], isLoading: false });
     }
   },

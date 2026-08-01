@@ -38,18 +38,28 @@ describe('NotificationsController', () => {
   describe('findAll', () => {
     it('should invoke findAllForUser service', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
-      mockNotificationService.findAllForUser.mockResolvedValue({ notifications: [] });
+      mockNotificationService.findAllForUser.mockResolvedValue({
+        notifications: [],
+      });
 
       const result = await controller.findAll(mockReq, { page: 1, limit: 20 });
       expect(result).toEqual({ notifications: [] });
-      expect(service.findAllForUser).toHaveBeenCalledWith('user-uuid', 1, 20, undefined);
+      expect(service.findAllForUser).toHaveBeenCalledWith(
+        'user-uuid',
+        1,
+        20,
+        undefined,
+      );
     });
   });
 
   describe('findOne', () => {
     it('should invoke findOne service', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
-      mockNotificationService.findOne.mockResolvedValue({ id: 'notif-uuid', title: 'Alert' });
+      mockNotificationService.findOne.mockResolvedValue({
+        id: 'notif-uuid',
+        title: 'Alert',
+      });
 
       const result = await controller.findOne(mockReq, 'notif-uuid');
       expect(result).toEqual({ id: 'notif-uuid', title: 'Alert' });
@@ -60,11 +70,18 @@ describe('NotificationsController', () => {
   describe('read', () => {
     it('should invoke updateStatus service', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
-      mockNotificationService.updateStatus.mockResolvedValue({ id: 'notif-uuid', status: 'Viewed' });
+      mockNotificationService.updateStatus.mockResolvedValue({
+        id: 'notif-uuid',
+        status: 'Viewed',
+      });
 
       const result = await controller.read(mockReq, 'notif-uuid');
       expect(result).toEqual({ id: 'notif-uuid', status: 'Viewed' });
-      expect(service.updateStatus).toHaveBeenCalledWith('notif-uuid', 'Viewed', 'user-uuid');
+      expect(service.updateStatus).toHaveBeenCalledWith(
+        'notif-uuid',
+        'Viewed',
+        'user-uuid',
+      );
     });
   });
 
@@ -72,11 +89,19 @@ describe('NotificationsController', () => {
     it('should invoke acknowledgeNotification service', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
       const dto = { action: 'Accept', reason: 'I am ready' };
-      mockNotificationService.acknowledgeNotification.mockResolvedValue({ success: true, releaseAudio: true });
+      mockNotificationService.acknowledgeNotification.mockResolvedValue({
+        success: true,
+        releaseAudio: true,
+      });
 
       const result = await controller.acknowledge(mockReq, 'notif-uuid', dto);
       expect(result).toEqual({ success: true, releaseAudio: true });
-      expect(service.acknowledgeNotification).toHaveBeenCalledWith('notif-uuid', 'user-uuid', 'Accept', 'I am ready');
+      expect(service.acknowledgeNotification).toHaveBeenCalledWith(
+        'notif-uuid',
+        'user-uuid',
+        'Accept',
+        'I am ready',
+      );
     });
   });
 
@@ -89,7 +114,9 @@ describe('NotificationsController', () => {
         browser_type: 'Chrome',
         operating_system: 'Windows',
       };
-      mockNotificationService.registerDevice.mockResolvedValue({ id: 'device-uuid' });
+      mockNotificationService.registerDevice.mockResolvedValue({
+        id: 'device-uuid',
+      });
 
       const result = await controller.registerDevice(mockReq, dto);
       expect(result).toEqual({ id: 'device-uuid' });
@@ -105,10 +132,16 @@ describe('NotificationsController', () => {
 
     it('should invoke registerDevice service with legacy parameters for backward compatibility', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
-      const dto = { fcmToken: 'token-abc', platform: 'Web', deviceName: 'Chrome' };
-      mockNotificationService.registerDevice.mockResolvedValue({ id: 'device-uuid' });
+      const dto = {
+        fcmToken: 'token-abc',
+        platform: 'Web',
+        deviceName: 'Chrome',
+      };
+      mockNotificationService.registerDevice.mockResolvedValue({
+        id: 'device-uuid',
+      });
 
-      const result = await controller.registerDevice(mockReq, dto as any);
+      const result = await controller.registerDevice(mockReq, dto);
       expect(result).toEqual({ id: 'device-uuid' });
       expect(service.registerDevice).toHaveBeenCalledWith('user-uuid', {
         deviceId: 'Chrome',
@@ -124,7 +157,9 @@ describe('NotificationsController', () => {
   describe('test', () => {
     it('should invoke sendMockAlert service', async () => {
       const mockReq = { user: { sub: 'admin-uuid' } };
-      mockNotificationService.sendMockAlert.mockResolvedValue({ id: 'notif-uuid' });
+      mockNotificationService.sendMockAlert.mockResolvedValue({
+        id: 'notif-uuid',
+      });
 
       const result = await controller.test(mockReq);
       expect(result).toEqual({ id: 'notif-uuid' });

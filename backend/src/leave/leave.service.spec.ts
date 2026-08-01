@@ -2,7 +2,11 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LeaveService } from './leave.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
-import { BadRequestException, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 
 describe('LeaveService', () => {
   let service: LeaveService;
@@ -58,7 +62,11 @@ describe('LeaveService', () => {
 
   describe('create', () => {
     it('should create a leave request with Submitted status', async () => {
-      const mockStaff = { id: 'staff-uuid', firstName: 'John', lastName: 'Doe' };
+      const mockStaff = {
+        id: 'staff-uuid',
+        firstName: 'John',
+        lastName: 'Doe',
+      };
       const mockLeaveType = { id: 'leave-type-uuid', name: 'Annual Leave' };
       const mockLeaveRequest = {
         id: 'leave-uuid',
@@ -150,7 +158,11 @@ describe('LeaveService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.leaveRequest.update.mockResolvedValue(updatedLeave);
 
-      const result = await service.updateStatus('leave-uuid', 'Pending Review', 'user-uuid');
+      const result = await service.updateStatus(
+        'leave-uuid',
+        'Pending Review',
+        'user-uuid',
+      );
       expect(result.status).toBe('Pending Review');
     });
 
@@ -161,7 +173,12 @@ describe('LeaveService', () => {
         staffId: 'staff-uuid',
         startDate: new Date('2026-06-12'),
         endDate: new Date('2026-06-15'),
-        staff: { id: 'staff-uuid', departmentId: 'dept-uuid', firstName: 'John', lastName: 'Doe' },
+        staff: {
+          id: 'staff-uuid',
+          departmentId: 'dept-uuid',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
         leaveType: { name: 'Annual Leave' },
       };
       const mockUser = {
@@ -171,7 +188,9 @@ describe('LeaveService', () => {
 
       mockPrismaService.leaveRequest.findUnique.mockResolvedValue(mockLeave);
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
-      mockPrismaService.leaveRequest.findFirst.mockResolvedValue({ id: 'other-leave-uuid' }); // Overlapping leave exists
+      mockPrismaService.leaveRequest.findFirst.mockResolvedValue({
+        id: 'other-leave-uuid',
+      }); // Overlapping leave exists
 
       await expect(
         service.updateStatus('leave-uuid', 'Approved', 'user-uuid'),
@@ -185,7 +204,12 @@ describe('LeaveService', () => {
         staffId: 'staff-uuid',
         startDate: new Date('2026-06-12'),
         endDate: new Date('2026-06-15'),
-        staff: { id: 'staff-uuid', departmentId: 'dept-uuid', firstName: 'John', lastName: 'Doe' },
+        staff: {
+          id: 'staff-uuid',
+          departmentId: 'dept-uuid',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
         leaveType: { name: 'Annual Leave' },
       };
       const mockUser = {
@@ -196,7 +220,9 @@ describe('LeaveService', () => {
       mockPrismaService.leaveRequest.findUnique.mockResolvedValue(mockLeave);
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.leaveRequest.findFirst.mockResolvedValue(null); // No overlapping leave
-      mockPrismaService.staffShift.findFirst.mockResolvedValue({ id: 'shift-uuid' }); // Shift conflict exists
+      mockPrismaService.staffShift.findFirst.mockResolvedValue({
+        id: 'shift-uuid',
+      }); // Shift conflict exists
 
       await expect(
         service.updateStatus('leave-uuid', 'Approved', 'user-uuid'),
@@ -210,7 +236,12 @@ describe('LeaveService', () => {
         staffId: 'staff-uuid',
         startDate: new Date('2026-06-12'),
         endDate: new Date('2026-06-12'), // 1 day
-        staff: { id: 'staff-uuid', departmentId: 'dept-uuid', firstName: 'John', lastName: 'Doe' },
+        staff: {
+          id: 'staff-uuid',
+          departmentId: 'dept-uuid',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
         leaveType: { name: 'Annual Leave' },
       };
       const mockUser = {
@@ -222,10 +253,12 @@ describe('LeaveService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.leaveRequest.findFirst.mockResolvedValue(null); // No overlapping leave
       mockPrismaService.staffShift.findFirst.mockResolvedValue(null); // No shift conflict
-      
+
       mockPrismaService.staff.count.mockResolvedValue(3); // Total staff in dept: 3
       mockPrismaService.leaveRequest.count.mockResolvedValue(2); // Already 2 staff on leave on that day. If this leave is approved, active staff drops to 0, which is < minStaff (2).
-      mockPrismaService.systemConfig.findFirst.mockResolvedValue({ configValue: '2' }); // minStaff = 2
+      mockPrismaService.systemConfig.findFirst.mockResolvedValue({
+        configValue: '2',
+      }); // minStaff = 2
 
       await expect(
         service.updateStatus('leave-uuid', 'Approved', 'user-uuid'),
@@ -239,7 +272,12 @@ describe('LeaveService', () => {
         staffId: 'staff-uuid',
         startDate: new Date('2026-06-12'),
         endDate: new Date('2026-06-12'),
-        staff: { id: 'staff-uuid', departmentId: 'dept-uuid', firstName: 'John', lastName: 'Doe' },
+        staff: {
+          id: 'staff-uuid',
+          departmentId: 'dept-uuid',
+          firstName: 'John',
+          lastName: 'Doe',
+        },
         leaveType: { name: 'Annual Leave' },
       };
       const mockUser = {
@@ -252,13 +290,19 @@ describe('LeaveService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.leaveRequest.findFirst.mockResolvedValue(null); // No overlapping leave
       mockPrismaService.staffShift.findFirst.mockResolvedValue(null); // No shift conflict
-      
+
       mockPrismaService.staff.count.mockResolvedValue(5); // Total staff: 5
       mockPrismaService.leaveRequest.count.mockResolvedValue(1); // 1 on leave, 5 - 1 - 1 = 3 >= 2
-      mockPrismaService.systemConfig.findFirst.mockResolvedValue({ configValue: '2' });
+      mockPrismaService.systemConfig.findFirst.mockResolvedValue({
+        configValue: '2',
+      });
       mockPrismaService.leaveRequest.update.mockResolvedValue(updatedLeave);
 
-      const result = await service.updateStatus('leave-uuid', 'Approved', 'user-uuid');
+      const result = await service.updateStatus(
+        'leave-uuid',
+        'Approved',
+        'user-uuid',
+      );
       expect(result.status).toBe('Approved');
       expect(mockPrismaService.staff.update).toHaveBeenCalledWith({
         where: { id: 'staff-uuid' },

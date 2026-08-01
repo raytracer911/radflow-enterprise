@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import * as bcrypt from 'bcryptjs';
@@ -83,29 +88,40 @@ export class UsersService {
 
   async create(
     actorId: string | null,
-    data: { username: string; email: string; passwordHash: string; roleId: string },
+    data: {
+      username: string;
+      email: string;
+      passwordHash: string;
+      roleId: string;
+    },
     ipAddress?: string,
     deviceId?: string,
   ) {
     // Section 5 Username Validation
-    if (!data.username || data.username.length < 4 || data.username.length > 50 || !/^[a-zA-Z0-9\-_]+$/.test(data.username)) {
-      throw new BadRequestException('Username must be alphanumeric and between 4 and 50 characters long.');
+    if (
+      !data.username ||
+      data.username.length < 4 ||
+      data.username.length > 50 ||
+      !/^[a-zA-Z0-9\-_]+$/.test(data.username)
+    ) {
+      throw new BadRequestException(
+        'Username must be alphanumeric and between 4 and 50 characters long.',
+      );
     }
     // Check if role exists
     const role = await this.prisma.role.findUnique({
       where: { id: data.roleId },
     });
     if (!role) {
-      throw new BadRequestException(`Role with ID ${data.roleId} does not exist`);
+      throw new BadRequestException(
+        `Role with ID ${data.roleId} does not exist`,
+      );
     }
 
     // Check if username/email already exists
     const existing = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { username: data.username },
-          { email: data.email },
-        ],
+        OR: [{ username: data.username }, { email: data.email }],
       },
     });
     if (existing) {
@@ -149,7 +165,12 @@ export class UsersService {
     await this.auditService.logEvent(
       'USER_CREATED',
       actorId,
-      { userId: newUser.id, username: newUser.username, email: newUser.email, roleId: newUser.roleId },
+      {
+        userId: newUser.id,
+        username: newUser.username,
+        email: newUser.email,
+        roleId: newUser.roleId,
+      },
       `User profile for "${newUser.username}" created by Administrator.`,
       ipAddress,
       deviceId,
@@ -163,7 +184,12 @@ export class UsersService {
   async update(
     actorId: string | null,
     id: string,
-    data: { username?: string; email?: string; passwordHash?: string; roleId?: string },
+    data: {
+      username?: string;
+      email?: string;
+      passwordHash?: string;
+      roleId?: string;
+    },
     ipAddress?: string,
     deviceId?: string,
   ) {
@@ -174,10 +200,18 @@ export class UsersService {
     if (data.username) {
       if (data.username !== original.username) {
         // Section 5 Username Validation
-        if (data.username.length < 4 || data.username.length > 50 || !/^[a-zA-Z0-9\-_]+$/.test(data.username)) {
-          throw new BadRequestException('Username must be alphanumeric and between 4 and 50 characters long.');
+        if (
+          data.username.length < 4 ||
+          data.username.length > 50 ||
+          !/^[a-zA-Z0-9\-_]+$/.test(data.username)
+        ) {
+          throw new BadRequestException(
+            'Username must be alphanumeric and between 4 and 50 characters long.',
+          );
         }
-        const existing = await this.prisma.user.findUnique({ where: { username: data.username } });
+        const existing = await this.prisma.user.findUnique({
+          where: { username: data.username },
+        });
         if (existing) {
           throw new ConflictException('Username is already taken');
         }
@@ -187,7 +221,9 @@ export class UsersService {
 
     if (data.email) {
       if (data.email !== original.email) {
-        const existing = await this.prisma.user.findUnique({ where: { email: data.email } });
+        const existing = await this.prisma.user.findUnique({
+          where: { email: data.email },
+        });
         if (existing) {
           throw new ConflictException('Email is already taken');
         }
@@ -196,22 +232,29 @@ export class UsersService {
     }
 
     if (data.roleId) {
-      const role = await this.prisma.role.findUnique({ where: { id: data.roleId } });
+      const role = await this.prisma.role.findUnique({
+        where: { id: data.roleId },
+      });
       if (!role) {
-        throw new BadRequestException(`Role with ID ${data.roleId} does not exist`);
+        throw new BadRequestException(
+          `Role with ID ${data.roleId} does not exist`,
+        );
       }
       updateData.roleId = data.roleId;
     }
 
     if (data.passwordHash) {
-      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
+      const passwordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
       if (!passwordRegex.test(data.passwordHash)) {
-        throw new BadRequestException('Password does not meet complexity requirements');
+        throw new BadRequestException(
+          'Password does not meet complexity requirements',
+        );
       }
 
       const user = await this.prisma.user.findUnique({
         where: { id },
-        select: { passwordHistory: true, passwordHash: true }
+        select: { passwordHistory: true, passwordHash: true },
       });
       if (user) {
         let history: string[] = [];
@@ -224,7 +267,9 @@ export class UsersService {
         for (const oldHash of history) {
           const match = await bcrypt.compare(data.passwordHash, oldHash);
           if (match) {
-            throw new BadRequestException('Password has been used recently. Please choose a different password.');
+            throw new BadRequestException(
+              'Password has been used recently. Please choose a different password.',
+            );
           }
         }
 
@@ -298,7 +343,12 @@ export class UsersService {
     return updatedUser;
   }
 
-  async deactivate(actorId: string | null, id: string, ipAddress?: string, deviceId?: string) {
+  async deactivate(
+    actorId: string | null,
+    id: string,
+    ipAddress?: string,
+    deviceId?: string,
+  ) {
     // BR-007 Validation
     await validateBR007(this.prisma, actorId);
 
@@ -332,7 +382,12 @@ export class UsersService {
     return updatedUser;
   }
 
-  async reactivate(actorId: string | null, id: string, ipAddress?: string, deviceId?: string) {
+  async reactivate(
+    actorId: string | null,
+    id: string,
+    ipAddress?: string,
+    deviceId?: string,
+  ) {
     // BR-007 Validation
     await validateBR007(this.prisma, actorId);
 

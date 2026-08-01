@@ -15,4 +15,3 @@ import { BullModule } from '@nestjs/bullmq';
   providers: [HealthMonitorService],
 })
 export class HealthModule {}
-

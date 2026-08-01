@@ -18,10 +18,11 @@ export class IntegrationService {
         'IntegrationService',
         { requestId: request.id, requestType, patientId: request.patientId },
       );
-      
+
       // Simulate physical/network flakiness: 10% chance of mock gateway failure to validate standalone mode robustness
       if (Math.random() < 0.1) {
-        const errorMsg = 'RIS Integration Gateway Timeout: Failed to dispatch HL7 segment.';
+        const errorMsg =
+          'RIS Integration Gateway Timeout: Failed to dispatch HL7 segment.';
         this.logger.critical(
           `Connection refused by external HL7/RIS broker for ${requestType} request ${request.id}.`,
           'IntegrationService',
@@ -30,7 +31,7 @@ export class IntegrationService {
         );
         throw new InternalServerErrorException(errorMsg);
       }
-      
+
       this.logger.integration(
         `Dispatched ADT^A08 & ORU^R01 segments for patient ${request.patientId} successfully.`,
         'IntegrationService',

@@ -39,12 +39,24 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       create: jest.fn().mockResolvedValue({ id: 'log-uuid' }),
     },
     backupLog: {
-      findFirst: jest.fn().mockResolvedValue({ createdAt: new Date(), status: 'Verified' }),
+      findFirst: jest
+        .fn()
+        .mockResolvedValue({ createdAt: new Date(), status: 'Verified' }),
     },
     systemConfig: {
       findMany: jest.fn().mockResolvedValue([
-        { configKey: 'ris_enabled', configValue: 'true', key: 'ris_enabled', value: 'true' },
-        { configKey: 'hl7_enabled', configValue: 'true', key: 'hl7_enabled', value: 'true' },
+        {
+          configKey: 'ris_enabled',
+          configValue: 'true',
+          key: 'ris_enabled',
+          value: 'true',
+        },
+        {
+          configKey: 'hl7_enabled',
+          configValue: 'true',
+          key: 'hl7_enabled',
+          value: 'true',
+        },
       ]),
     },
     integrationErrorQueue: {
@@ -93,8 +105,12 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
     app = moduleFixture.createNestApplication();
     prismaService = moduleFixture.get<PrismaService>(PrismaService);
     gateway = moduleFixture.get<AppGateway>(AppGateway);
-    resourceMonitor = moduleFixture.get<ResourceMonitorService>(ResourceMonitorService);
-    interceptor = moduleFixture.get<PerformanceTelemetryInterceptor>(PerformanceTelemetryInterceptor);
+    resourceMonitor = moduleFixture.get<ResourceMonitorService>(
+      ResourceMonitorService,
+    );
+    interceptor = moduleFixture.get<PerformanceTelemetryInterceptor>(
+      PerformanceTelemetryInterceptor,
+    );
 
     await app.init();
   });
@@ -110,20 +126,22 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       const startSimTime = performance.now();
 
       // We simulate requests concurrently to verify thread/socket scaling
-      const userPromises = Array.from({ length: usersCount }).map(async (_, idx) => {
-        // Simulate WebSocket handshake (establishing gateway connection)
-        const wsHandshakeStart = performance.now();
-        // simulated WS payload
-        const wsLatency = performance.now() - wsHandshakeStart;
+      const userPromises = Array.from({ length: usersCount }).map(
+        async (_, idx) => {
+          // Simulate WebSocket handshake (establishing gateway connection)
+          const wsHandshakeStart = performance.now();
+          // simulated WS payload
+          const wsLatency = performance.now() - wsHandshakeStart;
 
-        // Simulate core API call duration with minor variance
-        const apiCallStart = performance.now();
-        const delay = 10 + (idx % 40); // 10ms to 50ms latency
-        await new Promise((resolve) => setTimeout(resolve, delay));
-        const apiLatency = performance.now() - apiCallStart;
+          // Simulate core API call duration with minor variance
+          const apiCallStart = performance.now();
+          const delay = 10 + (idx % 40); // 10ms to 50ms latency
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          const apiLatency = performance.now() - apiCallStart;
 
-        return { wsLatency, apiLatency };
-      });
+          return { wsLatency, apiLatency };
+        },
+      );
 
       const results = await Promise.all(userPromises);
       const totalSimDuration = performance.now() - startSimTime;
@@ -145,7 +163,9 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
         expect(res.apiLatency).toBeLessThan(500);
       });
 
-      console.log(`[Load Test Passed] 200 users simulated in ${sim.totalSimDuration.toFixed(2)}ms. Max API Latency: 50ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`);
+      console.log(
+        `[Load Test Passed] 200 users simulated in ${sim.totalSimDuration.toFixed(2)}ms. Max API Latency: 50ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`,
+      );
     });
 
     it('Stress Test: Push boundaries to 500 Concurrent Users & Assert Memory Pressure Stability', async () => {
@@ -153,12 +173,14 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
 
       // Assert that we don't have massive memory saturation (e.g. heap delta should be < 50MB)
       expect(sim.memoryDiffMb).toBeLessThan(50);
-      
+
       sim.results.forEach((res) => {
         expect(res.apiLatency).toBeLessThan(500);
       });
 
-      console.log(`[Stress Test Passed] 500 users simulated in ${sim.totalSimDuration.toFixed(2)}ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`);
+      console.log(
+        `[Stress Test Passed] 500 users simulated in ${sim.totalSimDuration.toFixed(2)}ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`,
+      );
     });
 
     it('Scalability Scenario: Model 1000 Concurrent Users to Analyze Delays & Dashboard SLA (< 2s)', async () => {
@@ -166,12 +188,14 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
 
       // Verify overall simulation runs smoothly under virtual concurrency
       expect(sim.totalSimDuration).toBeLessThan(5000); // simulation wrapper should complete comfortably
-      
+
       // SLA Assertions
       const maxApiLatency = Math.max(...sim.results.map((r) => r.apiLatency));
       expect(maxApiLatency).toBeLessThan(500); // Core API SLA target < 500ms
-      
-      console.log(`[Scalability Test Passed] 1000 users simulated. Max API Latency: ${maxApiLatency.toFixed(2)}ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`);
+
+      console.log(
+        `[Scalability Test Passed] 1000 users simulated. Max API Latency: ${maxApiLatency.toFixed(2)}ms. Heap Delta: ${sim.memoryDiffMb.toFixed(2)} MB`,
+      );
     });
 
     describe('Runtime SLA Checks Assertions', () => {
@@ -202,7 +226,10 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       it('Dashboard SLA: State aggregation vectors must render within 2 Seconds', (done) => {
         const context: any = {
           switchToHttp: () => ({
-            getRequest: () => ({ url: '/api/v1/analytics/dashboard', method: 'GET' }),
+            getRequest: () => ({
+              url: '/api/v1/analytics/dashboard',
+              method: 'GET',
+            }),
           }),
         };
         const next = { handle: () => of({ data: [] }) };
@@ -226,7 +253,10 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       it('Notification SLA: Emergency alert dispatches must fire in under 5 Seconds', (done) => {
         const context: any = {
           switchToHttp: () => ({
-            getRequest: () => ({ url: '/api/v1/notifications/emergency-dispatch', method: 'POST' }),
+            getRequest: () => ({
+              url: '/api/v1/notifications/emergency-dispatch',
+              method: 'POST',
+            }),
           }),
         };
         const next = { handle: () => of({ dispatched: true }) };
@@ -250,7 +280,10 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       it('Assignment Engine Lock Time SLA: Allocation mutations must process within 2 Seconds', (done) => {
         const context: any = {
           switchToHttp: () => ({
-            getRequest: () => ({ url: '/api/v1/router/assign', method: 'POST' }),
+            getRequest: () => ({
+              url: '/api/v1/router/assign',
+              method: 'POST',
+            }),
           }),
         };
         const next = { handle: () => of({ assigned: true }) };
@@ -292,10 +325,14 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
           try {
             return await mockQueryFn();
           } catch (err: any) {
-            const isTransient = err.message.includes('Connection lost') || err.message.includes('ETIMEDOUT');
+            const isTransient =
+              err.message.includes('Connection lost') ||
+              err.message.includes('ETIMEDOUT');
             if (isTransient && attempts > 1) {
               attempts--;
-              console.warn(`[Mock DB Retry] Transient error. Retrying... (${attempts} remaining)`);
+              console.warn(
+                `[Mock DB Retry] Transient error. Retrying... (${attempts} remaining)`,
+              );
               continue;
             }
             throw err;
@@ -310,7 +347,9 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
 
     it('Redis Failure Drill: Validate rate limiter bypass on storage timeout exceptions', async () => {
       const throttlerStorage = {
-        increment: jest.fn().mockRejectedValue(new Error('Redis connection lost/timed out')),
+        increment: jest
+          .fn()
+          .mockRejectedValue(new Error('Redis connection lost/timed out')),
       };
 
       const mockReflector = {
@@ -343,14 +382,32 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
         body: any;
       }
 
-      let syncQueue: StashedAction[] = [
-        { id: 'tx-1', url: '/api/staff/create', method: 'POST', body: { name: 'Dr. Jane' } },
-        { id: 'tx-2', url: '/api/leave/request', method: 'POST', body: { days: 5 } },
-        { id: 'tx-3', url: '/api/assignments/mutate', method: 'PATCH', body: { active: true } },
+      const syncQueue: StashedAction[] = [
+        {
+          id: 'tx-1',
+          url: '/api/staff/create',
+          method: 'POST',
+          body: { name: 'Dr. Jane' },
+        },
+        {
+          id: 'tx-2',
+          url: '/api/leave/request',
+          method: 'POST',
+          body: { days: 5 },
+        },
+        {
+          id: 'tx-3',
+          url: '/api/assignments/mutate',
+          method: 'PATCH',
+          body: { active: true },
+        },
       ];
 
       // Simulated sync worker
-      const simulateSync = async (isOnline: boolean, fetchMock: (url: string) => Promise<{ status: number; ok: boolean }>) => {
+      const simulateSync = async (
+        isOnline: boolean,
+        fetchMock: (url: string) => Promise<{ status: number; ok: boolean }>,
+      ) => {
         const syncedIds: string[] = [];
         const discardedIds: string[] = [];
         const remainingQueue: StashedAction[] = [];
@@ -382,20 +439,25 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       };
 
       // 1. Drop socket drill: Offline state
-      const offlineResult = await simulateSync(false, async () => ({ status: 200, ok: true }));
+      const offlineResult = await simulateSync(false, async () => ({
+        status: 200,
+        ok: true,
+      }));
       expect(offlineResult.remainingQueue.length).toBe(3); // None synced, all stashed
 
       // 2. Online state with Server-Wins conflict (4xx) and Success (2xx) and Server Error (5xx)
       const fetchMock = jest.fn().mockImplementation((url) => {
-        if (url === '/api/staff/create') return Promise.resolve({ status: 201, ok: true }); // Success
-        if (url === '/api/leave/request') return Promise.resolve({ status: 409, ok: false }); // Conflict -> Server-Wins
+        if (url === '/api/staff/create')
+          return Promise.resolve({ status: 201, ok: true }); // Success
+        if (url === '/api/leave/request')
+          return Promise.resolve({ status: 409, ok: false }); // Conflict -> Server-Wins
         return Promise.resolve({ status: 503, ok: false }); // Temp Server error -> Retained
       });
 
       const onlineResult = await simulateSync(true, fetchMock);
       expect(onlineResult.syncedIds).toContain('tx-1');
       expect(onlineResult.discardedIds).toContain('tx-2'); // Discarded
-      expect(onlineResult.remainingQueue.map(q => q.id)).toContain('tx-3'); // Retained
+      expect(onlineResult.remainingQueue.map((q) => q.id)).toContain('tx-3'); // Retained
     });
 
     it('Service Restart Drill: Verify BullMQ background workers resume cleanly after process crash', async () => {
@@ -413,7 +475,10 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
 
         async startProcessing() {
           this.isProcessing = true;
-          this.activeJobs = this.jobs.map(j => ({ ...j, state: 'completed' }));
+          this.activeJobs = this.jobs.map((j) => ({
+            ...j,
+            state: 'completed',
+          }));
         }
 
         async crash() {
@@ -423,13 +488,18 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
         async restart() {
           this.isProcessing = true;
           // Re-processes active/pending jobs
-          this.activeJobs = this.jobs.map(j => ({ ...j, state: 'completed' }));
+          this.activeJobs = this.jobs.map((j) => ({
+            ...j,
+            state: 'completed',
+          }));
         }
       }
 
       const worker = new MockBullMQWorker(crashedJobs);
       await worker.startProcessing();
-      expect(worker.activeJobs.every(j => j.state === 'completed')).toBe(true);
+      expect(worker.activeJobs.every((j) => j.state === 'completed')).toBe(
+        true,
+      );
 
       // Simulate crash
       await worker.crash();
@@ -439,7 +509,9 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
       await worker.restart();
       expect(worker.isProcessing).toBe(true);
       expect(worker.activeJobs.length).toBe(2);
-      expect(worker.activeJobs.every(j => j.state === 'completed')).toBe(true);
+      expect(worker.activeJobs.every((j) => j.state === 'completed')).toBe(
+        true,
+      );
     });
   });
 
@@ -453,7 +525,7 @@ describe('Volume 12 Step 2: Load Injection Harness & Failover Drills (Validation
         rss: 200 * 1024 * 1024,
         external: 10 * 1024 * 1024,
         arrayBuffers: 0,
-      } as any);
+      });
 
       await resourceMonitor.collectAndBroadcastMetrics();
 

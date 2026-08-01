@@ -6,7 +6,9 @@ import { performance } from 'perf_hooks';
 
 export class EnterpriseDataRetentionException extends Error {
   constructor(entityName: string) {
-    super(`Absolute Data Retention Policy Violation: Hard delete operations against '${entityName}' are strictly prohibited to protect historical records from data loss.`);
+    super(
+      `Absolute Data Retention Policy Violation: Hard delete operations against '${entityName}' are strictly prohibited to protect historical records from data loss.`,
+    );
     this.name = 'EnterpriseDataRetentionException';
   }
 }
@@ -19,19 +21,31 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
     const connectionString = process.env.DATABASE_URL;
     const pool = new Pool({ connectionString });
     pool.on('error', (err) => {
-      console.warn('[Database Pool] Unexpected error on idle client:', err.message || err);
+      console.warn(
+        '[Database Pool] Unexpected error on idle client:',
+        err.message || err,
+      );
     });
     const adapter = new PrismaPg(pool);
     super({ adapter });
 
     const baseClient = new PrismaClient({ adapter });
-    const retentionEntities = ['AuditLog', 'AssignmentHistory', 'Report', 'AnalyticsDailySummary', 'AnalyticsAggregate'];
+    const retentionEntities = [
+      'AuditLog',
+      'AssignmentHistory',
+      'Report',
+      'AnalyticsDailySummary',
+      'AnalyticsAggregate',
+    ];
 
     this.prisma = baseClient.$extends({
       query: {
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
-            if (retentionEntities.includes(model) && ['delete', 'deleteMany'].includes(operation)) {
+            if (
+              retentionEntities.includes(model) &&
+              ['delete', 'deleteMany'].includes(operation)
+            ) {
               if (process.env.BYPASS_RETENTION_GUARD !== 'true') {
                 throw new EnterpriseDataRetentionException(model);
               }
@@ -45,25 +59,27 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
                 const res = await query(args);
                 const duration = performance.now() - startTime;
                 if (duration > 200 && model !== 'SystemHealthLog') {
-                  baseClient.systemHealthLog.create({
-                    data: {
-                      serviceName: 'DatabaseQuery',
-                      status: 'Warning',
-                      details: {
-                        model,
-                        operation,
-                        durationMs: parseFloat(duration.toFixed(3)),
-                        reason: 'High query latency detected.'
-                      }
-                    }
-                  }).catch(() => {});
+                  baseClient.systemHealthLog
+                    .create({
+                      data: {
+                        serviceName: 'DatabaseQuery',
+                        status: 'Warning',
+                        details: {
+                          model,
+                          operation,
+                          durationMs: parseFloat(duration.toFixed(3)),
+                          reason: 'High query latency detected.',
+                        },
+                      },
+                    })
+                    .catch(() => {});
                 }
                 return res;
               } catch (err: any) {
                 lastError = err;
-                const isTransient = 
-                  err.message?.includes('connection') || 
-                  err.message?.includes('closed') || 
+                const isTransient =
+                  err.message?.includes('connection') ||
+                  err.message?.includes('closed') ||
                   err.message?.includes('Pool') ||
                   err.code === 'P2028' ||
                   err.message?.includes('timeout') ||
@@ -74,8 +90,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
 
                 if (isTransient && attempts > 1) {
                   attempts--;
-                  console.warn(`[Database Query Retry] Transient database error detected. Retrying query (${attempts} attempts remaining). Error: ${err.message}`);
-                  await new Promise(resolve => setTimeout(resolve, 100));
+                  console.warn(
+                    `[Database Query Retry] Transient database error detected. Retrying query (${attempts} attempts remaining). Error: ${err.message}`,
+                  );
+                  await new Promise((resolve) => setTimeout(resolve, 100));
                   continue;
                 }
                 throw err;
@@ -89,7 +107,12 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
 
     return new Proxy(this, {
       get(target, prop, receiver) {
-        if (prop === 'onModuleInit' || prop === 'verifyPartitioningReadiness' || prop === 'createBiViews' || prop === 'prisma') {
+        if (
+          prop === 'onModuleInit' ||
+          prop === 'verifyPartitioningReadiness' ||
+          prop === 'createBiViews' ||
+          prop === 'prisma'
+        ) {
           const value = Reflect.get(target, prop, receiver);
           if (typeof value === 'function') {
             return (value as any).bind(receiver);
@@ -97,7 +120,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
           return value;
         }
         if (prop === '$transaction') {
-          return async function(arg1: any, arg2: any) {
+          return async function (arg1: any, arg2: any) {
             let attempts = 3;
             let lastError;
             while (attempts > 0) {
@@ -106,9 +129,9 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
                 return await txMethod.call(target.prisma, arg1, arg2);
               } catch (err: any) {
                 lastError = err;
-                const isTransient = 
-                  err.message?.includes('connection') || 
-                  err.message?.includes('closed') || 
+                const isTransient =
+                  err.message?.includes('connection') ||
+                  err.message?.includes('closed') ||
                   err.message?.includes('Pool') ||
                   err.code === 'P2028' ||
                   err.message?.includes('timeout') ||
@@ -119,8 +142,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
 
                 if (isTransient && attempts > 1) {
                   attempts--;
-                  console.warn(`[Database Transaction Retry] Transient error in transaction. Retrying transaction (${attempts} attempts remaining). Error: ${err.message}`);
-                  await new Promise(resolve => setTimeout(resolve, 100));
+                  console.warn(
+                    `[Database Transaction Retry] Transient error in transaction. Retrying transaction (${attempts} attempts remaining). Error: ${err.message}`,
+                  );
+                  await new Promise((resolve) => setTimeout(resolve, 100));
                   continue;
                 }
                 throw err;
@@ -132,7 +157,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         if (target.prisma && prop in target.prisma) {
           const value = Reflect.get(target.prisma, prop);
           if (typeof value === 'function') {
-            return (value as any).bind(target.prisma);
+            return value.bind(target.prisma);
           }
           return value;
         }
@@ -151,7 +176,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
       try {
         await (this as any).$connect();
         console.log('Successfully connected to the database.');
-        
+
         // Partitioning hooks: verify readiness of high-volume tables
         await this.verifyPartitioningReadiness();
         // BI views creation hook
@@ -159,7 +184,10 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         return;
       } catch (err: any) {
         retries--;
-        console.warn(`[Database Connection] Attempt failed. Retrying in 2 seconds... (${retries} retries remaining). Error:`, err.message || err);
+        console.warn(
+          `[Database Connection] Attempt failed. Retrying in 2 seconds... (${retries} retries remaining). Error:`,
+          err.message || err,
+        );
         if (retries === 0) {
           throw err;
         }
@@ -169,7 +197,13 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
   }
 
   private async verifyPartitioningReadiness() {
-    const targetTables = ['audit_logs', 'notifications', 'assignment_history', 'analytics_daily_summary', 'analytics_aggregates'];
+    const targetTables = [
+      'audit_logs',
+      'notifications',
+      'assignment_history',
+      'analytics_daily_summary',
+      'analytics_aggregates',
+    ];
     try {
       const result: any[] = await (this as any).$queryRawUnsafe(`
         SELECT table_name 
@@ -177,17 +211,23 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         WHERE table_schema = 'public' 
           AND table_name IN ('audit_logs', 'notifications', 'assignment_history', 'analytics_daily_summary', 'analytics_aggregates')
       `);
-      
+
       const existingTables = result.map((r: any) => r.table_name);
       for (const table of targetTables) {
         if (existingTables.includes(table)) {
-          console.log(`[Partitioning Hook] Table '${table}' is structurally ready for partitioning.`);
+          console.log(
+            `[Partitioning Hook] Table '${table}' is structurally ready for partitioning.`,
+          );
         } else {
-          console.warn(`[Partitioning Hook] Table '${table}' is not found in public schema.`);
+          console.warn(
+            `[Partitioning Hook] Table '${table}' is not found in public schema.`,
+          );
         }
       }
     } catch (err: any) {
-      console.error(`[Partitioning Hook] Failed to verify partitioning readiness: ${err.message || err}`);
+      console.error(
+        `[Partitioning Hook] Failed to verify partitioning readiness: ${err.message || err}`,
+      );
     }
   }
 
@@ -209,7 +249,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         FROM staff_members s
         LEFT JOIN departments d ON s.department_id = d.id;
       `);
-      
+
       await (this as any).$executeRawUnsafe(`
         CREATE OR REPLACE VIEW v_bi_assignments AS
         SELECT
@@ -230,7 +270,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         FROM assignments a
         LEFT JOIN staff_members s ON a.assigned_staff_id = s.id;
       `);
- 
+
       await (this as any).$executeRawUnsafe(`
         CREATE OR REPLACE VIEW v_bi_emergency AS
         SELECT
@@ -250,7 +290,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         LEFT JOIN assignments a ON er.assignment_id = a.id
         LEFT JOIN staff_members s ON a.assigned_staff_id = s.id;
       `);
- 
+
       await (this as any).$executeRawUnsafe(`
         CREATE OR REPLACE VIEW v_bi_theatre AS
         SELECT
@@ -272,9 +312,13 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
         LEFT JOIN assignments a ON tr.assignment_id = a.id
         LEFT JOIN staff_members s ON a.assigned_staff_id = s.id;
       `);
-      console.log('[BI Readiness] Flat database read views initialized successfully.');
+      console.log(
+        '[BI Readiness] Flat database read views initialized successfully.',
+      );
     } catch (err: any) {
-      console.error(`[BI Readiness] Failed to initialize database views: ${err.message || err}`);
+      console.error(
+        `[BI Readiness] Failed to initialize database views: ${err.message || err}`,
+      );
     }
   }
 }

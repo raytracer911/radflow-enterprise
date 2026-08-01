@@ -3,7 +3,12 @@ import * as express from 'express';
 import { ExportService, ExportQueryDto } from './export.service';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 
 @ApiTags('KPI Telemetry & Analytics Document Export')
 @ApiBearerAuth()
@@ -12,10 +17,15 @@ export class ExportController {
   constructor(private readonly exportService: ExportService) {}
 
   @RequirePermissions('analytics.export')
-@RequirePermissions('analytics.export')
-@Get()
-    @ApiOperation({ summary: 'Generate and stream clinical analytics data exports' })
-  @ApiResponse({ status: 200, description: 'Streams back Excel, CSV, or PDF files' })
+  @RequirePermissions('analytics.export')
+  @Get()
+  @ApiOperation({
+    summary: 'Generate and stream clinical analytics data exports',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Streams back Excel, CSV, or PDF files',
+  })
   async exportReport(
     @Req() req: any,
     @Query() query: ExportQueryDto,

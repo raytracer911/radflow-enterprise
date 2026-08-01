@@ -63,19 +63,31 @@ describe('KpiEngineService', () => {
     const fixedNow = new Date('2026-06-12T12:00:00.000Z');
 
     it('should resolve preset "previous-day" correctly', () => {
-      const { startDate, endDate, compareStartDate, compareEndDate, aggregateType } =
-        service.resolveDateRange({ preset: 'previous-day' }, fixedNow);
+      const {
+        startDate,
+        endDate,
+        compareStartDate,
+        compareEndDate,
+        aggregateType,
+      } = service.resolveDateRange({ preset: 'previous-day' }, fixedNow);
 
       expect(aggregateType).toBe('Daily');
       expect(startDate.toISOString().substring(0, 10)).toBe('2026-06-11');
       expect(endDate.toISOString().substring(0, 10)).toBe('2026-06-11');
-      expect(compareStartDate?.toISOString().substring(0, 10)).toBe('2026-06-10');
+      expect(compareStartDate?.toISOString().substring(0, 10)).toBe(
+        '2026-06-10',
+      );
       expect(compareEndDate?.toISOString().substring(0, 10)).toBe('2026-06-10');
     });
 
     it('should resolve preset "previous-month" correctly', () => {
-      const { startDate, endDate, compareStartDate, compareEndDate, aggregateType } =
-        service.resolveDateRange({ preset: 'previous-month' }, fixedNow);
+      const {
+        startDate,
+        endDate,
+        compareStartDate,
+        compareEndDate,
+        aggregateType,
+      } = service.resolveDateRange({ preset: 'previous-month' }, fixedNow);
 
       expect(aggregateType).toBe('Monthly');
       expect(startDate.getUTCMonth()).toBe(4); // May (0-indexed 4)
@@ -85,8 +97,13 @@ describe('KpiEngineService', () => {
     });
 
     it('should resolve preset "previous-year" correctly', () => {
-      const { startDate, endDate, compareStartDate, compareEndDate, aggregateType } =
-        service.resolveDateRange({ preset: 'previous-year' }, fixedNow);
+      const {
+        startDate,
+        endDate,
+        compareStartDate,
+        compareEndDate,
+        aggregateType,
+      } = service.resolveDateRange({ preset: 'previous-year' }, fixedNow);
 
       expect(aggregateType).toBe('Yearly');
       expect(startDate.getUTCFullYear()).toBe(2025);
@@ -96,13 +113,20 @@ describe('KpiEngineService', () => {
     });
 
     it('should fallback to custom dates', () => {
-      const query = { startDate: '2026-05-01', endDate: '2026-05-15', compare: true };
-      const { startDate, endDate, compareStartDate, compareEndDate } = service.resolveDateRange(query, fixedNow);
+      const query = {
+        startDate: '2026-05-01',
+        endDate: '2026-05-15',
+        compare: true,
+      };
+      const { startDate, endDate, compareStartDate, compareEndDate } =
+        service.resolveDateRange(query, fixedNow);
 
       expect(startDate.toISOString().substring(0, 10)).toBe('2026-05-01');
       expect(endDate.toISOString().substring(0, 10)).toBe('2026-05-15');
       // Comparison should represent preceding 14 days
-      expect(compareStartDate?.toISOString().substring(0, 10)).toBe('2026-04-17');
+      expect(compareStartDate?.toISOString().substring(0, 10)).toBe(
+        '2026-04-17',
+      );
       expect(compareEndDate?.toISOString().substring(0, 10)).toBe('2026-05-01');
     });
   });
@@ -131,7 +155,9 @@ describe('KpiEngineService', () => {
       const user = { sub: 'staff-1', role: 'Clinician' };
       const query = { departmentId: 'dept-my' };
 
-      mockPrismaService.staff.findFirst.mockResolvedValue({ departmentId: 'dept-my' });
+      mockPrismaService.staff.findFirst.mockResolvedValue({
+        departmentId: 'dept-my',
+      });
       mockPrismaService.staff.count.mockResolvedValue(10);
       mockPrismaService.staffShift.count.mockResolvedValue(20);
       mockPrismaService.assignment.count.mockResolvedValue(5);
@@ -144,16 +170,22 @@ describe('KpiEngineService', () => {
 
       const result = await service.calculateKpis(user, query);
       expect(result).toBeDefined();
-      expect(mockPrismaService.staff.findFirst).toHaveBeenCalledWith({ where: { userId: 'staff-1' } });
+      expect(mockPrismaService.staff.findFirst).toHaveBeenCalledWith({
+        where: { userId: 'staff-1' },
+      });
     });
 
     it('should throw ForbiddenException if Staff attempts to read outside their department', async () => {
       const user = { sub: 'staff-1', role: 'Clinician' };
       const query = { departmentId: 'dept-other' };
 
-      mockPrismaService.staff.findFirst.mockResolvedValue({ departmentId: 'dept-my' });
+      mockPrismaService.staff.findFirst.mockResolvedValue({
+        departmentId: 'dept-my',
+      });
 
-      await expect(service.calculateKpis(user, query)).rejects.toThrow(ForbiddenException);
+      await expect(service.calculateKpis(user, query)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw ForbiddenException if Staff lacks a department profile mapping', async () => {
@@ -162,7 +194,9 @@ describe('KpiEngineService', () => {
 
       mockPrismaService.staff.findFirst.mockResolvedValue(null);
 
-      await expect(service.calculateKpis(user, query)).rejects.toThrow(ForbiddenException);
+      await expect(service.calculateKpis(user, query)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
   });
 
@@ -232,7 +266,9 @@ describe('KpiEngineService', () => {
           return [
             {
               createdAt: mockCreated1,
-              assignment: { completedAt: new Date(mockCreated1.getTime() + 1800 * 1000) }, // 1800s completion
+              assignment: {
+                completedAt: new Date(mockCreated1.getTime() + 1800 * 1000),
+              }, // 1800s completion
             },
           ];
         }
@@ -287,7 +323,10 @@ describe('KpiEngineService', () => {
       expect(result.theatre.theatreDelayedProcedures.current).toBe(4); // delayed matches count mockup
       expect(result.theatre.theatreCancelledProcedures.current).toBe(1);
       expect(result.theatre.theatreUtilizationPercentage.current).toBe(75); // 3 / 4 * 100
-      expect(result.theatre.carmUtilizationPercentage.current).toBeCloseTo(66.66, 1); // 2 / 3 * 100
+      expect(result.theatre.carmUtilizationPercentage.current).toBeCloseTo(
+        66.66,
+        1,
+      ); // 2 / 3 * 100
 
       // Assert Security Calculations
       expect(result.security.notificationsDelivered.current).toBe(15);
@@ -313,7 +352,9 @@ describe('KpiEngineService', () => {
       previousExpected.setDate(today.getDate() - 2);
 
       const currentDateString = currentExpected.toISOString().substring(0, 10);
-      const previousDateString = previousExpected.toISOString().substring(0, 10);
+      const previousDateString = previousExpected
+        .toISOString()
+        .substring(0, 10);
 
       mockPrismaService.staff.count.mockImplementation((args) => {
         const dateGte = args?.where?.leaveRequests?.some?.startDate?.lte;

@@ -1,4 +1,4 @@
-import 'dotenv/config';  
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
@@ -11,20 +11,20 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
-  
+
   const logger = app.get(AppLogger);
   app.useLogger(logger);
-  
+
   // Set global prefix to match /api/v1
   app.setGlobalPrefix('api/v1');
-  
+
   // Secure headers via helmet
   app.use(
     helmet({
       contentSecurityPolicy: false, // Avoid blocking Swagger UI resources in development
     }),
   );
-  
+
   // Configure CORS
   app.enableCors({
     origin: true,
@@ -32,7 +32,7 @@ async function bootstrap() {
     allowedHeaders: '*',
     credentials: true,
   });
-  
+
   // Validation Pipe
   app.useGlobalPipes(
     new ValidationPipe({
@@ -43,20 +43,28 @@ async function bootstrap() {
   );
 
   app.useWebSocketAdapter(new WsAdapter(app));
-  
+
   // OpenAPI Swagger documentation hook
   const config = new DocumentBuilder()
     .setTitle('Radflow Enterprise API')
-    .setDescription('Radflow Enterprise System - Volume 3 REST API Documentation')
+    .setDescription(
+      'Radflow Enterprise System - Volume 3 REST API Documentation',
+    )
     .setVersion('1.0')
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api/v1/docs', app, document);
-  
+
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
-  logger.log(`Application is running on: http://localhost:${port}/api/v1`, 'Bootstrap');
-  logger.log(`Swagger documentation available at: http://localhost:${port}/api/v1/docs`, 'Bootstrap');
+  logger.log(
+    `Application is running on: http://localhost:${port}/api/v1`,
+    'Bootstrap',
+  );
+  logger.log(
+    `Swagger documentation available at: http://localhost:${port}/api/v1/docs`,
+    'Bootstrap',
+  );
 }
 bootstrap();

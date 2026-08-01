@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { IntegrationService } from '../integration/integration.service';
 import { AuditService } from '../audit/audit.service';
@@ -67,7 +72,7 @@ export class TheatreService implements OnModuleInit {
       if (req.assignment && req.assignment.staff) {
         const technologistName = `${req.assignment.staff.firstName} ${req.assignment.staff.lastName}`;
         const alertMsg = `[Surgical Countdown Alert] Incision in 30 minutes for Patient ${req.patientId} at Location ${req.location}. C-Arm must be deployed. Assigned Tech: ${technologistName}.`;
-        
+
         console.warn(alertMsg);
         this.alertLogs.push(alertMsg);
 
@@ -84,7 +89,10 @@ export class TheatreService implements OnModuleInit {
         });
 
         // Dispatch HL7 Countdown Alert Event
-        await this.integrationService.dispatchHL7Event('SURGICAL_COUNTDOWN_TRIGGERED', { requestId: req.id, patientId: req.patientId });
+        await this.integrationService.dispatchHL7Event(
+          'SURGICAL_COUNTDOWN_TRIGGERED',
+          { requestId: req.id, patientId: req.patientId },
+        );
       }
     }
   }
@@ -151,17 +159,19 @@ export class TheatreService implements OnModuleInit {
     if (cur === next) return; // Allow duplicate status transitions as no-ops
 
     const VALID_TRANSITIONS: Record<string, string[]> = {
-      'Scheduled': ['Assigned', 'Cancelled'],
-      'Assigned': ['Confirmed', 'Scheduled', 'Cancelled'],
-      'Confirmed': ['In Progress', 'Cancelled'],
+      Scheduled: ['Assigned', 'Cancelled'],
+      Assigned: ['Confirmed', 'Scheduled', 'Cancelled'],
+      Confirmed: ['In Progress', 'Cancelled'],
       'In Progress': ['Completed', 'Cancelled'],
-      'Completed': [],
-      'Cancelled': []
+      Completed: [],
+      Cancelled: [],
     };
 
     const allowed = VALID_TRANSITIONS[cur] || [];
     if (!allowed.includes(next)) {
-      throw new BadRequestException(`Invalid state transition for theatre request from ${currentStatus} to ${newStatus}`);
+      throw new BadRequestException(
+        `Invalid state transition for theatre request from ${currentStatus} to ${newStatus}`,
+      );
     }
   }
 
@@ -175,17 +185,19 @@ export class TheatreService implements OnModuleInit {
     if (cur === next) return;
 
     const VALID_TRANSITIONS: Record<string, string[]> = {
-      'Created': ['Assigned', 'Cancelled'],
-      'Assigned': ['Confirmed', 'Created', 'Cancelled'],
-      'Confirmed': ['In Progress', 'Cancelled'],
+      Created: ['Assigned', 'Cancelled'],
+      Assigned: ['Confirmed', 'Created', 'Cancelled'],
+      Confirmed: ['In Progress', 'Cancelled'],
       'In Progress': ['Completed', 'Cancelled'],
-      'Completed': [],
-      'Cancelled': []
+      Completed: [],
+      Cancelled: [],
     };
 
     const allowed = VALID_TRANSITIONS[cur] || [];
     if (!allowed.includes(next)) {
-      throw new BadRequestException(`Invalid state transition for C-Arm request from ${currentStatus} to ${newStatus}`);
+      throw new BadRequestException(
+        `Invalid state transition for C-Arm request from ${currentStatus} to ${newStatus}`,
+      );
     }
   }
 
@@ -205,7 +217,8 @@ export class TheatreService implements OnModuleInit {
   }) {
     // BR-003 Validation
     validateBR003({
-      scheduledDatetime: data.scheduledDatetime || data.scheduledTime || new Date(),
+      scheduledDatetime:
+        data.scheduledDatetime || data.scheduledTime || new Date(),
       durationMinutes: data.durationMinutes || 60,
       theatreRoom: data.theatreRoom || data.location || '',
     });
@@ -219,10 +232,13 @@ export class TheatreService implements OnModuleInit {
           },
         },
       });
-      requestingUserId = adminUser?.id || (await this.prisma.user.findFirst())?.id;
+      requestingUserId =
+        adminUser?.id || (await this.prisma.user.findFirst())?.id;
     }
     if (!requestingUserId) {
-      throw new BadRequestException('No system users found to book this surgical case');
+      throw new BadRequestException(
+        'No system users found to book this surgical case',
+      );
     }
 
     const modalityName = data.modality || 'XR';
@@ -236,7 +252,9 @@ export class TheatreService implements OnModuleInit {
       }
     }
 
-    const scheduledDate = new Date(data.scheduledDatetime || data.scheduledTime || new Date());
+    const scheduledDate = new Date(
+      data.scheduledDatetime || data.scheduledTime || new Date(),
+    );
 
     // Use transaction to ensure theatre request and linked C-Arm request are created atomically
     const newRequest = await this.prisma.$transaction(async (tx) => {
@@ -270,7 +288,7 @@ export class TheatreService implements OnModuleInit {
             countdownAlertFired: false,
             scheduledDatetime: created.scheduledDatetime,
             status: 'Created',
-          }
+          },
         });
       }
 
@@ -279,7 +297,10 @@ export class TheatreService implements OnModuleInit {
 
     // Sync with external RIS/HL7 systems based on administrative toggles
     await this.integrationService.syncWithRIS('theatre', newRequest);
-    await this.integrationService.dispatchHL7Event('THEATRE_REQUEST_CREATED', { requestId: newRequest.id, patientId: newRequest.patientId });
+    await this.integrationService.dispatchHL7Event('THEATRE_REQUEST_CREATED', {
+      requestId: newRequest.id,
+      patientId: newRequest.patientId,
+    });
 
     // Audit Log
     await this.auditService.logEvent(
@@ -307,7 +328,7 @@ export class TheatreService implements OnModuleInit {
       cArmRequired?: boolean;
       notes?: string;
     },
-    actorId?: string | null
+    actorId?: string | null,
   ) {
     const req = await this.prisma.theatreRequest.findUnique({ where: { id } });
     if (!req) {
@@ -329,9 +350,14 @@ export class TheatreService implements OnModuleInit {
 
       if (data.scheduledDatetime || data.scheduledTime || data.theatreRoom) {
         validateBR003({
-          scheduledDatetime: data.scheduledDatetime || data.scheduledTime || current.scheduledDatetime || current.scheduledTime,
+          scheduledDatetime:
+            data.scheduledDatetime ||
+            data.scheduledTime ||
+            current.scheduledDatetime ||
+            current.scheduledTime,
           durationMinutes: current.durationMinutes || 60,
-          theatreRoom: data.theatreRoom || current.theatreRoom || current.location || '',
+          theatreRoom:
+            data.theatreRoom || current.theatreRoom || current.location || '',
         });
       }
 
@@ -353,8 +379,12 @@ export class TheatreService implements OnModuleInit {
       });
 
       // Handle C-Arm trigger lock updates
-      const hasExistingCArm = current.cArmRequests && current.cArmRequests.length > 0;
-      const willNeedCArm = data.cArmRequired !== undefined ? data.cArmRequired : current.cArmRequired;
+      const hasExistingCArm =
+        current.cArmRequests && current.cArmRequests.length > 0;
+      const willNeedCArm =
+        data.cArmRequired !== undefined
+          ? data.cArmRequired
+          : current.cArmRequired;
 
       if (willNeedCArm && !hasExistingCArm) {
         await tx.cArmRequest.create({
@@ -367,7 +397,7 @@ export class TheatreService implements OnModuleInit {
             countdownAlertFired: false,
             scheduledDatetime: result.scheduledDatetime,
             status: 'Created',
-          }
+          },
         });
       } else if (!willNeedCArm && hasExistingCArm) {
         await tx.cArmRequest.deleteMany({
@@ -380,7 +410,7 @@ export class TheatreService implements OnModuleInit {
             theatreRoomId: result.theatreRoom,
             scheduledIncisionTime: result.scheduledDatetime,
             scheduledDatetime: result.scheduledDatetime,
-          }
+          },
         });
       }
 
@@ -388,7 +418,10 @@ export class TheatreService implements OnModuleInit {
     });
 
     // Sync HL7 update event
-    await this.integrationService.dispatchHL7Event('THEATRE_REQUEST_UPDATED', { requestId: id, status: updated.status });
+    await this.integrationService.dispatchHL7Event('THEATRE_REQUEST_UPDATED', {
+      requestId: id,
+      status: updated.status,
+    });
 
     // Audit Log
     const actor = actorId || req.requestingUserId;
@@ -456,7 +489,7 @@ export class TheatreService implements OnModuleInit {
 
     if (req.assignment) {
       const updatedAssignment = await this.prisma.assignment.findUnique({
-        where: { id: req.assignment.id }
+        where: { id: req.assignment.id },
       });
       this.gateway.broadcast('assignment_updated', updatedAssignment);
     }
@@ -468,7 +501,11 @@ export class TheatreService implements OnModuleInit {
   // Create CArmRequest coverage linked to a TheatreRequest
   async createCArmRequest(
     theatreRequestId: string,
-    data: { theatreRoomId?: string; scheduledIncisionTime?: string; qualificationLock?: boolean }
+    data: {
+      theatreRoomId?: string;
+      scheduledIncisionTime?: string;
+      qualificationLock?: boolean;
+    },
   ) {
     const theatreRequest = await this.prisma.theatreRequest.findUnique({
       where: { id: theatreRequestId },
@@ -478,29 +515,36 @@ export class TheatreService implements OnModuleInit {
             staff: {
               include: {
                 staffQualifications: {
-                  include: { qualification: true }
-                }
-              }
-            }
-          }
-        }
-      }
+                  include: { qualification: true },
+                },
+              },
+            },
+          },
+        },
+      },
     });
 
     if (!theatreRequest) {
-      throw new NotFoundException(`Theatre request with ID ${theatreRequestId} not found`);
+      throw new NotFoundException(
+        `Theatre request with ID ${theatreRequestId} not found`,
+      );
     }
 
-    const lock = data.qualificationLock !== undefined ? data.qualificationLock : true;
+    const lock =
+      data.qualificationLock !== undefined ? data.qualificationLock : true;
 
     // Advanced Surgical Qualification Validation Guard check
     if (lock && theatreRequest.assignment?.staff) {
       const staff = theatreRequest.assignment.staff;
       const hasCArmCertification = staff.staffQualifications.some(
-        (sq) => sq.qualification.name.toUpperCase() === 'C-ARM' || sq.qualification.code?.toUpperCase() === 'C-ARM'
+        (sq) =>
+          sq.qualification.name.toUpperCase() === 'C-ARM' ||
+          sq.qualification.code?.toUpperCase() === 'C-ARM',
       );
       if (!hasCArmCertification) {
-        throw new BadRequestException(`Cannot request qualification-locked C-Arm coverage. The currently assigned technologist (${staff.firstName} ${staff.lastName}) does not possess the mandatory 'C-Arm Certification' (C-ARM).`);
+        throw new BadRequestException(
+          `Cannot request qualification-locked C-Arm coverage. The currently assigned technologist (${staff.firstName} ${staff.lastName}) does not possess the mandatory 'C-Arm Certification' (C-ARM).`,
+        );
       }
     }
 
@@ -508,14 +552,20 @@ export class TheatreService implements OnModuleInit {
       data: {
         theatreRequestId,
         theatreRoomId: data.theatreRoomId || theatreRequest.location,
-        scheduledIncisionTime: new Date(data.scheduledIncisionTime || theatreRequest.scheduledTime!),
+        scheduledIncisionTime: new Date(
+          data.scheduledIncisionTime || theatreRequest.scheduledTime,
+        ),
         equipmentStatus: 'Pending',
         qualificationLock: lock,
         countdownAlertFired: false,
-        scheduledDatetime: new Date(data.scheduledIncisionTime || theatreRequest.scheduledDatetime || theatreRequest.scheduledTime!),
+        scheduledDatetime: new Date(
+          data.scheduledIncisionTime ||
+            theatreRequest.scheduledDatetime ||
+            theatreRequest.scheduledTime,
+        ),
         assignedStaffId: theatreRequest.assignment?.assignedStaffId,
         status: 'Created',
-      }
+      },
     });
 
     // Sync HL7 event
@@ -535,16 +585,31 @@ export class TheatreService implements OnModuleInit {
 
   // Update CArmRequest equipment status or lifecycle status
   async updateCArmStatus(cArmRequestId: string, status: string) {
-    const cArmReq = await this.prisma.cArmRequest.findUnique({ where: { id: cArmRequestId } });
+    const cArmReq = await this.prisma.cArmRequest.findUnique({
+      where: { id: cArmRequestId },
+    });
     if (!cArmReq) {
-      throw new NotFoundException(`C-Arm request with ID ${cArmRequestId} not found`);
+      throw new NotFoundException(
+        `C-Arm request with ID ${cArmRequestId} not found`,
+      );
     }
 
-    const isLifecycleStatus = ['Created', 'Assigned', 'Confirmed', 'In Progress', 'Completed', 'Cancelled'].includes(status);
-    const isEquipmentStatus = ['Pending', 'Deployed', 'Maintenance'].includes(status);
+    const isLifecycleStatus = [
+      'Created',
+      'Assigned',
+      'Confirmed',
+      'In Progress',
+      'Completed',
+      'Cancelled',
+    ].includes(status);
+    const isEquipmentStatus = ['Pending', 'Deployed', 'Maintenance'].includes(
+      status,
+    );
 
     if (!isLifecycleStatus && !isEquipmentStatus) {
-      throw new BadRequestException(`Invalid status or equipment status: ${status}`);
+      throw new BadRequestException(
+        `Invalid status or equipment status: ${status}`,
+      );
     }
 
     const updateData: any = {};

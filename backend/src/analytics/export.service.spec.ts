@@ -57,30 +57,52 @@ describe('ExportService', () => {
       const user = { role: 'Staff', sub: 'user-staff' };
       const query: ExportQueryDto = { category: 'workforce', format: 'csv' };
 
-      await expect(service.generateExport(user, query)).rejects.toThrow(ForbiddenException);
+      await expect(service.generateExport(user, query)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw ForbiddenException if Supervisor requests audit category', async () => {
       const user = { role: 'Supervisor', sub: 'user-super' };
       const query: ExportQueryDto = { category: 'audit', format: 'csv' };
 
-      await expect(service.generateExport(user, query)).rejects.toThrow(ForbiddenException);
+      await expect(service.generateExport(user, query)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should throw ForbiddenException if Supervisor queries department different from theirs', async () => {
       const user = { role: 'Supervisor', sub: 'user-super' };
-      const query: ExportQueryDto = { category: 'workforce', format: 'csv', departmentId: 'other-dept' };
+      const query: ExportQueryDto = {
+        category: 'workforce',
+        format: 'csv',
+        departmentId: 'other-dept',
+      };
 
-      mockPrismaService.staff.findFirst.mockResolvedValue({ departmentId: 'my-dept' });
+      mockPrismaService.staff.findFirst.mockResolvedValue({
+        departmentId: 'my-dept',
+      });
 
-      await expect(service.generateExport(user, query)).rejects.toThrow(ForbiddenException);
+      await expect(service.generateExport(user, query)).rejects.toThrow(
+        ForbiddenException,
+      );
     });
 
     it('should allow Supervisor to query their own department', async () => {
-      const user = { role: 'Supervisor', sub: 'user-super', username: 'supervisor1' };
-      const query: ExportQueryDto = { category: 'workforce', format: 'csv', departmentId: 'my-dept' };
+      const user = {
+        role: 'Supervisor',
+        sub: 'user-super',
+        username: 'supervisor1',
+      };
+      const query: ExportQueryDto = {
+        category: 'workforce',
+        format: 'csv',
+        departmentId: 'my-dept',
+      };
 
-      mockPrismaService.staff.findFirst.mockResolvedValue({ departmentId: 'my-dept' });
+      mockPrismaService.staff.findFirst.mockResolvedValue({
+        departmentId: 'my-dept',
+      });
       mockPrismaService.staff.findMany.mockResolvedValue([]);
 
       const res = await service.generateExport(user, query);
@@ -95,7 +117,11 @@ describe('ExportService', () => {
     });
 
     it('should allow Administrator to query audit category across any department', async () => {
-      const user = { role: 'Administrator', sub: 'user-admin', username: 'admin1' };
+      const user = {
+        role: 'Administrator',
+        sub: 'user-admin',
+        username: 'admin1',
+      };
       const query: ExportQueryDto = { category: 'audit', format: 'csv' };
 
       mockPrismaService.auditLog.findMany.mockResolvedValue([]);
@@ -113,7 +139,11 @@ describe('ExportService', () => {
   });
 
   describe('Formats and Category Serializations', () => {
-    const adminUser = { role: 'Administrator', sub: 'admin-id', username: 'admin' };
+    const adminUser = {
+      role: 'Administrator',
+      sub: 'admin-id',
+      username: 'admin',
+    };
 
     it('should serialize workforce category as Excel (xlsx)', async () => {
       const query: ExportQueryDto = { category: 'workforce', format: 'xlsx' };
@@ -134,7 +164,9 @@ describe('ExportService', () => {
       ]);
 
       const res = await service.generateExport(adminUser, query);
-      expect(res.mimeType).toBe('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      expect(res.mimeType).toBe(
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      );
       expect(res.filename).toContain('workforce_report');
       expect(res.buffer).toBeInstanceOf(Buffer);
     });

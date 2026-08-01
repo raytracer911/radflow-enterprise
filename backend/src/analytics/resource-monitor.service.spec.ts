@@ -79,7 +79,7 @@ describe('ResourceMonitorService', () => {
       service.onModuleInit();
       expect(fs.mkdirSync).toHaveBeenCalledWith(
         path.resolve(process.cwd(), 'logs'),
-        { recursive: true }
+        { recursive: true },
       );
     });
 
@@ -130,7 +130,10 @@ describe('ResourceMonitorService', () => {
       await service.collectAndBroadcastMetrics();
 
       expect(fs.appendFileSync).toHaveBeenCalled();
-      expect(gateway.broadcast).toHaveBeenCalledWith('system_health', expect.any(Object));
+      expect(gateway.broadcast).toHaveBeenCalledWith(
+        'system_health',
+        expect.any(Object),
+      );
 
       const payload = (gateway.broadcast as jest.Mock).mock.calls[0][1];
       expect(payload.server).toBe('healthy');
@@ -158,7 +161,7 @@ describe('ResourceMonitorService', () => {
     it('should set backup warning status if last backup is older than 24 hours', async () => {
       mockPrismaService.$queryRaw.mockResolvedValue([{ count: 1 }]);
       mockQueue.getJobCounts.mockResolvedValue({ waiting: 0, active: 0 });
-      
+
       const oldDate = new Date(Date.now() - 30 * 60 * 60 * 1000); // 30 hours ago
       mockPrismaService.backupLog.findFirst.mockResolvedValue({
         createdAt: oldDate,

@@ -51,7 +51,9 @@ describe('FcmNotificationBroker', () => {
 
     expect(result).toContain('mock_msg_id_');
     expect(loggerSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[DEVELOPMENT MOCK FALLBACK] FCM configuration not loaded')
+      expect.stringContaining(
+        '[DEVELOPMENT MOCK FALLBACK] FCM configuration not loaded',
+      ),
     );
   });
 

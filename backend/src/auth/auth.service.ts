@@ -1,4 +1,11 @@
-import { Injectable, UnauthorizedException, BadRequestException, ConflictException, NotFoundException, Inject } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+  Inject,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
@@ -10,7 +17,8 @@ import Redis from 'ioredis';
 
 @Injectable()
 export class AuthService {
-  private readonly jwtSecret = process.env.JWT_SECRET || 'fallback-secret-key-12345';
+  private readonly jwtSecret =
+    process.env.JWT_SECRET || 'fallback-secret-key-12345';
 
   constructor(
     private prisma: PrismaService,
@@ -27,15 +35,17 @@ export class AuthService {
   }
 
   // Register a new user
-  async register(dto: { username: string; email: string; passwordHash: string; roleName: string }) {
+  async register(dto: {
+    username: string;
+    email: string;
+    passwordHash: string;
+    roleName: string;
+  }) {
     // Check if username/email exists
     const existingUser = await this.prisma.user.findFirst({
       where: {
-        OR: [
-          { username: dto.username },
-          { email: dto.email }
-        ]
-      }
+        OR: [{ username: dto.username }, { email: dto.email }],
+      },
     });
 
     if (existingUser) {
@@ -67,7 +77,8 @@ export class AuthService {
       const dept = await this.prisma.department.findFirst({
         where: { name: { contains: 'Radiology', mode: 'insensitive' } },
       });
-      const defaultDeptId = dept?.id || (await this.prisma.department.findFirst())?.id || '';
+      const defaultDeptId =
+        dept?.id || (await this.prisma.department.findFirst())?.id || '';
 
       // Create a default staff profile for self-registration
       const newStaff = await this.prisma.staff.create({
@@ -101,7 +112,7 @@ export class AuthService {
       },
       include: {
         role: true,
-      }
+      },
     });
 
     if (staffId) {
@@ -138,7 +149,7 @@ export class AuthService {
       this.logger.security(
         `Failed login attempt: user "${username}" not found`,
         'AUTH_FAILED_ATTEMPT',
-        { username, reason: 'User not found' }
+        { username, reason: 'User not found' },
       );
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -152,7 +163,7 @@ export class AuthService {
           accountLockedUntil: null,
           isLocked: false,
           failedLoginAttempts: 0,
-        }
+        },
       });
       user.accountLockedUntil = null;
       user.isLocked = false;
@@ -163,16 +174,18 @@ export class AuthService {
       this.logger.security(
         `Failed login attempt: account for user "${username}" is locked until ${user.accountLockedUntil.toISOString()}`,
         'AUTH_FAILED_ATTEMPT',
-        { username, reason: 'Account locked', userId: user.id }
+        { username, reason: 'Account locked', userId: user.id },
       );
-      throw new UnauthorizedException('Account is locked due to too many failed attempts. Please try again later.');
+      throw new UnauthorizedException(
+        'Account is locked due to too many failed attempts. Please try again later.',
+      );
     }
 
     if (user.isLocked) {
       this.logger.security(
         `Failed login attempt: account for user "${username}" is locked`,
         'AUTH_FAILED_ATTEMPT',
-        { username, reason: 'Account locked', userId: user.id }
+        { username, reason: 'Account locked', userId: user.id },
       );
       throw new UnauthorizedException('Account locked');
     }
@@ -187,12 +200,15 @@ export class AuthService {
       this.logger.security(
         `Failed login attempt: account for user "${username}" is disabled`,
         'AUTH_FAILED_ATTEMPT',
-        { username, reason: 'Account disabled', userId: user.id }
+        { username, reason: 'Account disabled', userId: user.id },
       );
       throw new UnauthorizedException('Account disabled');
     }
 
-    const isPasswordValid = await bcrypt.compare(passwordHash, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      passwordHash,
+      user.passwordHash,
+    );
     if (!isPasswordValid) {
       const attempts = user.failedLoginAttempts + 1;
       const isLocked = attempts >= 5;
@@ -216,15 +232,20 @@ export class AuthService {
         await this.auditService.logEvent(
           'ACCOUNT_LOCKOUT',
           user.id,
-          { username, reason: 'Account locked due to too many failed attempts' },
+          {
+            username,
+            reason: 'Account locked due to too many failed attempts',
+          },
           `User "${username}" locked due to too many failed attempts`,
         );
         this.logger.security(
           `Account locked for user "${username}" due to 5 consecutive failed attempts`,
           'ACCOUNT_LOCKOUT_TRIGGERED',
-          { username, userId: user.id }
+          { username, userId: user.id },
         );
-        throw new UnauthorizedException('Account is locked due to too many failed attempts. Please try again later.');
+        throw new UnauthorizedException(
+          'Account is locked due to too many failed attempts. Please try again later.',
+        );
       } else {
         await this.auditService.logEvent(
           'AUTH_FAILURE',
@@ -235,7 +256,7 @@ export class AuthService {
         this.logger.security(
           `Failed login attempt: user "${username}" entered an invalid password (attempt ${attempts})`,
           'AUTH_FAILED_ATTEMPT',
-          { username, userId: user.id, attempts }
+          { username, userId: user.id, attempts },
         );
         throw new UnauthorizedException('Invalid credentials');
       }
@@ -270,7 +291,12 @@ export class AuthService {
   }
 
   // Generate Access (15m) and Refresh (7d) tokens
-  async generateTokens(userId: string, username: string, roles: string[], sessionId?: string) {
+  async generateTokens(
+    userId: string,
+    username: string,
+    roles: string[],
+    sessionId?: string,
+  ) {
     const activeSessionId = sessionId || crypto.randomUUID();
 
     const userWithPermissions = await this.prisma.user.findUnique({
@@ -288,9 +314,10 @@ export class AuthService {
       },
     });
 
-    const permissions = userWithPermissions?.role?.rolePermissions?.map(
-      (rp) => rp.permission.code || rp.permission.name
-    ) || [];
+    const permissions =
+      userWithPermissions?.role?.rolePermissions?.map(
+        (rp) => rp.permission.code || rp.permission.name,
+      ) || [];
 
     const redisKey = `permissions:${userId}`;
     await this.redis.set(redisKey, JSON.stringify(permissions), 'EX', 900);
@@ -354,14 +381,16 @@ export class AuthService {
       vibrationEnabled: userWithPermissions?.vibrationEnabled ?? true,
       staffId: userWithPermissions?.staffId || null,
       deletedAt: userWithPermissions?.deletedAt || null,
-      role: userWithPermissions?.role ? {
-        id: userWithPermissions.role.id,
-        name: userWithPermissions.role.name,
-        description: userWithPermissions.role.description,
-        isActive: userWithPermissions.role.isActive,
-        deletedAt: userWithPermissions.role.deletedAt,
-        createdAt: userWithPermissions.role.createdAt,
-      } : null,
+      role: userWithPermissions?.role
+        ? {
+            id: userWithPermissions.role.id,
+            name: userWithPermissions.role.name,
+            description: userWithPermissions.role.description,
+            isActive: userWithPermissions.role.isActive,
+            deletedAt: userWithPermissions.role.deletedAt,
+            createdAt: userWithPermissions.role.createdAt,
+          }
+        : null,
       roles: [roleName],
       permissions,
     };
@@ -407,7 +436,9 @@ export class AuthService {
 
       if (!storedToken || storedToken.expiresAt < new Date()) {
         if (storedToken) {
-          await this.prisma.refreshToken.delete({ where: { id: storedToken.id } });
+          await this.prisma.refreshToken.delete({
+            where: { id: storedToken.id },
+          });
         }
         throw new UnauthorizedException('Invalid or expired refresh token');
       }
@@ -427,7 +458,11 @@ export class AuthService {
 
       // Generate new tokens
       const roles = [storedToken.user.role.name];
-      return this.generateTokens(storedToken.user.id, storedToken.user.username, roles);
+      return this.generateTokens(
+        storedToken.user.id,
+        storedToken.user.username,
+        roles,
+      );
     } catch (err) {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
@@ -472,7 +507,11 @@ export class AuthService {
   }
 
   // Change password for authenticated user
-  async changePassword(userId: string, oldPassword: string, newPassword: string) {
+  async changePassword(
+    userId: string,
+    oldPassword: string,
+    newPassword: string,
+  ) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: { role: true },
@@ -480,14 +519,20 @@ export class AuthService {
     if (!user) {
       throw new UnauthorizedException('User not found');
     }
-    const isPasswordValid = await bcrypt.compare(oldPassword, user.passwordHash);
+    const isPasswordValid = await bcrypt.compare(
+      oldPassword,
+      user.passwordHash,
+    );
     if (!isPasswordValid) {
       throw new BadRequestException('Incorrect old password');
     }
 
-    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
+    const passwordRegex =
+      /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
     if (!passwordRegex.test(newPassword)) {
-      throw new BadRequestException('Password does not meet complexity requirements');
+      throw new BadRequestException(
+        'Password does not meet complexity requirements',
+      );
     }
 
     let history: string[] = [];
@@ -500,7 +545,9 @@ export class AuthService {
     for (const oldHash of history) {
       const match = await bcrypt.compare(newPassword, oldHash);
       if (match) {
-        throw new BadRequestException('Password has been used recently. Please choose a different password.');
+        throw new BadRequestException(
+          'Password has been used recently. Please choose a different password.',
+        );
       }
     }
 
@@ -544,12 +591,23 @@ export class AuthService {
         { email },
         `Password reset requested for email ${email}`,
       );
-      this.logger.log(`Password reset requested for user ID ${user.id} with email ${email}. Token: ${token}`, 'AuthService');
+      this.logger.log(
+        `Password reset requested for user ID ${user.id} with email ${email}. Token: ${token}`,
+        'AuthService',
+      );
     } else {
-      this.logger.warn(`Password reset requested for non-existent email: ${email}`, 'AuthService');
+      this.logger.warn(
+        `Password reset requested for non-existent email: ${email}`,
+        'AuthService',
+      );
     }
     // Return standard response regardless of user existence to prevent user enumeration
-    return { success: true, message: 'Recovery instructions have been sent to your registered email address.', token };
+    return {
+      success: true,
+      message:
+        'Recovery instructions have been sent to your registered email address.',
+      token,
+    };
   }
 
   // Stateless password reset using signed token
@@ -572,9 +630,12 @@ export class AuthService {
       }
 
       // Check password complexity requirements
-      const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
+      const passwordRegex =
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/;
       if (!passwordRegex.test(newPassword)) {
-        throw new BadRequestException('Password does not meet complexity requirements');
+        throw new BadRequestException(
+          'Password does not meet complexity requirements',
+        );
       }
 
       // Check password history
@@ -588,7 +649,9 @@ export class AuthService {
       for (const oldHash of history) {
         const match = await bcrypt.compare(newPassword, oldHash);
         if (match) {
-          throw new BadRequestException('Password has been used recently. Please choose a different password.');
+          throw new BadRequestException(
+            'Password has been used recently. Please choose a different password.',
+          );
         }
       }
 
@@ -617,9 +680,15 @@ export class AuthService {
         `User "${user.username}" successfully reset their password via recovery token.`,
       );
 
-      return { success: true, message: 'Password has been reset successfully.' };
+      return {
+        success: true,
+        message: 'Password has been reset successfully.',
+      };
     } catch (err: any) {
-      if (err instanceof BadRequestException || err instanceof NotFoundException) {
+      if (
+        err instanceof BadRequestException ||
+        err instanceof NotFoundException
+      ) {
         throw err;
       }
       throw new BadRequestException('Invalid or expired recovery token');

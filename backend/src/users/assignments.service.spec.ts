@@ -32,8 +32,8 @@ describe('AssignmentsService', () => {
         status: 'Active',
         availability: 'Available',
         staffQualifications: [
-          { qualification: { name: 'C-ARM', code: 'C-ARM' } }
-        ]
+          { qualification: { name: 'C-ARM', code: 'C-ARM' } },
+        ],
       }),
       update: jest.fn(),
     },
@@ -106,7 +106,10 @@ describe('AssignmentsService', () => {
 
   describe('createAssignment', () => {
     it('should create assignment and broadcast WS update', async () => {
-      mockPrismaService.assignment.create.mockResolvedValue({ id: 'assign-1', status: 'Assigned' });
+      mockPrismaService.assignment.create.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Assigned',
+      });
 
       const result = await service.createAssignment('admin-uuid', {
         assignmentType: 'emergency',
@@ -126,15 +129,31 @@ describe('AssignmentsService', () => {
 
   describe('autoAssign', () => {
     it('should call routerService.assignRequest', async () => {
-      mockRouterService.assignRequest.mockResolvedValue({ success: true, escalated: false });
-      const result: any = await service.autoAssign('admin-uuid', { requestId: 'req-1', requestType: 'emergency' });
-      expect(routerService.assignRequest).toHaveBeenCalledWith('req-1', 'emergency', 'admin-uuid');
+      mockRouterService.assignRequest.mockResolvedValue({
+        success: true,
+        escalated: false,
+      });
+      const result: any = await service.autoAssign('admin-uuid', {
+        requestId: 'req-1',
+        requestType: 'emergency',
+      });
+      expect(routerService.assignRequest).toHaveBeenCalledWith(
+        'req-1',
+        'emergency',
+        'admin-uuid',
+      );
       expect(result.success).toBe(true);
     });
 
     it('should log AUTO_ASSIGN_FALLBACK if escalated', async () => {
-      mockRouterService.assignRequest.mockResolvedValue({ success: false, escalated: true });
-      const result: any = await service.autoAssign('admin-uuid', { requestId: 'req-1', requestType: 'emergency' });
+      mockRouterService.assignRequest.mockResolvedValue({
+        success: false,
+        escalated: true,
+      });
+      const result: any = await service.autoAssign('admin-uuid', {
+        requestId: 'req-1',
+        requestType: 'emergency',
+      });
       expect(mockAuditService.logEvent).toHaveBeenCalledWith(
         'AUTO_ASSIGN_FALLBACK',
         'admin-uuid',
@@ -154,24 +173,39 @@ describe('AssignmentsService', () => {
         staffId: 'staff-1',
         reason: 'Coherence',
       });
-      expect(routerService.manualOverride).toHaveBeenCalledWith('req-1', 'emergency', 'staff-1', 'admin-uuid', 'Coherence');
+      expect(routerService.manualOverride).toHaveBeenCalledWith(
+        'req-1',
+        'emergency',
+        'staff-1',
+        'admin-uuid',
+        'Coherence',
+      );
       expect(result.success).toBe(true);
     });
   });
 
   describe('reassign', () => {
     it('should throw BadRequestException if no reason provided', async () => {
-      await expect(service.reassign('actor-1', 'assign-1', { reason: '' })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.reassign('actor-1', 'assign-1', { reason: '' }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.reassign('actor-1', 'assign-1', { reason: 'some reason' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.reassign('actor-1', 'assign-1', { reason: 'some reason' }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if assignment status is Completed or Cancelled', async () => {
-      mockPrismaService.assignment.findUnique.mockResolvedValue({ id: 'assign-1', status: 'Completed' });
-      await expect(service.reassign('actor-1', 'assign-1', { reason: 'reason' })).rejects.toThrow(BadRequestException);
+      mockPrismaService.assignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Completed',
+      });
+      await expect(
+        service.reassign('actor-1', 'assign-1', { reason: 'reason' }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should manually reassign to specified staff', async () => {
@@ -182,9 +216,16 @@ describe('AssignmentsService', () => {
         theatreRequest: { id: 't-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', assignedStaffId: 'new-staff', status: 'Sent' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        assignedStaffId: 'new-staff',
+        status: 'Sent',
+      });
 
-      const result: any = await service.reassign('actor-1', 'assign-1', { staffId: 'new-staff', reason: 'manual reassign' });
+      const result: any = await service.reassign('actor-1', 'assign-1', {
+        staffId: 'new-staff',
+        reason: 'manual reassign',
+      });
 
       expect(prisma.staff.update).toHaveBeenCalledWith({
         where: { id: 'old-staff' },
@@ -214,10 +255,18 @@ describe('AssignmentsService', () => {
         emergencyRequest: { id: 'e-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Cancelled' });
-      mockRouterService.assignRequest.mockResolvedValue({ success: true, assignment: { id: 'new-assign-2' } });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Cancelled',
+      });
+      mockRouterService.assignRequest.mockResolvedValue({
+        success: true,
+        assignment: { id: 'new-assign-2' },
+      });
 
-      const result: any = await service.reassign('actor-1', 'assign-1', { reason: 'auto reassign' });
+      const result: any = await service.reassign('actor-1', 'assign-1', {
+        reason: 'auto reassign',
+      });
 
       expect(prisma.staff.update).toHaveBeenCalledWith({
         where: { id: 'old-staff' },
@@ -234,19 +283,27 @@ describe('AssignmentsService', () => {
         where: { id: 'e-req-1' },
         data: { status: 'Pending', assignmentId: null },
       });
-      expect(routerService.assignRequest).toHaveBeenCalledWith('e-req-1', 'emergency', 'actor-1');
+      expect(routerService.assignRequest).toHaveBeenCalledWith(
+        'e-req-1',
+        'emergency',
+        'actor-1',
+      );
       expect(result.assignment.id).toBe('new-assign-2');
     });
   });
 
   describe('cancel', () => {
     it('should throw BadRequestException if no reason provided', async () => {
-      await expect(service.cancel('actor-1', 'assign-1', '')).rejects.toThrow(BadRequestException);
+      await expect(service.cancel('actor-1', 'assign-1', '')).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.cancel('actor-1', 'assign-1', 'reason')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.cancel('actor-1', 'assign-1', 'reason'),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should return immediately if already Cancelled', async () => {
@@ -266,9 +323,16 @@ describe('AssignmentsService', () => {
         theatreRequest: { id: 't-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Cancelled' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Cancelled',
+      });
 
-      const result = await service.cancel('actor-1', 'assign-1', 'Administrative cancel');
+      const result = await service.cancel(
+        'actor-1',
+        'assign-1',
+        'Administrative cancel',
+      );
 
       expect(prisma.staff.update).toHaveBeenCalledWith({
         where: { id: 'staff-1' },
@@ -286,7 +350,9 @@ describe('AssignmentsService', () => {
   describe('complete', () => {
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.complete('actor-1', 'assign-1')).rejects.toThrow(NotFoundException);
+      await expect(service.complete('actor-1', 'assign-1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should return directly if already Completed', async () => {
@@ -306,7 +372,10 @@ describe('AssignmentsService', () => {
         emergencyRequest: { id: 'e-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Completed' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Completed',
+      });
 
       const result = await service.complete('actor-1', 'assign-1');
 
@@ -327,7 +396,9 @@ describe('AssignmentsService', () => {
   describe('accept', () => {
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.accept('actor-1', 'assign-1')).rejects.toThrow(NotFoundException);
+      await expect(service.accept('actor-1', 'assign-1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should return directly if already Accepted', async () => {
@@ -347,7 +418,10 @@ describe('AssignmentsService', () => {
         theatreRequest: { id: 't-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Accepted' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Accepted',
+      });
 
       const result = await service.accept('actor-1', 'assign-1');
 
@@ -366,7 +440,9 @@ describe('AssignmentsService', () => {
   describe('start', () => {
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.start('actor-1', 'assign-1')).rejects.toThrow(NotFoundException);
+      await expect(service.start('actor-1', 'assign-1')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     it('should return directly if already In Progress', async () => {
@@ -378,8 +454,13 @@ describe('AssignmentsService', () => {
     });
 
     it('should throw BadRequestException if assignment status is not Accepted', async () => {
-      mockPrismaService.assignment.findUnique.mockResolvedValue({ id: 'assign-1', status: 'Sent' });
-      await expect(service.start('actor-1', 'assign-1')).rejects.toThrow(BadRequestException);
+      mockPrismaService.assignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Sent',
+      });
+      await expect(service.start('actor-1', 'assign-1')).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should start assignment and set status In Progress', async () => {
@@ -389,7 +470,10 @@ describe('AssignmentsService', () => {
         emergencyRequest: { id: 'e-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'In Progress' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'In Progress',
+      });
 
       const result = await service.start('actor-1', 'assign-1');
 
@@ -404,7 +488,9 @@ describe('AssignmentsService', () => {
   describe('reject', () => {
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.reject('actor-1', 'assign-1', 'Busy')).rejects.toThrow(NotFoundException);
+      await expect(
+        service.reject('actor-1', 'assign-1', 'Busy'),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should return directly if already Rejected', async () => {
@@ -423,9 +509,16 @@ describe('AssignmentsService', () => {
         emergencyRequest: { id: 'e-req-1' },
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Rejected' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Rejected',
+      });
 
-      const result = await service.reject('actor-1', 'assign-1', 'Emergency elsewhere');
+      const result = await service.reject(
+        'actor-1',
+        'assign-1',
+        'Emergency elsewhere',
+      );
 
       expect(prisma.staff.update).toHaveBeenCalledWith({
         where: { id: 'staff-1' },
@@ -433,16 +526,27 @@ describe('AssignmentsService', () => {
       });
       expect(prisma.emergencyRequest.update).toHaveBeenCalledWith({
         where: { id: 'e-req-1' },
-        data: { status: 'Pending', assignmentId: null, isAcknowledged: false, acknowledgedAt: null },
+        data: {
+          status: 'Pending',
+          assignmentId: null,
+          isAcknowledged: false,
+          acknowledgedAt: null,
+        },
       });
-      expect(routerService.assignRequest).toHaveBeenCalledWith('e-req-1', 'emergency', 'actor-1');
+      expect(routerService.assignRequest).toHaveBeenCalledWith(
+        'e-req-1',
+        'emergency',
+        'actor-1',
+      );
       expect(result.status).toBe('Rejected');
     });
   });
 
   describe('getHistory', () => {
     it('should retrieve history logs sorted asc', async () => {
-      mockPrismaService.assignmentHistory.findMany.mockResolvedValue([{ id: 'h-1' }]);
+      mockPrismaService.assignmentHistory.findMany.mockResolvedValue([
+        { id: 'h-1' },
+      ]);
       const result = await service.getHistory('assign-1');
       expect(prisma.assignmentHistory.findMany).toHaveBeenCalledWith({
         where: { assignmentId: 'assign-1' },
@@ -455,18 +559,35 @@ describe('AssignmentsService', () => {
 
   describe('forceAssign', () => {
     it('should throw BadRequestException if no reason provided', async () => {
-      await expect(service.forceAssign('actor-1', 'assign-1', { staffId: 'staff-1', reason: '' })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.forceAssign('actor-1', 'assign-1', {
+          staffId: 'staff-1',
+          reason: '',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.forceAssign('actor-1', 'assign-1', { staffId: 'staff-1', reason: 'reason' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.forceAssign('actor-1', 'assign-1', {
+          staffId: 'staff-1',
+          reason: 'reason',
+        }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw NotFoundException if staff profile does not exist', async () => {
-      mockPrismaService.assignment.findUnique.mockResolvedValue({ id: 'assign-1' });
+      mockPrismaService.assignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+      });
       mockPrismaService.staff.findUnique.mockResolvedValue(null);
-      await expect(service.forceAssign('actor-1', 'assign-1', { staffId: 'invalid-staff', reason: 'reason' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.forceAssign('actor-1', 'assign-1', {
+          staffId: 'invalid-staff',
+          reason: 'reason',
+        }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should force re-allocation of clinician and update status', async () => {
@@ -478,9 +599,16 @@ describe('AssignmentsService', () => {
       };
       mockPrismaService.assignment.findUnique.mockResolvedValue(mockAssignment);
       mockPrismaService.staff.findUnique.mockResolvedValue({ id: 'staff-new' });
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', status: 'Sent', assignedStaffId: 'staff-new' });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        status: 'Sent',
+        assignedStaffId: 'staff-new',
+      });
 
-      const result = await service.forceAssign('actor-1', 'assign-1', { staffId: 'staff-new', reason: 'Override request' });
+      const result = await service.forceAssign('actor-1', 'assign-1', {
+        staffId: 'staff-new',
+        reason: 'Override request',
+      });
 
       expect(prisma.staff.update).toHaveBeenCalledWith({
         where: { id: 'staff-old' },
@@ -500,24 +628,51 @@ describe('AssignmentsService', () => {
 
   describe('changePriority', () => {
     it('should throw BadRequestException if reason is missing', async () => {
-      await expect(service.changePriority('actor-1', 'assign-1', { priority: 'High', reason: '' })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.changePriority('actor-1', 'assign-1', {
+          priority: 'High',
+          reason: '',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should throw NotFoundException if assignment does not exist', async () => {
       mockPrismaService.assignment.findUnique.mockResolvedValue(null);
-      await expect(service.changePriority('actor-1', 'assign-1', { priority: 'High', reason: 'ok' })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.changePriority('actor-1', 'assign-1', {
+          priority: 'High',
+          reason: 'ok',
+        }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if priority is invalid', async () => {
-      mockPrismaService.assignment.findUnique.mockResolvedValue({ id: 'assign-1' });
-      await expect(service.changePriority('actor-1', 'assign-1', { priority: 'INVALID_PRIO', reason: 'ok' })).rejects.toThrow(BadRequestException);
+      mockPrismaService.assignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+      });
+      await expect(
+        service.changePriority('actor-1', 'assign-1', {
+          priority: 'INVALID_PRIO',
+          reason: 'ok',
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should normalize and update priority', async () => {
-      mockPrismaService.assignment.findUnique.mockResolvedValue({ id: 'assign-1', priority: 'Urgent', status: 'Sent' });
-      mockPrismaService.assignment.update.mockResolvedValue({ id: 'assign-1', priority: 'Critical' });
+      mockPrismaService.assignment.findUnique.mockResolvedValue({
+        id: 'assign-1',
+        priority: 'Urgent',
+        status: 'Sent',
+      });
+      mockPrismaService.assignment.update.mockResolvedValue({
+        id: 'assign-1',
+        priority: 'Critical',
+      });
 
-      const result = await service.changePriority('actor-1', 'assign-1', { priority: 'critical', reason: 'High priority upgrade' });
+      const result = await service.changePriority('actor-1', 'assign-1', {
+        priority: 'critical',
+        reason: 'High priority upgrade',
+      });
 
       expect(prisma.assignment.update).toHaveBeenCalledWith({
         where: { id: 'assign-1' },

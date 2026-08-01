@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  OnModuleDestroy,
+  Logger,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from './notification.service';
 
@@ -13,7 +18,9 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    this.logger.log('Shift Reminder Worker initialized. Sweeping every 30 seconds.');
+    this.logger.log(
+      'Shift Reminder Worker initialized. Sweeping every 30 seconds.',
+    );
     this.intervalId = setInterval(() => this.sweepShiftReminders(), 30000);
   }
 
@@ -23,7 +30,11 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async isNotificationSent(userId: string, type: string, shiftId: string): Promise<boolean> {
+  private async isNotificationSent(
+    userId: string,
+    type: string,
+    shiftId: string,
+  ): Promise<boolean> {
     const count = await this.prisma.notification.count({
       where: {
         userId,
@@ -65,7 +76,10 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
         if (!staff || !staff.userId) continue;
 
         // Get time portion (TIME field in Postgres is represented as Date in JS)
-        const timePart = staffShift.startTime || staffShift.shift?.startTime || staffShift.shiftTemplate?.startTime;
+        const timePart =
+          staffShift.startTime ||
+          staffShift.shift?.startTime ||
+          staffShift.shiftTemplate?.startTime;
         if (!timePart) continue;
 
         // Combine shiftDate and startTime to get absolute start time
@@ -78,10 +92,19 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
         const timeDiff = shiftStart.getTime() - now.getTime();
 
         // 1. 12 Hours Reminder (Within a 15-minute margin)
-        if (timeDiff > 0 && Math.abs(timeDiff - 12 * 60 * 60 * 1000) <= 7.5 * 60 * 1000) {
-          const sent = await this.isNotificationSent(staff.userId, 'SHIFT_REMINDER_12H', staffShift.id);
+        if (
+          timeDiff > 0 &&
+          Math.abs(timeDiff - 12 * 60 * 60 * 1000) <= 7.5 * 60 * 1000
+        ) {
+          const sent = await this.isNotificationSent(
+            staff.userId,
+            'SHIFT_REMINDER_12H',
+            staffShift.id,
+          );
           if (!sent) {
-            this.logger.log(`Dispatching 12-hour shift reminder to user: ${staff.userId}`);
+            this.logger.log(
+              `Dispatching 12-hour shift reminder to user: ${staff.userId}`,
+            );
             await this.notificationService.queueAlert(
               'ntf019', // Shift Assigned template key (Medium priority)
               staff.userId,
@@ -93,10 +116,19 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
         }
 
         // 2. 1 Hour Reminder (Within a 5-minute margin)
-        if (timeDiff > 0 && Math.abs(timeDiff - 1 * 60 * 60 * 1000) <= 2.5 * 60 * 1000) {
-          const sent = await this.isNotificationSent(staff.userId, 'SHIFT_REMINDER_1H', staffShift.id);
+        if (
+          timeDiff > 0 &&
+          Math.abs(timeDiff - 1 * 60 * 60 * 1000) <= 2.5 * 60 * 1000
+        ) {
+          const sent = await this.isNotificationSent(
+            staff.userId,
+            'SHIFT_REMINDER_1H',
+            staffShift.id,
+          );
           if (!sent) {
-            this.logger.log(`Dispatching 1-hour shift reminder to user: ${staff.userId}`);
+            this.logger.log(
+              `Dispatching 1-hour shift reminder to user: ${staff.userId}`,
+            );
             await this.notificationService.queueAlert(
               'ntf019',
               staff.userId,
@@ -108,10 +140,19 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
         }
 
         // 3. 15 Minutes Reminder (Within a 3-minute margin)
-        if (timeDiff > 0 && Math.abs(timeDiff - 15 * 60 * 1000) <= 1.5 * 60 * 1000) {
-          const sent = await this.isNotificationSent(staff.userId, 'SHIFT_REMINDER_15M', staffShift.id);
+        if (
+          timeDiff > 0 &&
+          Math.abs(timeDiff - 15 * 60 * 1000) <= 1.5 * 60 * 1000
+        ) {
+          const sent = await this.isNotificationSent(
+            staff.userId,
+            'SHIFT_REMINDER_15M',
+            staffShift.id,
+          );
           if (!sent) {
-            this.logger.log(`Dispatching 15-minute shift reminder to user: ${staff.userId}`);
+            this.logger.log(
+              `Dispatching 15-minute shift reminder to user: ${staff.userId}`,
+            );
             await this.notificationService.queueAlert(
               'ntf019',
               staff.userId,
@@ -123,7 +164,10 @@ export class ShiftReminderWorker implements OnModuleInit, OnModuleDestroy {
         }
       }
     } catch (err: any) {
-      this.logger.error(`Error sweeping shift reminders: ${err.message || err}`, err.stack);
+      this.logger.error(
+        `Error sweeping shift reminders: ${err.message || err}`,
+        err.stack,
+      );
     }
   }
 }

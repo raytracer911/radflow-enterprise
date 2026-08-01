@@ -33,7 +33,10 @@ describe('PermissionGuard', () => {
         { provide: Reflector, useValue: mockReflector },
         { provide: AppLogger, useValue: mockLogger },
         { provide: AuditService, useValue: mockAuditService },
-        { provide: PrismaService, useValue: { user: { findUnique: jest.fn() } } },
+        {
+          provide: PrismaService,
+          useValue: { user: { findUnique: jest.fn() } },
+        },
         {
           provide: 'REDIS_CLIENT',
           useValue: {
@@ -99,7 +102,9 @@ describe('PermissionGuard', () => {
 
     const context = createMockContext(request);
 
-    await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(mockLogger.security).toHaveBeenCalledWith(
       expect.stringContaining('PERMISSION_VIOLATION'),
       'PermissionGuard',
@@ -132,7 +137,9 @@ describe('PermissionGuard', () => {
 
     const context = createMockContext(request);
 
-    await expect(guard.canActivate(context)).rejects.toThrow(ForbiddenException);
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      ForbiddenException,
+    );
     expect(mockLogger.security).toHaveBeenCalledWith(
       expect.stringContaining('PERMISSION_VIOLATION'),
       'PermissionGuard',

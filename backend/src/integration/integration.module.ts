@@ -6,10 +6,7 @@ import { ConfigModule } from '../config/config.module';
 import { RouterModule } from '../router/router.module';
 
 @Module({
-  imports: [
-    ConfigModule,
-    forwardRef(() => RouterModule),
-  ],
+  imports: [ConfigModule, forwardRef(() => RouterModule)],
   controllers: [IntegrationsController],
   providers: [IntegrationService, Hl7IntegrationService],
   exports: [IntegrationService, Hl7IntegrationService],

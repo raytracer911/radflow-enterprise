@@ -56,24 +56,58 @@ export class KpiEngineService {
       }
     } else if (query.preset === 'previous-month') {
       aggregateType = 'Monthly';
-      startDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0));
-      endDate = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999));
+      startDate = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0),
+      );
+      endDate = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999),
+      );
 
       if (query.compare !== false) {
-        compareStartDate = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth() - 1, 1, 0, 0, 0, 0));
-        compareEndDate = new Date(Date.UTC(startDate.getUTCFullYear(), startDate.getUTCMonth(), 0, 23, 59, 59, 999));
+        compareStartDate = new Date(
+          Date.UTC(
+            startDate.getUTCFullYear(),
+            startDate.getUTCMonth() - 1,
+            1,
+            0,
+            0,
+            0,
+            0,
+          ),
+        );
+        compareEndDate = new Date(
+          Date.UTC(
+            startDate.getUTCFullYear(),
+            startDate.getUTCMonth(),
+            0,
+            23,
+            59,
+            59,
+            999,
+          ),
+        );
       }
     } else if (query.preset === 'previous-year') {
       aggregateType = 'Yearly';
-      startDate = new Date(Date.UTC(now.getUTCFullYear() - 1, 0, 1, 0, 0, 0, 0));
-      endDate = new Date(Date.UTC(now.getUTCFullYear() - 1, 11, 31, 23, 59, 59, 999));
+      startDate = new Date(
+        Date.UTC(now.getUTCFullYear() - 1, 0, 1, 0, 0, 0, 0),
+      );
+      endDate = new Date(
+        Date.UTC(now.getUTCFullYear() - 1, 11, 31, 23, 59, 59, 999),
+      );
 
       if (query.compare !== false) {
-        compareStartDate = new Date(Date.UTC(startDate.getUTCFullYear() - 1, 0, 1, 0, 0, 0, 0));
-        compareEndDate = new Date(Date.UTC(startDate.getUTCFullYear() - 1, 11, 31, 23, 59, 59, 999));
+        compareStartDate = new Date(
+          Date.UTC(startDate.getUTCFullYear() - 1, 0, 1, 0, 0, 0, 0),
+        );
+        compareEndDate = new Date(
+          Date.UTC(startDate.getUTCFullYear() - 1, 11, 31, 23, 59, 59, 999),
+        );
       }
     } else {
-      startDate = query.startDate ? new Date(query.startDate) : new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      startDate = query.startDate
+        ? new Date(query.startDate)
+        : new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
       endDate = query.endDate ? new Date(query.endDate) : new Date(now);
 
       if (query.compare) {
@@ -83,7 +117,13 @@ export class KpiEngineService {
       }
     }
 
-    return { startDate, endDate, compareStartDate, compareEndDate, aggregateType };
+    return {
+      startDate,
+      endDate,
+      compareStartDate,
+      compareEndDate,
+      aggregateType,
+    };
   }
 
   async calculateKpis(user: any, query: KpiQueryDto) {
@@ -95,42 +135,81 @@ export class KpiEngineService {
         where: { userId: user.userId || user.sub },
       });
       if (!staff || !staff.departmentId) {
-        throw new ForbiddenException('Access denied: No department assigned to your staff profile');
+        throw new ForbiddenException(
+          'Access denied: No department assigned to your staff profile',
+        );
       }
 
       if (departmentId && departmentId !== staff.departmentId) {
-        throw new ForbiddenException('Access denied: Cannot query outside assigned department domain');
+        throw new ForbiddenException(
+          'Access denied: Cannot query outside assigned department domain',
+        );
       }
       departmentId = staff.departmentId;
     }
 
-    const { startDate, endDate, compareStartDate, compareEndDate, aggregateType } = this.resolveDateRange(query);
+    const {
+      startDate,
+      endDate,
+      compareStartDate,
+      compareEndDate,
+      aggregateType,
+    } = this.resolveDateRange(query);
 
     let currentMetrics: any;
     if (aggregateType) {
-      currentMetrics = await this.getMetricsFromAggregateOrScan(startDate, endDate, aggregateType, departmentId);
+      currentMetrics = await this.getMetricsFromAggregateOrScan(
+        startDate,
+        endDate,
+        aggregateType,
+        departmentId,
+      );
     } else {
-      currentMetrics = await this.getMetricsForRange(startDate, endDate, departmentId);
+      currentMetrics = await this.getMetricsForRange(
+        startDate,
+        endDate,
+        departmentId,
+      );
     }
 
     let previousMetrics: any = null;
     if (compareStartDate && compareEndDate) {
       if (aggregateType) {
-        previousMetrics = await this.getMetricsFromAggregateOrScan(compareStartDate, compareEndDate, aggregateType, departmentId);
+        previousMetrics = await this.getMetricsFromAggregateOrScan(
+          compareStartDate,
+          compareEndDate,
+          aggregateType,
+          departmentId,
+        );
       } else {
-        previousMetrics = await this.getMetricsForRange(compareStartDate, compareEndDate, departmentId);
+        previousMetrics = await this.getMetricsForRange(
+          compareStartDate,
+          compareEndDate,
+          departmentId,
+        );
       }
     }
 
     return this.formatMetricsResponse(currentMetrics, previousMetrics);
   }
 
-  private async getMetricsFromAggregateOrScan(startDate: Date, endDate: Date, type: string, departmentId?: string) {
+  private async getMetricsFromAggregateOrScan(
+    startDate: Date,
+    endDate: Date,
+    type: string,
+    departmentId?: string,
+  ) {
     const existing = await this.prisma.analyticsAggregate.findFirst({
       where: {
         aggregateType: type,
-        periodStart: { gte: new Date(startDate.getTime() - 1000), lte: new Date(startDate.getTime() + 1000) },
-        periodEnd: { gte: new Date(endDate.getTime() - 1000), lte: new Date(endDate.getTime() + 1000) },
+        periodStart: {
+          gte: new Date(startDate.getTime() - 1000),
+          lte: new Date(startDate.getTime() + 1000),
+        },
+        periodEnd: {
+          gte: new Date(endDate.getTime() - 1000),
+          lte: new Date(endDate.getTime() + 1000),
+        },
         departmentId: departmentId || null,
       },
     });
@@ -174,12 +253,22 @@ export class KpiEngineService {
     }
 
     // Fallback to deep scan and compile in background
-    const metrics = await this.getMetricsForRange(startDate, endDate, departmentId);
-    this.compileSnapshot(startDate, endDate, type, departmentId).catch(() => {});
+    const metrics = await this.getMetricsForRange(
+      startDate,
+      endDate,
+      departmentId,
+    );
+    this.compileSnapshot(startDate, endDate, type, departmentId).catch(
+      () => {},
+    );
     return metrics;
   }
 
-  async getMetricsForRange(startDate: Date, endDate: Date, departmentId?: string) {
+  async getMetricsForRange(
+    startDate: Date,
+    endDate: Date,
+    departmentId?: string,
+  ) {
     const whereStaff: any = {};
     const whereStaffShift: any = {
       shiftDate: { gte: startDate, lte: endDate },
@@ -212,7 +301,9 @@ export class KpiEngineService {
 
     // 1. Workforce metrics
     const totalStaff = await this.prisma.staff.count({ where: whereStaff });
-    const activeStaff = await this.prisma.staff.count({ where: { ...whereStaff, status: 'Active' } });
+    const activeStaff = await this.prisma.staff.count({
+      where: { ...whereStaff, status: 'Active' },
+    });
     const onLeaveStaff = await this.prisma.staff.count({
       where: {
         ...whereStaff,
@@ -226,14 +317,20 @@ export class KpiEngineService {
       },
     });
 
-    const totalShifts = await this.prisma.staffShift.count({ where: whereStaffShift });
+    const totalShifts = await this.prisma.staffShift.count({
+      where: whereStaffShift,
+    });
     const publishedShifts = await this.prisma.staffShift.count({
       where: { ...whereStaffShift, status: 'Published' },
     });
-    const shiftCompliance = totalShifts > 0 ? (publishedShifts / totalShifts) * 100 : 0;
+    const shiftCompliance =
+      totalShifts > 0 ? (publishedShifts / totalShifts) * 100 : 0;
 
-    const assignmentsCreated = await this.prisma.assignment.count({ where: whereAssignment });
-    const assignmentLoad = activeStaff > 0 ? assignmentsCreated / activeStaff : 0;
+    const assignmentsCreated = await this.prisma.assignment.count({
+      where: whereAssignment,
+    });
+    const assignmentLoad =
+      activeStaff > 0 ? assignmentsCreated / activeStaff : 0;
 
     // 2. Assignment metrics
     const assignmentsAccepted = await this.prisma.assignment.count({
@@ -245,10 +342,15 @@ export class KpiEngineService {
     const assignmentsCompleted = await this.prisma.assignment.count({
       where: { ...whereAssignment, status: 'Completed' },
     });
-    const assignmentSuccessRate = assignmentsCreated > 0 ? (assignmentsCompleted / assignmentsCreated) * 100 : 0;
+    const assignmentSuccessRate =
+      assignmentsCreated > 0
+        ? (assignmentsCompleted / assignmentsCreated) * 100
+        : 0;
 
     // 3. Emergency metrics
-    const emergencyTotalCount = await this.prisma.emergencyRequest.count({ where: whereEmergency });
+    const emergencyTotalCount = await this.prisma.emergencyRequest.count({
+      where: whereEmergency,
+    });
 
     const responseTimeData = await this.prisma.emergencyRequest.findMany({
       where: {
@@ -263,21 +365,25 @@ export class KpiEngineService {
     let totalResponseTimeMs = 0;
     responseTimeData.forEach((req) => {
       if (req.acknowledgedAt) {
-        totalResponseTimeMs += req.acknowledgedAt.getTime() - req.createdAt.getTime();
+        totalResponseTimeMs +=
+          req.acknowledgedAt.getTime() - req.createdAt.getTime();
       }
     });
-    const emergencyAvgResponseTime = responseTimeData.length > 0 ? (totalResponseTimeMs / responseTimeData.length) / 1000 : 0;
+    const emergencyAvgResponseTime =
+      responseTimeData.length > 0
+        ? totalResponseTimeMs / responseTimeData.length / 1000
+        : 0;
 
     const escalatedEmergencies = await this.prisma.emergencyRequest.count({
       where: {
         ...whereEmergency,
-        OR: [
-          { isEscalated: true },
-          { escalatedAt: { not: null } },
-        ],
+        OR: [{ isEscalated: true }, { escalatedAt: { not: null } }],
       },
     });
-    const emergencyEscalationRate = emergencyTotalCount > 0 ? (escalatedEmergencies / emergencyTotalCount) * 100 : 0;
+    const emergencyEscalationRate =
+      emergencyTotalCount > 0
+        ? (escalatedEmergencies / emergencyTotalCount) * 100
+        : 0;
 
     const completionTimeData = await this.prisma.emergencyRequest.findMany({
       where: {
@@ -299,13 +405,19 @@ export class KpiEngineService {
     let totalCompletionTimeMs = 0;
     completionTimeData.forEach((req) => {
       if (req.assignment?.completedAt) {
-        totalCompletionTimeMs += req.assignment.completedAt.getTime() - req.createdAt.getTime();
+        totalCompletionTimeMs +=
+          req.assignment.completedAt.getTime() - req.createdAt.getTime();
       }
     });
-    const emergencyAvgCompletionTime = completionTimeData.length > 0 ? (totalCompletionTimeMs / completionTimeData.length) / 1000 : 0;
+    const emergencyAvgCompletionTime =
+      completionTimeData.length > 0
+        ? totalCompletionTimeMs / completionTimeData.length / 1000
+        : 0;
 
     // 4. Theatre & C-Arm metrics
-    const theatreCasesScheduled = await this.prisma.theatreRequest.count({ where: whereTheatre });
+    const theatreCasesScheduled = await this.prisma.theatreRequest.count({
+      where: whereTheatre,
+    });
     const theatreDelayedProcedures = await this.prisma.theatreRequest.count({
       where: {
         ...whereTheatre,
@@ -326,7 +438,10 @@ export class KpiEngineService {
         status: { in: ['In Progress', 'Processing', 'Completed'] },
       },
     });
-    const theatreUtilizationPercentage = theatreCasesScheduled > 0 ? (activeOrCompletedTheatre / theatreCasesScheduled) * 100 : 0;
+    const theatreUtilizationPercentage =
+      theatreCasesScheduled > 0
+        ? (activeOrCompletedTheatre / theatreCasesScheduled) * 100
+        : 0;
 
     const whereCarm: any = {
       scheduledDatetime: { gte: startDate, lte: endDate },
@@ -334,7 +449,9 @@ export class KpiEngineService {
     if (departmentId) {
       whereCarm.theatreRequest = { assignment: { staff: { departmentId } } };
     }
-    const carmTotalCount = await this.prisma.cArmRequest.count({ where: whereCarm });
+    const carmTotalCount = await this.prisma.cArmRequest.count({
+      where: whereCarm,
+    });
     const activeOrCompletedCarm = await this.prisma.cArmRequest.count({
       where: {
         ...whereCarm,
@@ -344,13 +461,16 @@ export class KpiEngineService {
         ],
       },
     });
-    const carmUtilizationPercentage = carmTotalCount > 0 ? (activeOrCompletedCarm / carmTotalCount) * 100 : 0;
+    const carmUtilizationPercentage =
+      carmTotalCount > 0 ? (activeOrCompletedCarm / carmTotalCount) * 100 : 0;
 
     // 5. Security metrics
     const notificationsDelivered = await this.prisma.notification.count({
       where: {
         ...whereNotification,
-        status: { in: ['Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Escalated'] },
+        status: {
+          in: ['Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Escalated'],
+        },
       },
     });
     const userLogins = await this.prisma.auditLog.count({
@@ -409,8 +529,17 @@ export class KpiEngineService {
     };
   }
 
-  async compileSnapshot(periodStart: Date, periodEnd: Date, type: string, departmentId?: string) {
-    const metrics = await this.getMetricsForRange(periodStart, periodEnd, departmentId);
+  async compileSnapshot(
+    periodStart: Date,
+    periodEnd: Date,
+    type: string,
+    departmentId?: string,
+  ) {
+    const metrics = await this.getMetricsForRange(
+      periodStart,
+      periodEnd,
+      departmentId,
+    );
 
     const whereClause: any = {
       aggregateType: type,
@@ -445,7 +574,8 @@ export class KpiEngineService {
       theatreCasesScheduled: metrics.theatre.theatreCasesScheduled,
       theatreDelayedProcedures: metrics.theatre.theatreDelayedProcedures,
       theatreCancelledProcedures: metrics.theatre.theatreCancelledProcedures,
-      theatreUtilizationPercentage: metrics.theatre.theatreUtilizationPercentage,
+      theatreUtilizationPercentage:
+        metrics.theatre.theatreUtilizationPercentage,
       carmUtilizationPercentage: metrics.theatre.carmUtilizationPercentage,
 
       notificationsDelivered: metrics.security.notificationsDelivered,
@@ -473,7 +603,12 @@ export class KpiEngineService {
   private formatMetricsResponse(current: any, previous: any | null) {
     const buildValue = (curr: number, prev?: number) => {
       if (prev === undefined || prev === null) {
-        return { current: curr, previous: null, delta: null, percentageDelta: null };
+        return {
+          current: curr,
+          previous: null,
+          delta: null,
+          percentageDelta: null,
+        };
       }
       const delta = curr - prev;
       const percentageDelta = prev > 0 ? (delta / prev) * 100 : 0;
@@ -491,37 +626,106 @@ export class KpiEngineService {
 
     return {
       workforce: {
-        totalStaff: buildValue(current.workforce.totalStaff, getPrevValue('workforce', 'totalStaff')),
-        activeStaff: buildValue(current.workforce.activeStaff, getPrevValue('workforce', 'activeStaff')),
-        onLeaveStaff: buildValue(current.workforce.onLeaveStaff, getPrevValue('workforce', 'onLeaveStaff')),
-        shiftCompliance: buildValue(current.workforce.shiftCompliance, getPrevValue('workforce', 'shiftCompliance')),
-        assignmentLoad: buildValue(current.workforce.assignmentLoad, getPrevValue('workforce', 'assignmentLoad')),
+        totalStaff: buildValue(
+          current.workforce.totalStaff,
+          getPrevValue('workforce', 'totalStaff'),
+        ),
+        activeStaff: buildValue(
+          current.workforce.activeStaff,
+          getPrevValue('workforce', 'activeStaff'),
+        ),
+        onLeaveStaff: buildValue(
+          current.workforce.onLeaveStaff,
+          getPrevValue('workforce', 'onLeaveStaff'),
+        ),
+        shiftCompliance: buildValue(
+          current.workforce.shiftCompliance,
+          getPrevValue('workforce', 'shiftCompliance'),
+        ),
+        assignmentLoad: buildValue(
+          current.workforce.assignmentLoad,
+          getPrevValue('workforce', 'assignmentLoad'),
+        ),
       },
       assignment: {
-        assignmentsCreated: buildValue(current.assignment.assignmentsCreated, getPrevValue('assignment', 'assignmentsCreated')),
-        assignmentsAccepted: buildValue(current.assignment.assignmentsAccepted, getPrevValue('assignment', 'assignmentsAccepted')),
-        assignmentsRejected: buildValue(current.assignment.assignmentsRejected, getPrevValue('assignment', 'assignmentsRejected')),
-        assignmentsCompleted: buildValue(current.assignment.assignmentsCompleted, getPrevValue('assignment', 'assignmentsCompleted')),
-        assignmentSuccessRate: buildValue(current.assignment.assignmentSuccessRate, getPrevValue('assignment', 'assignmentSuccessRate')),
+        assignmentsCreated: buildValue(
+          current.assignment.assignmentsCreated,
+          getPrevValue('assignment', 'assignmentsCreated'),
+        ),
+        assignmentsAccepted: buildValue(
+          current.assignment.assignmentsAccepted,
+          getPrevValue('assignment', 'assignmentsAccepted'),
+        ),
+        assignmentsRejected: buildValue(
+          current.assignment.assignmentsRejected,
+          getPrevValue('assignment', 'assignmentsRejected'),
+        ),
+        assignmentsCompleted: buildValue(
+          current.assignment.assignmentsCompleted,
+          getPrevValue('assignment', 'assignmentsCompleted'),
+        ),
+        assignmentSuccessRate: buildValue(
+          current.assignment.assignmentSuccessRate,
+          getPrevValue('assignment', 'assignmentSuccessRate'),
+        ),
       },
       emergency: {
-        emergencyTotalCount: buildValue(current.emergency.emergencyTotalCount, getPrevValue('emergency', 'emergencyTotalCount')),
-        emergencyAvgResponseTime: buildValue(current.emergency.emergencyAvgResponseTime, getPrevValue('emergency', 'emergencyAvgResponseTime')),
-        emergencyEscalationRate: buildValue(current.emergency.emergencyEscalationRate, getPrevValue('emergency', 'emergencyEscalationRate')),
-        emergencyAvgCompletionTime: buildValue(current.emergency.emergencyAvgCompletionTime, getPrevValue('emergency', 'emergencyAvgCompletionTime')),
+        emergencyTotalCount: buildValue(
+          current.emergency.emergencyTotalCount,
+          getPrevValue('emergency', 'emergencyTotalCount'),
+        ),
+        emergencyAvgResponseTime: buildValue(
+          current.emergency.emergencyAvgResponseTime,
+          getPrevValue('emergency', 'emergencyAvgResponseTime'),
+        ),
+        emergencyEscalationRate: buildValue(
+          current.emergency.emergencyEscalationRate,
+          getPrevValue('emergency', 'emergencyEscalationRate'),
+        ),
+        emergencyAvgCompletionTime: buildValue(
+          current.emergency.emergencyAvgCompletionTime,
+          getPrevValue('emergency', 'emergencyAvgCompletionTime'),
+        ),
       },
       theatre: {
-        theatreCasesScheduled: buildValue(current.theatre.theatreCasesScheduled, getPrevValue('theatre', 'theatreCasesScheduled')),
-        theatreDelayedProcedures: buildValue(current.theatre.theatreDelayedProcedures, getPrevValue('theatre', 'theatreDelayedProcedures')),
-        theatreCancelledProcedures: buildValue(current.theatre.theatreCancelledProcedures, getPrevValue('theatre', 'theatreCancelledProcedures')),
-        theatreUtilizationPercentage: buildValue(current.theatre.theatreUtilizationPercentage, getPrevValue('theatre', 'theatreUtilizationPercentage')),
-        carmUtilizationPercentage: buildValue(current.theatre.carmUtilizationPercentage, getPrevValue('theatre', 'carmUtilizationPercentage')),
+        theatreCasesScheduled: buildValue(
+          current.theatre.theatreCasesScheduled,
+          getPrevValue('theatre', 'theatreCasesScheduled'),
+        ),
+        theatreDelayedProcedures: buildValue(
+          current.theatre.theatreDelayedProcedures,
+          getPrevValue('theatre', 'theatreDelayedProcedures'),
+        ),
+        theatreCancelledProcedures: buildValue(
+          current.theatre.theatreCancelledProcedures,
+          getPrevValue('theatre', 'theatreCancelledProcedures'),
+        ),
+        theatreUtilizationPercentage: buildValue(
+          current.theatre.theatreUtilizationPercentage,
+          getPrevValue('theatre', 'theatreUtilizationPercentage'),
+        ),
+        carmUtilizationPercentage: buildValue(
+          current.theatre.carmUtilizationPercentage,
+          getPrevValue('theatre', 'carmUtilizationPercentage'),
+        ),
       },
       security: {
-        notificationsDelivered: buildValue(current.security.notificationsDelivered, getPrevValue('security', 'notificationsDelivered')),
-        userLogins: buildValue(current.security.userLogins, getPrevValue('security', 'userLogins')),
-        failedLogins: buildValue(current.security.failedLogins, getPrevValue('security', 'failedLogins')),
-        permissionViolations: buildValue(current.security.permissionViolations, getPrevValue('security', 'permissionViolations')),
+        notificationsDelivered: buildValue(
+          current.security.notificationsDelivered,
+          getPrevValue('security', 'notificationsDelivered'),
+        ),
+        userLogins: buildValue(
+          current.security.userLogins,
+          getPrevValue('security', 'userLogins'),
+        ),
+        failedLogins: buildValue(
+          current.security.failedLogins,
+          getPrevValue('security', 'failedLogins'),
+        ),
+        permissionViolations: buildValue(
+          current.security.permissionViolations,
+          getPrevValue('security', 'permissionViolations'),
+        ),
       },
     };
   }

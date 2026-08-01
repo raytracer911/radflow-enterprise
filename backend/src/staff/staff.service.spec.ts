@@ -1,7 +1,11 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { StaffService } from './staff.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 
 describe('StaffService', () => {
   let service: StaffService;
@@ -69,38 +73,65 @@ describe('StaffService', () => {
 
     it('should throw NotFoundException if not found', async () => {
       mockPrismaService.staff.findUnique.mockResolvedValue(null);
-      await expect(service.findOne('invalid-uuid')).rejects.toThrow(NotFoundException);
+      await expect(service.findOne('invalid-uuid')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 
   describe('create', () => {
     it('should create staff successfully', async () => {
-      mockPrismaService.department.findFirst.mockResolvedValue({ id: 'radiology-uuid', name: 'Radiology' });
-      mockPrismaService.staff.create.mockResolvedValue({ id: 'new-uuid', firstName: 'John' });
+      mockPrismaService.department.findFirst.mockResolvedValue({
+        id: 'radiology-uuid',
+        name: 'Radiology',
+      });
+      mockPrismaService.staff.create.mockResolvedValue({
+        id: 'new-uuid',
+        firstName: 'John',
+      });
 
-      const result = await service.create({ firstName: 'John', lastName: 'Smith' });
+      const result = await service.create({
+        firstName: 'John',
+        lastName: 'Smith',
+      });
       expect(prisma.staff.create).toHaveBeenCalled();
       expect(result.id).toBe('new-uuid');
     });
 
     it('should throw BadRequestException if user ID does not exist', async () => {
       mockPrismaService.user.findUnique.mockResolvedValue(null);
-      await expect(service.create({ userId: 'missing-user' })).rejects.toThrow(BadRequestException);
+      await expect(service.create({ userId: 'missing-user' })).rejects.toThrow(
+        BadRequestException,
+      );
     });
 
     it('should throw ConflictException if user ID is already associated', async () => {
-      mockPrismaService.user.findUnique.mockResolvedValue({ id: 'exists-user' });
-      mockPrismaService.staff.findUnique.mockResolvedValue({ id: 'existing-staff-uuid' });
-      await expect(service.create({ userId: 'exists-user' })).rejects.toThrow(ConflictException);
+      mockPrismaService.user.findUnique.mockResolvedValue({
+        id: 'exists-user',
+      });
+      mockPrismaService.staff.findUnique.mockResolvedValue({
+        id: 'existing-staff-uuid',
+      });
+      await expect(service.create({ userId: 'exists-user' })).rejects.toThrow(
+        ConflictException,
+      );
     });
   });
 
   describe('update', () => {
     it('should update staff details', async () => {
-      mockPrismaService.staff.findUnique.mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane' });
-      mockPrismaService.staff.update.mockResolvedValue({ id: 'staff-uuid', firstName: 'JaneUpdated' });
+      mockPrismaService.staff.findUnique.mockResolvedValue({
+        id: 'staff-uuid',
+        firstName: 'Jane',
+      });
+      mockPrismaService.staff.update.mockResolvedValue({
+        id: 'staff-uuid',
+        firstName: 'JaneUpdated',
+      });
 
-      const result = await service.update('staff-uuid', { firstName: 'JaneUpdated' });
+      const result = await service.update('staff-uuid', {
+        firstName: 'JaneUpdated',
+      });
       expect(prisma.staff.update).toHaveBeenCalled();
       expect(result.firstName).toBe('JaneUpdated');
     });
@@ -108,8 +139,14 @@ describe('StaffService', () => {
 
   describe('softDelete', () => {
     it('should toggle isActive to false and return updated record', async () => {
-      mockPrismaService.staff.findUnique.mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane' });
-      mockPrismaService.staff.update.mockResolvedValue({ id: 'staff-uuid', isActive: false });
+      mockPrismaService.staff.findUnique.mockResolvedValue({
+        id: 'staff-uuid',
+        firstName: 'Jane',
+      });
+      mockPrismaService.staff.update.mockResolvedValue({
+        id: 'staff-uuid',
+        isActive: false,
+      });
 
       const result = await service.softDelete('staff-uuid');
       expect(prisma.staff.update).toHaveBeenCalledWith({
@@ -130,7 +167,9 @@ describe('StaffService', () => {
 
   describe('getDepartments', () => {
     it('should return list of departments', async () => {
-      mockPrismaService.department.findMany.mockResolvedValue([{ id: 'dept-1' }]);
+      mockPrismaService.department.findMany.mockResolvedValue([
+        { id: 'dept-1' },
+      ]);
       const result = await service.getDepartments();
       expect(prisma.department.findMany).toHaveBeenCalled();
       expect(result).toEqual([{ id: 'dept-1' }]);

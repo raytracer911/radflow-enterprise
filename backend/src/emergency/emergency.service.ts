@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { RouterService } from '../router/router.service';
 import { IntegrationService } from '../integration/integration.service';
@@ -33,19 +37,21 @@ export class EmergencyService {
     if (cur === next) return; // Allow duplicate status transitions as no-ops
 
     const VALID_TRANSITIONS: Record<string, string[]> = {
-      'Created': ['Assigned', 'Cancelled'],
-      'Assigned': ['Accepted', 'Created', 'Cancelled', 'Escalated'],
-      'Accepted': ['In Progress', 'Cancelled', 'Escalated'],
+      Created: ['Assigned', 'Cancelled'],
+      Assigned: ['Accepted', 'Created', 'Cancelled', 'Escalated'],
+      Accepted: ['In Progress', 'Cancelled', 'Escalated'],
       'In Progress': ['Completed', 'Cancelled'],
-      'Completed': ['Closed'],
-      'Escalated': ['Assigned', 'Created', 'Cancelled'],
-      'Closed': [],
-      'Cancelled': []
+      Completed: ['Closed'],
+      Escalated: ['Assigned', 'Created', 'Cancelled'],
+      Closed: [],
+      Cancelled: [],
     };
 
     const allowed = VALID_TRANSITIONS[cur] || [];
     if (!allowed.includes(next)) {
-      throw new BadRequestException(`Invalid state transition for emergency request from ${currentStatus} to ${newStatus}`);
+      throw new BadRequestException(
+        `Invalid state transition for emergency request from ${currentStatus} to ${newStatus}`,
+      );
     }
   }
 
@@ -124,10 +130,7 @@ export class EmergencyService {
             },
           },
         },
-        orderBy: [
-          { triagePriority: 'asc' },
-          { createdAt: 'desc' },
-        ],
+        orderBy: [{ triagePriority: 'asc' }, { createdAt: 'desc' }],
       }),
       this.prisma.emergencyRequest.count(),
     ]);
@@ -184,16 +187,40 @@ export class EmergencyService {
     // BR-002 Validation
     await validateBR002(this.prisma, {
       location: data.location,
-      priority: data.priority || (data.triagePriority === 1 ? 'Critical' : data.triagePriority === 2 ? 'High' : 'Normal') || data.urgencyLevel,
+      priority:
+        data.priority ||
+        (data.triagePriority === 1
+          ? 'Critical'
+          : data.triagePriority === 2
+            ? 'High'
+            : 'Normal') ||
+        data.urgencyLevel,
       requestingUserId: data.requestingUserId,
     });
     const patientIdentifier = data.patientIdentifier || 'UNKNOWN';
     const patientId = data.patientId || patientIdentifier;
 
-    const finalPriorityValue = data.priority || (data.triagePriority === 1 ? 'Critical' : data.triagePriority === 2 ? 'High' : 'Normal');
-    const dbPriority = finalPriorityValue === 'Critical' ? EmergencyPriority.Critical : finalPriorityValue === 'High' ? EmergencyPriority.High : EmergencyPriority.Normal;
+    const finalPriorityValue =
+      data.priority ||
+      (data.triagePriority === 1
+        ? 'Critical'
+        : data.triagePriority === 2
+          ? 'High'
+          : 'Normal');
+    const dbPriority =
+      finalPriorityValue === 'Critical'
+        ? EmergencyPriority.Critical
+        : finalPriorityValue === 'High'
+          ? EmergencyPriority.High
+          : EmergencyPriority.Normal;
 
-    const triagePriority = data.triagePriority || (dbPriority === EmergencyPriority.Critical ? 1 : dbPriority === EmergencyPriority.High ? 2 : 3);
+    const triagePriority =
+      data.triagePriority ||
+      (dbPriority === EmergencyPriority.Critical
+        ? 1
+        : dbPriority === EmergencyPriority.High
+          ? 2
+          : 3);
     const urgencyLevel = data.urgencyLevel || finalPriorityValue;
     const modality = data.requestedModality || data.modality || 'CT';
     const requestType = data.requestType || 'Diagnostic Scan';
@@ -208,10 +235,13 @@ export class EmergencyService {
           },
         },
       });
-      requestingUserId = adminUser?.id || (await this.prisma.user.findFirst())?.id;
+      requestingUserId =
+        adminUser?.id || (await this.prisma.user.findFirst())?.id;
     }
     if (!requestingUserId) {
-      throw new BadRequestException('No system users found to request this emergency case');
+      throw new BadRequestException(
+        'No system users found to request this emergency case',
+      );
     }
 
     let modalityId: string | undefined = undefined;
@@ -243,23 +273,38 @@ export class EmergencyService {
       },
     });
 
-    console.log(`[Bypass Gate] Emergency request ${newRequest.id} created (Priority: ${dbPriority}).`);
+    console.log(
+      `[Bypass Gate] Emergency request ${newRequest.id} created (Priority: ${dbPriority}).`,
+    );
 
     // 2. Bypass Rule: Immediate auto-assignment if Critical priority
     let routingResult: any = null;
     if (dbPriority === EmergencyPriority.Critical) {
-      console.log(`[Bypass Gate] Bypassing standard queues for Critical priority request ${newRequest.id}. Triggering immediate auto-route.`);
+      console.log(
+        `[Bypass Gate] Bypassing standard queues for Critical priority request ${newRequest.id}. Triggering immediate auto-route.`,
+      );
       try {
-        routingResult = await this.routerService.assignRequest(newRequest.id, 'emergency', requestingUserId);
-        console.log(`[Bypass Gate] Emergency request ${newRequest.id} successfully auto-assigned to candidate.`);
+        routingResult = await this.routerService.assignRequest(
+          newRequest.id,
+          'emergency',
+          requestingUserId,
+        );
+        console.log(
+          `[Bypass Gate] Emergency request ${newRequest.id} successfully auto-assigned to candidate.`,
+        );
       } catch (err) {
-        console.warn(`[Bypass Gate warning] Immediate routing failed: ${err instanceof Error ? err.message : String(err)}. Keeping pending.`);
+        console.warn(
+          `[Bypass Gate warning] Immediate routing failed: ${err instanceof Error ? err.message : String(err)}. Keeping pending.`,
+        );
       }
     }
 
     // 3. Sync with external RIS/HL7 systems based on administrative toggles
     await this.integrationService.syncWithRIS('emergency', newRequest);
-    await this.integrationService.dispatchHL7Event('EMERGENCY_REQUEST_CREATED', { requestId: newRequest.id, patientId: newRequest.patientId });
+    await this.integrationService.dispatchHL7Event(
+      'EMERGENCY_REQUEST_CREATED',
+      { requestId: newRequest.id, patientId: newRequest.patientId },
+    );
 
     // 4. Audit Trail
     await this.auditService.logEvent(
@@ -289,8 +334,8 @@ export class EmergencyService {
     const req = await this.prisma.emergencyRequest.findUnique({
       where: { id },
       include: {
-        assignment: true
-      }
+        assignment: true,
+      },
     });
 
     if (!req) {
@@ -354,13 +399,18 @@ export class EmergencyService {
     }
 
     // Sync HL7 acknowledgement event
-    await this.integrationService.dispatchHL7Event('EMERGENCY_REQUEST_ACKNOWLEDGED', { requestId: id });
+    await this.integrationService.dispatchHL7Event(
+      'EMERGENCY_REQUEST_ACKNOWLEDGED',
+      { requestId: id },
+    );
 
-    console.log(`[Acknowledge success] Request ${id} acknowledged by technologist.`);
+    console.log(
+      `[Acknowledge success] Request ${id} acknowledged by technologist.`,
+    );
 
     if (req.assignment) {
       const updatedAssignment = await this.prisma.assignment.findUnique({
-        where: { id: req.assignment.id }
+        where: { id: req.assignment.id },
       });
       this.gateway.broadcast('assignment_updated', updatedAssignment);
       this.gateway.broadcast('Assignment Updated', updatedAssignment);
@@ -376,8 +426,8 @@ export class EmergencyService {
     const req = await this.prisma.emergencyRequest.findUnique({
       where: { id },
       include: {
-        assignment: true
-      }
+        assignment: true,
+      },
     });
 
     if (!req) {
@@ -436,11 +486,14 @@ export class EmergencyService {
     }
 
     // Sync HL7 completed event
-    await this.integrationService.dispatchHL7Event('EMERGENCY_REQUEST_COMPLETED', { requestId: id });
+    await this.integrationService.dispatchHL7Event(
+      'EMERGENCY_REQUEST_COMPLETED',
+      { requestId: id },
+    );
 
     if (req.assignment) {
       const updatedAssignment = await this.prisma.assignment.findUnique({
-        where: { id: req.assignment.id }
+        where: { id: req.assignment.id },
       });
       this.gateway.broadcast('assignment_updated', updatedAssignment);
       this.gateway.broadcast('Assignment Updated', updatedAssignment);
@@ -453,7 +506,9 @@ export class EmergencyService {
 
   // Programmatically trigger SLA breach escalation loop
   async escalate(id: string, actorId: string | null) {
-    const req = await this.prisma.emergencyRequest.findUnique({ where: { id } });
+    const req = await this.prisma.emergencyRequest.findUnique({
+      where: { id },
+    });
     if (!req) {
       throw new NotFoundException(`Emergency request with ID ${id} not found`);
     }
@@ -501,7 +556,12 @@ export class EmergencyService {
         data: { status: 'Closed' },
       });
 
-      if (req.assignment && req.assignment.status !== 'Completed' && req.assignment.status !== 'Cancelled' && req.assignment.status !== 'Closed') {
+      if (
+        req.assignment &&
+        req.assignment.status !== 'Completed' &&
+        req.assignment.status !== 'Cancelled' &&
+        req.assignment.status !== 'Closed'
+      ) {
         await tx.assignment.update({
           where: { id: req.assignment.id },
           data: { status: 'Closed', completedAt: new Date() },
@@ -527,7 +587,7 @@ export class EmergencyService {
 
     if (req.assignment) {
       const updatedAssignment = await this.prisma.assignment.findUnique({
-        where: { id: req.assignment.id }
+        where: { id: req.assignment.id },
       });
       this.gateway.broadcast('assignment_updated', updatedAssignment);
       this.gateway.broadcast('Assignment Updated', updatedAssignment);
@@ -542,7 +602,7 @@ export class EmergencyService {
   async cancel(id: string, actorId: string | null) {
     const req = await this.prisma.emergencyRequest.findUnique({
       where: { id },
-      include: { assignment: true }
+      include: { assignment: true },
     });
     if (!req) {
       throw new NotFoundException(`Emergency request with ID ${id} not found`);
@@ -553,19 +613,24 @@ export class EmergencyService {
     const updated = await this.prisma.$transaction(async (tx) => {
       const updatedReq = await tx.emergencyRequest.update({
         where: { id },
-        data: { status: 'Cancelled' }
+        data: { status: 'Cancelled' },
       });
 
-      if (req.assignment && req.assignment.status !== 'Completed' && req.assignment.status !== 'Cancelled' && req.assignment.status !== 'Closed') {
+      if (
+        req.assignment &&
+        req.assignment.status !== 'Completed' &&
+        req.assignment.status !== 'Cancelled' &&
+        req.assignment.status !== 'Closed'
+      ) {
         await tx.assignment.update({
           where: { id: req.assignment.id },
-          data: { status: 'Cancelled' }
+          data: { status: 'Cancelled' },
         });
 
         if (req.assignment.assignedStaffId) {
           await tx.staff.update({
             where: { id: req.assignment.assignedStaffId },
-            data: { availability: 'Available' }
+            data: { availability: 'Available' },
           });
         }
       }
@@ -582,7 +647,7 @@ export class EmergencyService {
 
     if (req.assignment) {
       const updatedAssignment = await this.prisma.assignment.findUnique({
-        where: { id: req.assignment.id }
+        where: { id: req.assignment.id },
       });
       this.gateway.broadcast('assignment_updated', updatedAssignment);
       this.gateway.broadcast('Assignment Updated', updatedAssignment);
@@ -601,22 +666,32 @@ export class EmergencyService {
         where: { id: requestId },
         include: { assignment: true },
       });
-      if (req && !req.isAcknowledged && req.status !== 'Completed' && req.status !== 'Closed' && req.status !== 'Cancelled') {
-        console.warn(`[2.5m Escalation Alert] Request ${req.id} (Critical) is UNACKNOWLEDGED. Sending reminders.`);
-        
+      if (
+        req &&
+        !req.isAcknowledged &&
+        req.status !== 'Completed' &&
+        req.status !== 'Closed' &&
+        req.status !== 'Cancelled'
+      ) {
+        console.warn(
+          `[2.5m Escalation Alert] Request ${req.id} (Critical) is UNACKNOWLEDGED. Sending reminders.`,
+        );
+
         if (req.assignment?.assignedStaffId) {
           const staff = await this.prisma.staff.findUnique({
             where: { id: req.assignment.assignedStaffId },
             select: { userId: true },
           });
           if (staff?.userId) {
-            await this.notificationService.queueAlert(
-              'USER_REMINDER_LEVEL_1',
-              staff.userId,
-              'Reminder: Pending Case Assignment',
-              `Critical trauma request ${req.id} requires acknowledgment. Please respond immediately.`,
-              { parentNotificationId: req.id },
-            ).catch(() => {});
+            await this.notificationService
+              .queueAlert(
+                'USER_REMINDER_LEVEL_1',
+                staff.userId,
+                'Reminder: Pending Case Assignment',
+                `Critical trauma request ${req.id} requires acknowledgment. Please respond immediately.`,
+                { parentNotificationId: req.id },
+              )
+              .catch(() => {});
           }
         }
 
@@ -626,9 +701,17 @@ export class EmergencyService {
             where: { id: requestId },
             include: { assignment: true },
           });
-          if (reqFinal && !reqFinal.isAcknowledged && reqFinal.status !== 'Completed' && reqFinal.status !== 'Closed' && reqFinal.status !== 'Cancelled') {
-            console.error(`[5m Escalation Failure] Request ${reqFinal.id} ignored for 5m. Escalating directly to supervisor!`);
-            
+          if (
+            reqFinal &&
+            !reqFinal.isAcknowledged &&
+            reqFinal.status !== 'Completed' &&
+            reqFinal.status !== 'Closed' &&
+            reqFinal.status !== 'Cancelled'
+          ) {
+            console.error(
+              `[5m Escalation Failure] Request ${reqFinal.id} ignored for 5m. Escalating directly to supervisor!`,
+            );
+
             try {
               await this.escalate(requestId, actorId);
             } catch (e) {}
@@ -637,13 +720,19 @@ export class EmergencyService {
             if (reqFinal.assignment) {
               const staffUser = await this.prisma.staff.findUnique({
                 where: { id: reqFinal.assignment.assignedStaffId! },
-                select: { userId: true }
+                select: { userId: true },
               });
               const userId = staffUser?.userId || reqFinal.assignment.createdBy;
               try {
-                await this.routerService.reassign(reqFinal.assignment.id, userId, `SLA Breach: 5-minute response timeout`);
+                await this.routerService.reassign(
+                  reqFinal.assignment.id,
+                  userId,
+                  `SLA Breach: 5-minute response timeout`,
+                );
               } catch (err: any) {
-                console.error(`[5m Escalation Reassignment Failure]: ${err.message}`);
+                console.error(
+                  `[5m Escalation Reassignment Failure]: ${err.message}`,
+                );
               }
             }
           }
@@ -652,4 +741,3 @@ export class EmergencyService {
     }, 150000); // 150s
   }
 }
-

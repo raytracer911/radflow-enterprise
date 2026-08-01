@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
@@ -40,10 +45,7 @@ export class StaffService {
     let orderBy: any = { createdAt: 'desc' };
     if (query?.sort) {
       if (query.sort === 'full_name') {
-        orderBy = [
-          { firstName: 'asc' },
-          { lastName: 'asc' },
-        ];
+        orderBy = [{ firstName: 'asc' }, { lastName: 'asc' }];
       } else if (query.sort === 'employee_number') {
         orderBy = { employeeNumber: 'asc' };
       } else if (query.sort === 'created_at') {
@@ -131,18 +133,28 @@ export class StaffService {
 
     let departmentId = data.departmentId;
     if (!departmentId) {
-      const dept = await this.prisma.department.findFirst({ where: { name: 'Radiology' } });
+      const dept = await this.prisma.department.findFirst({
+        where: { name: 'Radiology' },
+      });
       departmentId = dept?.id || '';
     }
 
     if (data.userId) {
-      const existingUser = await this.prisma.user.findUnique({ where: { id: data.userId } });
+      const existingUser = await this.prisma.user.findUnique({
+        where: { id: data.userId },
+      });
       if (!existingUser) {
-        throw new BadRequestException(`Associated user ID ${data.userId} does not exist`);
+        throw new BadRequestException(
+          `Associated user ID ${data.userId} does not exist`,
+        );
       }
-      const existingStaff = await this.prisma.staff.findUnique({ where: { userId: data.userId } });
+      const existingStaff = await this.prisma.staff.findUnique({
+        where: { userId: data.userId },
+      });
       if (existingStaff) {
-        throw new ConflictException(`User ID ${data.userId} is already associated with another staff member`);
+        throw new ConflictException(
+          `User ID ${data.userId} is already associated with another staff member`,
+        );
       }
     }
 
@@ -183,33 +195,36 @@ export class StaffService {
     return newStaff;
   }
 
-  async update(id: string, data: {
-    firstName?: string;
-    lastName?: string;
-    fullName?: string;
-    mobileNumber?: string;
-    mobile?: string;
-    email?: string;
-    availability?: string;
-    status?: string;
-    isActive?: boolean;
-    employeeNumber?: string;
-    departmentId?: string;
-    employmentStatus?: string;
-    designation?: string;
-    departmentName?: string;
-    hireDate?: string | Date;
-  }) {
+  async update(
+    id: string,
+    data: {
+      firstName?: string;
+      lastName?: string;
+      fullName?: string;
+      mobileNumber?: string;
+      mobile?: string;
+      email?: string;
+      availability?: string;
+      status?: string;
+      isActive?: boolean;
+      employeeNumber?: string;
+      departmentId?: string;
+      employmentStatus?: string;
+      designation?: string;
+      departmentName?: string;
+      hireDate?: string | Date;
+    },
+  ) {
     await this.findOne(id);
-    
+
     const updateData: any = { ...data };
-    
+
     if (data.fullName && !data.firstName && !data.lastName) {
       const parts = data.fullName.trim().split(/\s+/);
       updateData.firstName = parts[0] || 'Unknown';
       updateData.lastName = parts.slice(1).join(' ') || 'Staff';
     }
-    
+
     if (data.mobile) {
       updateData.mobileNumber = data.mobile;
     }
@@ -236,7 +251,10 @@ export class StaffService {
   }
 
   // Soft delete rule: can never be permanently deleted
-  async softDelete(id: string, reasonStatus: 'Retired' | 'Suspended' = 'Retired') {
+  async softDelete(
+    id: string,
+    reasonStatus: 'Retired' | 'Suspended' = 'Retired',
+  ) {
     await this.findOne(id);
     return this.prisma.staff.update({
       where: { id },
@@ -264,7 +282,9 @@ export class StaffService {
       where: { id: qualificationId },
     });
     if (!qual) {
-      throw new NotFoundException(`Qualification with ID ${qualificationId} not found`);
+      throw new NotFoundException(
+        `Qualification with ID ${qualificationId} not found`,
+      );
     }
 
     return this.prisma.staffQualification.upsert({
@@ -298,7 +318,9 @@ export class StaffService {
         },
       });
     } catch (err) {
-      throw new NotFoundException(`Qualification association not found for staff ID ${staffId} and qualification ID ${qualificationId}`);
+      throw new NotFoundException(
+        `Qualification association not found for staff ID ${staffId} and qualification ID ${qualificationId}`,
+      );
     }
   }
 
@@ -308,4 +330,3 @@ export class StaffService {
     });
   }
 }
-

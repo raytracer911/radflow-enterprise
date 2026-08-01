@@ -47,7 +47,7 @@ describe('IntegrationService', () => {
       );
     });
 
-    it('should execute successfully if RIS is enabled and random doesn\'t fail', async () => {
+    it("should execute successfully if RIS is enabled and random doesn't fail", async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       jest.spyOn(Math, 'random').mockReturnValue(0.5); // bypass 10% fail
       await service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' });
@@ -61,7 +61,9 @@ describe('IntegrationService', () => {
     it('should throw InternalServerErrorException if RIS is enabled and random triggers failure', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       jest.spyOn(Math, 'random').mockReturnValue(0.01); // trigger 10% fail
-      await expect(service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' })).rejects.toThrow(InternalServerErrorException);
+      await expect(
+        service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' }),
+      ).rejects.toThrow(InternalServerErrorException);
     });
   });
 
@@ -76,7 +78,7 @@ describe('IntegrationService', () => {
       );
     });
 
-    it('should dispatch successfully if HL7 is enabled and random doesn\'t fail', async () => {
+    it("should dispatch successfully if HL7 is enabled and random doesn't fail", async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       jest.spyOn(Math, 'random').mockReturnValue(0.5);
       await service.dispatchHL7Event('ADT_A08', { payload: {} });
@@ -90,7 +92,9 @@ describe('IntegrationService', () => {
     it('should throw InternalServerErrorException if HL7 is enabled and random triggers failure', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       jest.spyOn(Math, 'random').mockReturnValue(0.01);
-      await expect(service.dispatchHL7Event('ADT_A08', { payload: {} })).rejects.toThrow(InternalServerErrorException);
+      await expect(
+        service.dispatchHL7Event('ADT_A08', { payload: {} }),
+      ).rejects.toThrow(InternalServerErrorException);
     });
   });
 });

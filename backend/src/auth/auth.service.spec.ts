@@ -5,7 +5,11 @@ import { JwtService } from '@nestjs/jwt';
 import { AuditService } from '../audit/audit.service';
 import { AppLogger } from '../logger/app-logger.service';
 import { ConfigService } from '../config/config.service';
-import { UnauthorizedException, BadRequestException, ConflictException } from '@nestjs/common';
+import {
+  UnauthorizedException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import * as bcrypt from 'bcryptjs';
 
 describe('AuthService Security Hardening', () => {
@@ -104,7 +108,9 @@ describe('AuthService Security Hardening', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       // Try logging in with wrong password
-      await expect(service.login('lockeduser', 'WrongPassword123!')).rejects.toThrow(UnauthorizedException);
+      await expect(
+        service.login('lockeduser', 'WrongPassword123!'),
+      ).rejects.toThrow(UnauthorizedException);
 
       // Assert it incremented attempts and locked the user (set accountLockedUntil and reset failedLoginAttempts to 0)
       expect(mockPrismaService.user.update).toHaveBeenCalledWith({
@@ -120,7 +126,10 @@ describe('AuthService Security Hardening', () => {
       expect(mockLogger.security).toHaveBeenCalledWith(
         expect.stringContaining('locked'),
         'ACCOUNT_LOCKOUT_TRIGGERED',
-        expect.objectContaining({ username: 'lockeduser', userId: 'user-uuid' })
+        expect.objectContaining({
+          username: 'lockeduser',
+          userId: 'user-uuid',
+        }),
       );
     });
 
@@ -142,15 +151,22 @@ describe('AuthService Security Hardening', () => {
 
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
-      await expect(service.login('lockeduser', 'ValidPassword123!')).rejects.toThrow(
-        new UnauthorizedException('Account is locked due to too many failed attempts. Please try again later.')
+      await expect(
+        service.login('lockeduser', 'ValidPassword123!'),
+      ).rejects.toThrow(
+        new UnauthorizedException(
+          'Account is locked due to too many failed attempts. Please try again later.',
+        ),
       );
 
       // Verify log context
       expect(mockLogger.security).toHaveBeenCalledWith(
         expect.stringContaining('locked'),
         'AUTH_FAILED_ATTEMPT',
-        expect.objectContaining({ username: 'lockeduser', reason: 'Account locked' })
+        expect.objectContaining({
+          username: 'lockeduser',
+          reason: 'Account locked',
+        }),
       );
     });
 
@@ -239,8 +255,16 @@ describe('AuthService Security Hardening', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       // Attempt to change to OldPassword111! (which is in history)
-      await expect(service.changePassword('user-uuid', 'CurrentPassword123!', 'OldPassword111!')).rejects.toThrow(
-        new BadRequestException('Password has been used recently. Please choose a different password.')
+      await expect(
+        service.changePassword(
+          'user-uuid',
+          'CurrentPassword123!',
+          'OldPassword111!',
+        ),
+      ).rejects.toThrow(
+        new BadRequestException(
+          'Password has been used recently. Please choose a different password.',
+        ),
       );
     });
 
@@ -259,8 +283,12 @@ describe('AuthService Security Hardening', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       // Weak new password (no special character, short)
-      await expect(service.changePassword('user-uuid', 'CurrentPassword123!', 'weak')).rejects.toThrow(
-        new BadRequestException('Password does not meet complexity requirements')
+      await expect(
+        service.changePassword('user-uuid', 'CurrentPassword123!', 'weak'),
+      ).rejects.toThrow(
+        new BadRequestException(
+          'Password does not meet complexity requirements',
+        ),
       );
     });
 
@@ -286,7 +314,11 @@ describe('AuthService Security Hardening', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       const newPassword = 'BrandNewValidPassword123!';
-      const result = await service.changePassword('user-uuid', 'CurrentPassword123!', newPassword);
+      const result = await service.changePassword(
+        'user-uuid',
+        'CurrentPassword123!',
+        newPassword,
+      );
 
       expect(result.success).toBe(true);
 
@@ -326,7 +358,9 @@ describe('AuthService Security Hardening', () => {
 
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
-      const result = await service.generateTokens('user-uuid', 'activeuser', ['Staff']);
+      const result = await service.generateTokens('user-uuid', 'activeuser', [
+        'Staff',
+      ]);
       expect(result).toBeDefined();
       expect(result.accessToken).toBe('mock-token');
       expect(result.refreshToken).toBe('mock-token');
@@ -340,24 +374,24 @@ describe('AuthService Security Hardening', () => {
           role: 'Staff',
           permissions: ['READ_STAFF', 'WRITE_STAFF'],
           sessionId: expect.any(String),
-        })
+        }),
       );
       expect(calls[0][1]).toEqual(
         expect.objectContaining({
           expiresIn: '1h',
-        })
+        }),
       );
       expect(calls[1][0]).toEqual(
         expect.objectContaining({
           sub: 'user-uuid',
           sessionId: expect.any(String),
           type: 'refresh',
-        })
+        }),
       );
       expect(calls[1][1]).toEqual(
         expect.objectContaining({
           expiresIn: '7d',
-        })
+        }),
       );
     });
 
@@ -437,7 +471,9 @@ describe('AuthService Security Hardening', () => {
         },
       };
 
-      mockPrismaService.refreshToken.findMany.mockResolvedValue([mockStoredToken]);
+      mockPrismaService.refreshToken.findMany.mockResolvedValue([
+        mockStoredToken,
+      ]);
       mockPrismaService.user.findUnique.mockResolvedValue(mockStoredToken.user);
 
       const result = await service.refresh('valid-refresh-token');
@@ -464,7 +500,9 @@ describe('AuthService Security Hardening', () => {
         userId: 'user-uuid',
       };
 
-      mockPrismaService.refreshToken.findMany.mockResolvedValue([mockStoredToken]);
+      mockPrismaService.refreshToken.findMany.mockResolvedValue([
+        mockStoredToken,
+      ]);
 
       const result = await service.logout('valid-refresh-token');
       expect(result.success).toBe(true);
@@ -479,7 +517,7 @@ describe('AuthService Security Hardening', () => {
         'LOGOUT',
         'user-uuid',
         expect.objectContaining({ userId: 'user-uuid' }),
-        expect.any(String)
+        expect.any(String),
       );
     });
   });

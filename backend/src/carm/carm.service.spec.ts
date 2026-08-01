@@ -10,7 +10,9 @@ describe('CArmService', () => {
   let prisma: PrismaService;
 
   const mockPrismaService = {
-    $transaction: jest.fn().mockImplementation((callback) => callback(mockPrismaService)),
+    $transaction: jest
+      .fn()
+      .mockImplementation((callback) => callback(mockPrismaService)),
     theatreRequest: {
       findUnique: jest.fn(),
     },
@@ -57,14 +59,19 @@ describe('CArmService', () => {
   describe('create', () => {
     it('should throw NotFoundException if parent case not found', async () => {
       mockPrismaService.theatreRequest.findUnique.mockResolvedValue(null);
-      await expect(service.create('admin-uuid', {
-        theatreRequestId: 'missing-id',
-        scheduledDatetime: new Date().toISOString(),
-      })).rejects.toThrow(NotFoundException);
+      await expect(
+        service.create('admin-uuid', {
+          theatreRequestId: 'missing-id',
+          scheduledDatetime: new Date().toISOString(),
+        }),
+      ).rejects.toThrow(NotFoundException);
     });
 
     it('should throw BadRequestException if assigned staff does not possess C-Arm qualification', async () => {
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue({ id: 'case-1', location: 'OR-1' });
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue({
+        id: 'case-1',
+        location: 'OR-1',
+      });
       mockPrismaService.staff.findUnique.mockResolvedValue({
         id: 'staff-1',
         firstName: 'Jane',
@@ -72,25 +79,33 @@ describe('CArmService', () => {
         staffQualifications: [],
       });
 
-      await expect(service.create('admin-uuid', {
-        theatreRequestId: 'case-1',
-        scheduledDatetime: new Date().toISOString(),
-        assignedStaffId: 'staff-1',
-        qualificationLock: true,
-      })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.create('admin-uuid', {
+          theatreRequestId: 'case-1',
+          scheduledDatetime: new Date().toISOString(),
+          assignedStaffId: 'staff-1',
+          qualificationLock: true,
+        }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should create C-Arm request successfully if staff has qualification', async () => {
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue({ id: 'case-1', location: 'OR-1' });
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue({
+        id: 'case-1',
+        location: 'OR-1',
+      });
       mockPrismaService.staff.findUnique.mockResolvedValue({
         id: 'staff-1',
         firstName: 'Jane',
         lastName: 'Doe',
         staffQualifications: [
-          { qualification: { name: 'C-ARM', code: 'C-ARM' } }
+          { qualification: { name: 'C-ARM', code: 'C-ARM' } },
         ],
       });
-      mockPrismaService.cArmRequest.create.mockResolvedValue({ id: 'carm-req-1', status: 'Created' });
+      mockPrismaService.cArmRequest.create.mockResolvedValue({
+        id: 'carm-req-1',
+        status: 'Created',
+      });
 
       const result = await service.create('admin-uuid', {
         theatreRequestId: 'case-1',
@@ -117,7 +132,7 @@ describe('CArmService', () => {
         firstName: 'Jane',
         lastName: 'Doe',
         staffQualifications: [
-          { qualification: { name: 'C-ARM', code: 'C-ARM' } }
+          { qualification: { name: 'C-ARM', code: 'C-ARM' } },
         ],
       });
       mockPrismaService.cArmRequest.update.mockResolvedValue({
@@ -125,7 +140,9 @@ describe('CArmService', () => {
         status: 'Assigned',
       });
 
-      const result = await service.assign('admin-uuid', 'carm-req-1', { staffId: 'staff-1' });
+      const result = await service.assign('admin-uuid', 'carm-req-1', {
+        staffId: 'staff-1',
+      });
       expect(result.status).toBe('Assigned');
     });
   });

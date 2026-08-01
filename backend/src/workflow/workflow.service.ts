@@ -2,15 +2,75 @@ import { Injectable } from '@nestjs/common';
 import { StateMachine } from './state-machine';
 
 // Types for State Machines
-export type AssignmentState = 'Created' | 'Sent' | 'Assigned' | 'Accepted' | 'In Progress' | 'Completed' | 'Rejected' | 'Cancelled';
-export type EmergencyState = 'Pending' | 'Created' | 'Sent' | 'Assigned' | 'Accepted' | 'In Progress' | 'Completed' | 'Closed' | 'Cancelled' | 'Unassigned_Escalated';
-export type TheatreState = 'Pending' | 'Scheduled' | 'Sent' | 'Assigned' | 'Confirmed' | 'Accepted' | 'In Progress' | 'Completed' | 'Cancelled' | 'Unassigned_Escalated';
-export type CArmState = 'Created' | 'Assigned' | 'Confirmed' | 'In Progress' | 'Completed' | 'Cancelled';
-export type LeaveState = 'Submitted' | 'Pending' | 'Pending Review' | 'Approved' | 'Rejected' | 'Cancelled';
-export type NotificationState = 'Created' | 'Sent' | 'Delivered' | 'Viewed' | 'Acknowledged' | 'Escalated';
-export type BackupState = 'Queued' | 'Running' | 'Verifying' | 'Completed' | 'Failed';
-export type IntegrationState = 'Disconnected' | 'Connecting' | 'Connected' | 'Warning';
-export type HL7State = 'Received' | 'Validated' | 'Processed' | 'Failed' | 'Reprocessed';
+export type AssignmentState =
+  | 'Created'
+  | 'Sent'
+  | 'Assigned'
+  | 'Accepted'
+  | 'In Progress'
+  | 'Completed'
+  | 'Rejected'
+  | 'Cancelled';
+export type EmergencyState =
+  | 'Pending'
+  | 'Created'
+  | 'Sent'
+  | 'Assigned'
+  | 'Accepted'
+  | 'In Progress'
+  | 'Completed'
+  | 'Closed'
+  | 'Cancelled'
+  | 'Unassigned_Escalated';
+export type TheatreState =
+  | 'Pending'
+  | 'Scheduled'
+  | 'Sent'
+  | 'Assigned'
+  | 'Confirmed'
+  | 'Accepted'
+  | 'In Progress'
+  | 'Completed'
+  | 'Cancelled'
+  | 'Unassigned_Escalated';
+export type CArmState =
+  | 'Created'
+  | 'Assigned'
+  | 'Confirmed'
+  | 'In Progress'
+  | 'Completed'
+  | 'Cancelled';
+export type LeaveState =
+  | 'Submitted'
+  | 'Pending'
+  | 'Pending Review'
+  | 'Approved'
+  | 'Rejected'
+  | 'Cancelled';
+export type NotificationState =
+  | 'Created'
+  | 'Sent'
+  | 'Delivered'
+  | 'Viewed'
+  | 'Acknowledged'
+  | 'Escalated';
+export type BackupState =
+  | 'Queued'
+  | 'Running'
+  | 'Verifying'
+  | 'Completed'
+  | 'Failed';
+export type IntegrationState =
+  | 'Disconnected'
+  | 'Connecting'
+  | 'Connected'
+  | 'Warning';
+export type HL7State =
+  | 'Received'
+  | 'Validated'
+  | 'Processed'
+  | 'Failed'
+  | 'Reprocessed';
 
 @Injectable()
 export class WorkflowService {
@@ -19,7 +79,10 @@ export class WorkflowService {
   public readonly theatreStateMachine: StateMachine<TheatreState, any>;
   public readonly cArmStateMachine: StateMachine<CArmState, any>;
   public readonly leaveStateMachine: StateMachine<LeaveState, any>;
-  public readonly notificationStateMachine: StateMachine<NotificationState, any>;
+  public readonly notificationStateMachine: StateMachine<
+    NotificationState,
+    any
+  >;
   public readonly backupStateMachine: StateMachine<BackupState, any>;
   public readonly integrationStateMachine: StateMachine<IntegrationState, any>;
   public readonly hl7StateMachine: StateMachine<HL7State, any>;
@@ -51,7 +114,10 @@ export class WorkflowService {
         { from: 'Accepted', to: 'In Progress' },
         { from: 'In Progress', to: 'Completed' },
         { from: 'Completed', to: 'Closed' },
-        { from: ['Pending', 'Created', 'Assigned', 'Sent', 'Accepted'], to: 'Cancelled' },
+        {
+          from: ['Pending', 'Created', 'Assigned', 'Sent', 'Accepted'],
+          to: 'Cancelled',
+        },
       ],
     });
 
@@ -67,7 +133,17 @@ export class WorkflowService {
         { from: ['Assigned', 'Sent'], to: 'Pending' }, // on reject
         { from: ['Confirmed', 'Accepted'], to: 'In Progress' },
         { from: 'In Progress', to: 'Completed' },
-        { from: ['Pending', 'Scheduled', 'Assigned', 'Sent', 'Confirmed', 'Accepted'], to: 'Cancelled' },
+        {
+          from: [
+            'Pending',
+            'Scheduled',
+            'Assigned',
+            'Sent',
+            'Confirmed',
+            'Accepted',
+          ],
+          to: 'Cancelled',
+        },
       ],
     });
 
@@ -90,7 +166,10 @@ export class WorkflowService {
         { from: ['Submitted', 'Pending'], to: 'Pending Review' },
         { from: ['Pending Review', 'Submitted', 'Pending'], to: 'Approved' },
         { from: ['Pending Review', 'Submitted', 'Pending'], to: 'Rejected' },
-        { from: ['Submitted', 'Pending', 'Pending Review', 'Approved'], to: 'Cancelled' },
+        {
+          from: ['Submitted', 'Pending', 'Pending Review', 'Approved'],
+          to: 'Cancelled',
+        },
       ],
     });
 

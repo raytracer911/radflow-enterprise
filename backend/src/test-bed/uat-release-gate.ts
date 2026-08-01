@@ -36,7 +36,7 @@ export class UatReleaseGate {
     // 1. Pass rate >= 95%
     if (passRate < 95) {
       throw new UatReleaseGateException(
-        `Defect pass rate is ${passRate.toFixed(2)}%, which is below the required 95% threshold. (Resolved: ${resolved}/${total})`
+        `Defect pass rate is ${passRate.toFixed(2)}%, which is below the required 95% threshold. (Resolved: ${resolved}/${total})`,
       );
     }
 
@@ -45,7 +45,8 @@ export class UatReleaseGate {
       if (d.status === 'Resolved') {
         return false;
       }
-      const isCriticalOrMajor = d.severity === 'Critical' || d.severity === 'Major';
+      const isCriticalOrMajor =
+        d.severity === 'Critical' || d.severity === 'Major';
       const isDataProtection =
         d.title.toLowerCase().includes('data-protection') ||
         d.title.toLowerCase().includes('data protection') ||
@@ -72,7 +73,7 @@ export class UatReleaseGate {
         .map((d) => `[${d.severity}] ${d.title}`)
         .join(', ');
       throw new UatReleaseGateException(
-        `Blocking unresolved defects detected: ${details}`
+        `Blocking unresolved defects detected: ${details}`,
       );
     }
 

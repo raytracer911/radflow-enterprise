@@ -77,8 +77,10 @@ describe('TheatreService', () => {
     it('should create a theatre request and automatically transactionally trigger C-Arm request creation if cArmRequired is true', async () => {
       const mockAdmin = { id: 'admin-uuid' };
       mockPrismaService.user.findFirst.mockResolvedValue(mockAdmin);
-      mockPrismaService.modality.findUnique.mockResolvedValue({ id: 'modality-uuid' });
-      
+      mockPrismaService.modality.findUnique.mockResolvedValue({
+        id: 'modality-uuid',
+      });
+
       const createdRequest = {
         id: 'theatre-req-uuid',
         patientId: 'PAT-123',
@@ -111,13 +113,18 @@ describe('TheatreService', () => {
       expect(result.id).toBe('theatre-req-uuid');
       expect(mockPrismaService.theatreRequest.create).toHaveBeenCalled();
       expect(mockPrismaService.cArmRequest.create).toHaveBeenCalled();
-      expect(mockIntegrationService.syncWithRIS).toHaveBeenCalledWith('theatre', createdRequest);
+      expect(mockIntegrationService.syncWithRIS).toHaveBeenCalledWith(
+        'theatre',
+        createdRequest,
+      );
     });
 
     it('should not create a C-Arm request if cArmRequired is false', async () => {
       const mockAdmin = { id: 'admin-uuid' };
       mockPrismaService.user.findFirst.mockResolvedValue(mockAdmin);
-      mockPrismaService.modality.findUnique.mockResolvedValue({ id: 'modality-uuid' });
+      mockPrismaService.modality.findUnique.mockResolvedValue({
+        id: 'modality-uuid',
+      });
 
       const createdRequest = {
         id: 'theatre-req-uuid2',
@@ -148,16 +155,25 @@ describe('TheatreService', () => {
         cArmRequired: false,
       };
 
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(mockRequest);
-      mockPrismaService.theatreRequest.update.mockResolvedValue({ ...mockRequest, status: 'Assigned' });
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
+      mockPrismaService.theatreRequest.update.mockResolvedValue({
+        ...mockRequest,
+        status: 'Assigned',
+      });
 
       // Valid: Scheduled -> Assigned
       const result = await service.update('req-1', { status: 'Assigned' });
       expect(result.status).toBe('Assigned');
 
       // Invalid: Scheduled -> In Progress directly
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(mockRequest);
-      await expect(service.update('req-1', { status: 'In Progress' })).rejects.toThrow(BadRequestException);
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
+      await expect(
+        service.update('req-1', { status: 'In Progress' }),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
@@ -172,8 +188,13 @@ describe('TheatreService', () => {
         },
       };
 
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(mockRequest);
-      mockPrismaService.theatreRequest.update.mockResolvedValue({ ...mockRequest, status: 'Cancelled' });
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
+      mockPrismaService.theatreRequest.update.mockResolvedValue({
+        ...mockRequest,
+        status: 'Cancelled',
+      });
 
       const result = await service.cancelCase('req-1', 'admin-uuid');
       expect(result.status).toBe('Cancelled');
@@ -215,9 +236,13 @@ describe('TheatreService', () => {
         },
       };
 
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(mockRequest);
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
 
-      await expect(service.createCArmRequest('req-1', { qualificationLock: true })).rejects.toThrow(BadRequestException);
+      await expect(
+        service.createCArmRequest('req-1', { qualificationLock: true }),
+      ).rejects.toThrow(BadRequestException);
     });
 
     it('should successfully create C-Arm request if the assigned staff possesses the C-ARM qualification badge', async () => {
@@ -242,10 +267,16 @@ describe('TheatreService', () => {
         },
       };
 
-      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(mockRequest);
-      mockPrismaService.cArmRequest.create.mockResolvedValue({ id: 'carm-req-1' });
+      mockPrismaService.theatreRequest.findUnique.mockResolvedValue(
+        mockRequest,
+      );
+      mockPrismaService.cArmRequest.create.mockResolvedValue({
+        id: 'carm-req-1',
+      });
 
-      const result = await service.createCArmRequest('req-1', { qualificationLock: true });
+      const result = await service.createCArmRequest('req-1', {
+        qualificationLock: true,
+      });
       expect(result).toBeDefined();
       expect(mockPrismaService.cArmRequest.create).toHaveBeenCalled();
     });

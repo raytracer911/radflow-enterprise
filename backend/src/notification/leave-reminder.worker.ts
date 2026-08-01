@@ -1,4 +1,9 @@
-import { Injectable, OnModuleInit, OnModuleDestroy, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  OnModuleInit,
+  OnModuleDestroy,
+  Logger,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationService } from './notification.service';
 
@@ -13,8 +18,13 @@ export class LeaveReminderWorker implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
-    this.logger.log('Leave Expiry Reminder Worker initialized. Sweeping every 60 seconds.');
-    this.intervalId = setInterval(() => this.sweepLeaveExpiryReminders(), 60000);
+    this.logger.log(
+      'Leave Expiry Reminder Worker initialized. Sweeping every 60 seconds.',
+    );
+    this.intervalId = setInterval(
+      () => this.sweepLeaveExpiryReminders(),
+      60000,
+    );
   }
 
   onModuleDestroy() {
@@ -23,7 +33,11 @@ export class LeaveReminderWorker implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  private async isNotificationSent(userId: string, type: string, leaveRequestId: string): Promise<boolean> {
+  private async isNotificationSent(
+    userId: string,
+    type: string,
+    leaveRequestId: string,
+  ): Promise<boolean> {
     const count = await this.prisma.notification.count({
       where: {
         userId,
@@ -60,9 +74,15 @@ export class LeaveReminderWorker implements OnModuleInit, OnModuleDestroy {
         const staff = leave.staff;
         if (!staff || !staff.userId) continue;
 
-        const sent = await this.isNotificationSent(staff.userId, 'LEAVE_EXPIRY_REMINDER', leave.id);
+        const sent = await this.isNotificationSent(
+          staff.userId,
+          'LEAVE_EXPIRY_REMINDER',
+          leave.id,
+        );
         if (!sent) {
-          this.logger.log(`Dispatching leave expiry alert to user: ${staff.userId}`);
+          this.logger.log(
+            `Dispatching leave expiry alert to user: ${staff.userId}`,
+          );
           // Send notification (Medium priority)
           await this.notificationService.queueAlert(
             'ntf017', // Leave Approved template fallback or custom event type
@@ -74,7 +94,10 @@ export class LeaveReminderWorker implements OnModuleInit, OnModuleDestroy {
         }
       }
     } catch (err: any) {
-      this.logger.error(`Error sweeping leave expiry reminders: ${err.message || err}`, err.stack);
+      this.logger.error(
+        `Error sweeping leave expiry reminders: ${err.message || err}`,
+        err.stack,
+      );
     }
   }
 }

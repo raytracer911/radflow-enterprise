@@ -1,9 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
-import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 
 interface StaffProfile {
@@ -142,15 +140,11 @@ const MOCK_EMERGENCY_REQUESTS: EmergencyRequest[] = [
   }
 ];
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
-
 export default function EmergencyTriageDashboard() {
-  const router = useRouter();
-  const { user, initializeAuth, accessToken } = useAuthStore();
-
+  const { user } = useAuthStore();
   const [requests, setRequests] = useState<EmergencyRequest[]>(MOCK_EMERGENCY_REQUESTS);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [isLoading] = useState(false);
+  const [errorMsg] = useState<string | null>(null);
 
   // Form State matching hardened Volume 8 schema
   const [patientIdentifier, setPatientIdentifier] = useState('');

@@ -80,52 +80,94 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
 
     // Additional mock methods for journey tests to avoid exceptions
     user: {
-      findUnique: jest.fn().mockResolvedValue({ id: 'user-admin', username: 'admin', roleId: 'role-admin' }),
-      findFirst: jest.fn().mockResolvedValue({ id: 'user-admin', username: 'admin' }),
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'user-admin',
+        username: 'admin',
+        roleId: 'role-admin',
+      }),
+      findFirst: jest
+        .fn()
+        .mockResolvedValue({ id: 'user-admin', username: 'admin' }),
     },
     staff: {
       findMany: jest.fn().mockResolvedValue([]),
-      findUnique: jest.fn().mockResolvedValue({ id: 'staff-radiographer', firstName: 'John', lastName: 'Doe', availability: 'Available' }),
+      findUnique: jest.fn().mockResolvedValue({
+        id: 'staff-radiographer',
+        firstName: 'John',
+        lastName: 'Doe',
+        availability: 'Available',
+      }),
       create: jest.fn().mockResolvedValue({ id: 'new-staff-id' }),
-      update: jest.fn().mockResolvedValue({ id: 'staff-radiographer', availability: 'Busy' }),
+      update: jest
+        .fn()
+        .mockResolvedValue({ id: 'staff-radiographer', availability: 'Busy' }),
     },
     staffShift: {
       findMany: jest.fn().mockResolvedValue([]),
-      create: jest.fn().mockResolvedValue({ id: 'shift-1', shiftDate: new Date() }),
+      create: jest
+        .fn()
+        .mockResolvedValue({ id: 'shift-1', shiftDate: new Date() }),
     },
     leaveRequest: {
       findMany: jest.fn().mockResolvedValue([]),
-      create: jest.fn().mockResolvedValue({ id: 'leave-1', status: 'Submitted' }),
-      update: jest.fn().mockResolvedValue({ id: 'leave-1', status: 'Approved' }),
+      create: jest
+        .fn()
+        .mockResolvedValue({ id: 'leave-1', status: 'Submitted' }),
+      update: jest
+        .fn()
+        .mockResolvedValue({ id: 'leave-1', status: 'Approved' }),
     },
     systemConfig: {
       findMany: jest.fn().mockResolvedValue([]),
-      findUnique: jest.fn().mockResolvedValue({ configKey: 'ris_enabled', configValue: 'true' }),
-      upsert: jest.fn().mockResolvedValue({ configKey: 'ris_enabled', configValue: 'true' }),
+      findUnique: jest
+        .fn()
+        .mockResolvedValue({ configKey: 'ris_enabled', configValue: 'true' }),
+      upsert: jest
+        .fn()
+        .mockResolvedValue({ configKey: 'ris_enabled', configValue: 'true' }),
     },
     backupLog: {
       findMany: jest.fn().mockResolvedValue([]),
-      create: jest.fn().mockResolvedValue({ id: 'backup-1', backupType: 'Manual', backupSize: 1024, status: 'Verified' }),
+      create: jest.fn().mockResolvedValue({
+        id: 'backup-1',
+        backupType: 'Manual',
+        backupSize: 1024,
+        status: 'Verified',
+      }),
     },
     auditLog: {
       create: jest.fn().mockResolvedValue({ id: 'audit-1' }),
     },
     emergencyRequest: {
-      create: jest.fn().mockResolvedValue({ id: 'emergency-1', patientIdentifier: 'TRAUMA-911' }),
+      create: jest.fn().mockResolvedValue({
+        id: 'emergency-1',
+        patientIdentifier: 'TRAUMA-911',
+      }),
       findMany: jest.fn().mockResolvedValue([]),
-      update: jest.fn().mockResolvedValue({ id: 'emergency-1', status: 'Acknowledged' }),
+      update: jest
+        .fn()
+        .mockResolvedValue({ id: 'emergency-1', status: 'Acknowledged' }),
     },
     theatreRequest: {
-      create: jest.fn().mockResolvedValue({ id: 'theatre-1', procedureName: 'Fluoroscopy Guided OR' }),
+      create: jest.fn().mockResolvedValue({
+        id: 'theatre-1',
+        procedureName: 'Fluoroscopy Guided OR',
+      }),
       findMany: jest.fn().mockResolvedValue([]),
     },
     cArmRequest: {
       create: jest.fn().mockResolvedValue({ id: 'carm-1' }),
     },
     assignment: {
-      create: jest.fn().mockResolvedValue({ id: 'assign-1', status: 'Pending' }),
+      create: jest
+        .fn()
+        .mockResolvedValue({ id: 'assign-1', status: 'Pending' }),
       update: jest.fn().mockImplementation(async (args) => {
-        return { id: 'assign-1', status: args.data.status, completedAt: args.data.completedAt };
+        return {
+          id: 'assign-1',
+          status: args.data.status,
+          completedAt: args.data.completedAt,
+        };
       }),
     },
     analyticsDailySummary: {
@@ -134,7 +176,9 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
   };
 
   const mockConfigService = {
-    set: jest.fn().mockResolvedValue({ configKey: 'ris_enabled', configValue: 'false' }),
+    set: jest
+      .fn()
+      .mockResolvedValue({ configKey: 'ris_enabled', configValue: 'false' }),
   };
 
   const mockBackupService = {
@@ -146,12 +190,18 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
   };
 
   const mockEmergencyService = {
-    create: jest.fn().mockResolvedValue({ id: 'emergency-1', patientIdentifier: 'TRAUMA-911' }),
+    create: jest.fn().mockResolvedValue({
+      id: 'emergency-1',
+      patientIdentifier: 'TRAUMA-911',
+    }),
     findAll: jest.fn().mockResolvedValue([]),
   };
 
   const mockTheatreService = {
-    create: jest.fn().mockResolvedValue({ id: 'theatre-1', procedureName: 'OR Hip Replacement' }),
+    create: jest.fn().mockResolvedValue({
+      id: 'theatre-1',
+      procedureName: 'OR Hip Replacement',
+    }),
     findAll: jest.fn().mockResolvedValue([]),
   };
 
@@ -281,8 +331,20 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
 
     it('should pass if all defects are resolved', async () => {
       mockDefectsDb = [
-        { id: '1', title: 'Defect A', description: 'Desc A', status: 'Resolved', severity: 'Minor' },
-        { id: '2', title: 'Defect B', description: 'Desc B', status: 'Resolved', severity: 'Critical' },
+        {
+          id: '1',
+          title: 'Defect A',
+          description: 'Desc A',
+          status: 'Resolved',
+          severity: 'Minor',
+        },
+        {
+          id: '2',
+          title: 'Defect B',
+          description: 'Desc B',
+          status: 'Resolved',
+          severity: 'Critical',
+        },
       ];
 
       const result = await releaseGate.verifyReleaseGate();
@@ -292,17 +354,37 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
 
     it('should fail if pass rate is below 95%', async () => {
       mockDefectsDb = [
-        { id: '1', title: 'Defect A', description: 'Desc A', status: 'Resolved', severity: 'Minor' },
-        { id: '2', title: 'Defect B', description: 'Desc B', status: 'Open', severity: 'Minor' }, // 50% pass rate
+        {
+          id: '1',
+          title: 'Defect A',
+          description: 'Desc A',
+          status: 'Resolved',
+          severity: 'Minor',
+        },
+        {
+          id: '2',
+          title: 'Defect B',
+          description: 'Desc B',
+          status: 'Open',
+          severity: 'Minor',
+        }, // 50% pass rate
       ];
 
-      await expect(releaseGate.verifyReleaseGate()).rejects.toThrow(UatReleaseGateException);
+      await expect(releaseGate.verifyReleaseGate()).rejects.toThrow(
+        UatReleaseGateException,
+      );
     });
 
     it('should fail if pass rate is >= 95% but contains unresolved Critical or Major defects', async () => {
       // 1 open Critical, 19 resolved Minor -> 19/20 = 95% pass rate. Should still block because of Critical.
       mockDefectsDb = [
-        { id: 'critical-1', title: 'DB Timeout', description: 'DB Timeout', status: 'Open', severity: 'Critical' },
+        {
+          id: 'critical-1',
+          title: 'DB Timeout',
+          description: 'DB Timeout',
+          status: 'Open',
+          severity: 'Critical',
+        },
         ...Array.from({ length: 19 }).map((_, idx) => ({
           id: `minor-${idx}`,
           title: `Defect ${idx}`,
@@ -313,14 +395,20 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
       ];
 
       await expect(releaseGate.verifyReleaseGate()).rejects.toThrow(
-        /Blocking unresolved defects detected: \[Critical\] DB Timeout/
+        /Blocking unresolved defects detected: \[Critical\] DB Timeout/,
       );
     });
 
     it('should fail if pass rate is >= 95% but contains unresolved data-protection defects', async () => {
       // 1 open data-protection, 19 resolved -> 95% pass rate. Should block because of data protection keywords.
       mockDefectsDb = [
-        { id: 'dp-1', title: 'Leak of GDPR health records in logs', description: 'Vulnerability found', status: 'Open', severity: 'Minor' },
+        {
+          id: 'dp-1',
+          title: 'Leak of GDPR health records in logs',
+          description: 'Vulnerability found',
+          status: 'Open',
+          severity: 'Minor',
+        },
         ...Array.from({ length: 19 }).map((_, idx) => ({
           id: `minor-${idx}`,
           title: `Defect ${idx}`,
@@ -331,7 +419,7 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
       ];
 
       await expect(releaseGate.verifyReleaseGate()).rejects.toThrow(
-        /Blocking unresolved defects detected: \[Minor\] Leak of GDPR health records in logs/
+        /Blocking unresolved defects detected: \[Minor\] Leak of GDPR health records in logs/,
       );
     });
   });
@@ -473,10 +561,12 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
       expect(fs.existsSync(swPath)).toBe(true);
 
       const swContent = fs.readFileSync(swPath, 'utf8');
-      
+
       // Ensure the pre-cache cache name is declared
-      expect(swContent).toContain("const CACHE_NAME = 'radflow-enterprise-v1';");
-      
+      expect(swContent).toContain(
+        "const CACHE_NAME = 'radflow-enterprise-v1';",
+      );
+
       // Ensure specific offline layouts are cached
       expect(swContent).toContain("'/'");
       expect(swContent).toContain("'/login'");
@@ -492,10 +582,10 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
   describe('5. Responsive Viewports & Styling Compatibility Mock Assertions', () => {
     it('should verify responsive design styling rules across simulated browser widths', () => {
       const testViewports = [360, 390, 768, 800, 1440];
-      
+
       testViewports.forEach((width) => {
         const isMobile = width < 768;
-        
+
         // Assert container display styling
         const containerStyle = {
           display: 'flex',
@@ -510,7 +600,7 @@ describe('Volume 12 Step 3: UAT Defect Ledgers, Release Blocking Gates & PWA Com
         } else if (width < 1024) {
           gridCols = 2;
         }
-        expect(gridCols).toBe(width < 768 ? 1 : (width < 1024 ? 2 : 4));
+        expect(gridCols).toBe(width < 768 ? 1 : width < 1024 ? 2 : 4);
       });
     });
 

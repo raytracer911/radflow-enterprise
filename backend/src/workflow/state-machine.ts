@@ -27,7 +27,11 @@ export class StateMachine<TState extends string, TContext> {
    * If it is valid, executes the guard conditions.
    * Throws an exception if the transition is invalid.
    */
-  async transition(currentState: TState, targetState: TState, context: TContext): Promise<boolean> {
+  async transition(
+    currentState: TState,
+    targetState: TState,
+    context: TContext,
+  ): Promise<boolean> {
     const validTransition = this.transitions.find((t) => {
       if (Array.isArray(t.from)) {
         return t.from.includes(currentState) && t.to === targetState;
@@ -36,13 +40,17 @@ export class StateMachine<TState extends string, TContext> {
     });
 
     if (!validTransition) {
-      throw new BadRequestException(`Invalid state transition for ${this.name}: Cannot move from '${currentState}' to '${targetState}'`);
+      throw new BadRequestException(
+        `Invalid state transition for ${this.name}: Cannot move from '${currentState}' to '${targetState}'`,
+      );
     }
 
     if (validTransition.guard) {
       const isAllowed = await validTransition.guard(context);
       if (!isAllowed) {
-        throw new BadRequestException(`Transition guard failed for ${this.name}: Cannot move from '${currentState}' to '${targetState}'`);
+        throw new BadRequestException(
+          `Transition guard failed for ${this.name}: Cannot move from '${currentState}' to '${targetState}'`,
+        );
       }
     }
 

@@ -23,15 +23,20 @@ export class ReportService implements OnModuleInit {
         fs.mkdirSync(targetDir, { recursive: true });
       }
       this.reportDir = targetDir;
-      console.log(`[Scheduled Report] Report directory initialized at ${this.reportDir}`);
+      console.log(
+        `[Scheduled Report] Report directory initialized at ${this.reportDir}`,
+      );
     } catch (err) {
-      console.error(`[Scheduled Report] Failed to initialize report directory: ${err.message}`);
+      console.error(
+        `[Scheduled Report] Failed to initialize report directory: ${err.message}`,
+      );
     }
   }
 
   async compileReport(customName?: string) {
     const timestamp = new Date().toISOString();
-    const reportName = customName || `KPI Performance Summary - ${new Date().toLocaleString()}`;
+    const reportName =
+      customName || `KPI Performance Summary - ${new Date().toLocaleString()}`;
 
     // Resolve default generatedBy user ID (fallback to system admin)
     let generatedBy: string | null = null;
@@ -42,7 +47,8 @@ export class ReportService implements OnModuleInit {
         },
       },
     });
-    generatedBy = adminUser?.id || (await this.prisma.user.findFirst())?.id || null;
+    generatedBy =
+      adminUser?.id || (await this.prisma.user.findFirst())?.id || null;
 
     const filePath = `reports/kpi_report_${Date.now()}.json`;
 
@@ -136,19 +142,62 @@ export class ReportService implements OnModuleInit {
     });
   }
 
-  async generateScheduledReport(type: 'Daily' | 'Weekly' | 'Monthly', format: 'pdf' | 'xlsx' | 'csv') {
+  async generateScheduledReport(
+    type: 'Daily' | 'Weekly' | 'Monthly',
+    format: 'pdf' | 'xlsx' | 'csv',
+  ) {
     let startDate: Date;
     let endDate: Date;
     const now = new Date();
 
     if (type === 'Daily') {
-      startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0);
-      endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
+      startDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 1,
+        0,
+        0,
+        0,
+        0,
+      );
+      endDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 1,
+        23,
+        59,
+        59,
+        999,
+      );
     } else if (type === 'Weekly') {
-      startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7, 0, 0, 0, 0);
-      endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999);
+      startDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 7,
+        0,
+        0,
+        0,
+        0,
+      );
+      endDate = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate() - 1,
+        23,
+        59,
+        59,
+        999,
+      );
     } else {
-      startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
+      startDate = new Date(
+        now.getFullYear(),
+        now.getMonth() - 1,
+        1,
+        0,
+        0,
+        0,
+        0,
+      );
       endDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
     }
 
@@ -158,15 +207,26 @@ export class ReportService implements OnModuleInit {
     const generatedBy = adminUser?.id || null;
 
     const kpis: any = await this.kpiEngine.calculateKpis(
-      { role: 'Administrator', sub: generatedBy || 'system', username: 'System Cron' },
-      { startDate: startDate.toISOString(), endDate: endDate.toISOString(), compare: false }
+      {
+        role: 'Administrator',
+        sub: generatedBy || 'system',
+        username: 'System Cron',
+      },
+      {
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        compare: false,
+      },
     );
-    
+
     const metrics: any = {};
     for (const sector of Object.keys(kpis)) {
       metrics[sector] = {};
       for (const key of Object.keys(kpis[sector])) {
-        metrics[sector][key] = kpis[sector][key]?.current !== undefined ? kpis[sector][key].current : kpis[sector][key];
+        metrics[sector][key] =
+          kpis[sector][key]?.current !== undefined
+            ? kpis[sector][key].current
+            : kpis[sector][key];
       }
     }
 
@@ -178,8 +238,20 @@ export class ReportService implements OnModuleInit {
 
     if (format === 'pdf') {
       const doc = new PDFDocument({ margin: 30, size: 'A4' });
-      doc.fillColor('#0F172A').fontSize(16).text(`RADFLOW ENTERPRISE - ${type.toUpperCase()} SUMMARY REPORT`, { align: 'center', underline: true });
-      doc.fontSize(10).fillColor('#475569').text(`Period: ${startDate.toDateString()} to ${endDate.toDateString()}`, { align: 'center' });
+      doc
+        .fillColor('#0F172A')
+        .fontSize(16)
+        .text(`RADFLOW ENTERPRISE - ${type.toUpperCase()} SUMMARY REPORT`, {
+          align: 'center',
+          underline: true,
+        });
+      doc
+        .fontSize(10)
+        .fillColor('#475569')
+        .text(
+          `Period: ${startDate.toDateString()} to ${endDate.toDateString()}`,
+          { align: 'center' },
+        );
       doc.moveDown(1.5);
 
       // Section: Workforce Domain
@@ -189,29 +261,54 @@ export class ReportService implements OnModuleInit {
       doc.text(`  • Total Staff: ${metrics.workforce.totalStaff}`);
       doc.text(`  • Active Staff: ${metrics.workforce.activeStaff}`);
       doc.text(`  • Staff On Leave: ${metrics.workforce.onLeaveStaff}`);
-      doc.text(`  • Shift Compliance: ${(metrics.workforce.shiftCompliance || 0).toFixed(1)}%`);
-      doc.text(`  • Staff Utilization: ${(metrics.workforce.assignmentLoad || 0).toFixed(1)}%`);
+      doc.text(
+        `  • Shift Compliance: ${(metrics.workforce.shiftCompliance || 0).toFixed(1)}%`,
+      );
+      doc.text(
+        `  • Staff Utilization: ${(metrics.workforce.assignmentLoad || 0).toFixed(1)}%`,
+      );
       doc.moveDown(1);
 
       // Section: Assignment Domain
       doc.fillColor('#0F172A').fontSize(12).text('2. ASSIGNMENT METRICS');
       doc.moveDown(0.5);
       doc.fontSize(9).fillColor('#334155');
-      doc.text(`  • Assignments Created: ${metrics.assignment.assignmentsCreated}`);
-      doc.text(`  • Assignments Accepted: ${metrics.assignment.assignmentsAccepted}`);
-      doc.text(`  • Assignments Rejected: ${metrics.assignment.assignmentsRejected}`);
-      doc.text(`  • Assignments Completed: ${metrics.assignment.assignmentsCompleted}`);
-      doc.text(`  • Success Rate: ${(metrics.assignment.assignmentSuccessRate || 0).toFixed(1)}%`);
+      doc.text(
+        `  • Assignments Created: ${metrics.assignment.assignmentsCreated}`,
+      );
+      doc.text(
+        `  • Assignments Accepted: ${metrics.assignment.assignmentsAccepted}`,
+      );
+      doc.text(
+        `  • Assignments Rejected: ${metrics.assignment.assignmentsRejected}`,
+      );
+      doc.text(
+        `  • Assignments Completed: ${metrics.assignment.assignmentsCompleted}`,
+      );
+      doc.text(
+        `  • Success Rate: ${(metrics.assignment.assignmentSuccessRate || 0).toFixed(1)}%`,
+      );
       doc.moveDown(1);
 
       // Section: Emergency Domain
-      doc.fillColor('#0F172A').fontSize(12).text('3. EMERGENCY & TRAUMA PERFORMANCE');
+      doc
+        .fillColor('#0F172A')
+        .fontSize(12)
+        .text('3. EMERGENCY & TRAUMA PERFORMANCE');
       doc.moveDown(0.5);
       doc.fontSize(9).fillColor('#334155');
-      doc.text(`  • Total Emergencies: ${metrics.emergency.emergencyTotalCount}`);
-      doc.text(`  • Avg Response Time: ${(metrics.emergency.emergencyAvgResponseTime || 0).toFixed(1)} mins`);
-      doc.text(`  • Escalation Rate: ${(metrics.emergency.emergencyEscalationRate || 0).toFixed(1)}%`);
-      doc.text(`  • Avg Completion Time: ${(metrics.emergency.emergencyAvgCompletionTime || 0).toFixed(1)} mins`);
+      doc.text(
+        `  • Total Emergencies: ${metrics.emergency.emergencyTotalCount}`,
+      );
+      doc.text(
+        `  • Avg Response Time: ${(metrics.emergency.emergencyAvgResponseTime || 0).toFixed(1)} mins`,
+      );
+      doc.text(
+        `  • Escalation Rate: ${(metrics.emergency.emergencyEscalationRate || 0).toFixed(1)}%`,
+      );
+      doc.text(
+        `  • Avg Completion Time: ${(metrics.emergency.emergencyAvgCompletionTime || 0).toFixed(1)} mins`,
+      );
       doc.moveDown(1);
 
       // Section: Theatre Domain
@@ -219,20 +316,35 @@ export class ReportService implements OnModuleInit {
       doc.moveDown(0.5);
       doc.fontSize(9).fillColor('#334155');
       doc.text(`  • Cases Scheduled: ${metrics.theatre.theatreCasesScheduled}`);
-      doc.text(`  • Delayed Procedures: ${metrics.theatre.theatreDelayedProcedures}`);
-      doc.text(`  • Cancelled Procedures: ${metrics.theatre.theatreCancelledProcedures}`);
-      doc.text(`  • Theatre Utilization: ${(metrics.theatre.theatreUtilizationPercentage || 0).toFixed(1)}%`);
-      doc.text(`  • C-Arm Utilization: ${(metrics.theatre.carmUtilizationPercentage || 0).toFixed(1)}%`);
+      doc.text(
+        `  • Delayed Procedures: ${metrics.theatre.theatreDelayedProcedures}`,
+      );
+      doc.text(
+        `  • Cancelled Procedures: ${metrics.theatre.theatreCancelledProcedures}`,
+      );
+      doc.text(
+        `  • Theatre Utilization: ${(metrics.theatre.theatreUtilizationPercentage || 0).toFixed(1)}%`,
+      );
+      doc.text(
+        `  • C-Arm Utilization: ${(metrics.theatre.carmUtilizationPercentage || 0).toFixed(1)}%`,
+      );
       doc.moveDown(1);
 
       // Section: Security & System Health
-      doc.fillColor('#0F172A').fontSize(12).text('5. SYSTEM INTEGRITY & SECURITY');
+      doc
+        .fillColor('#0F172A')
+        .fontSize(12)
+        .text('5. SYSTEM INTEGRITY & SECURITY');
       doc.moveDown(0.5);
       doc.fontSize(9).fillColor('#334155');
-      doc.text(`  • Notifications Delivered: ${metrics.security.notificationsDelivered}`);
+      doc.text(
+        `  • Notifications Delivered: ${metrics.security.notificationsDelivered}`,
+      );
       doc.text(`  • Successful User Logins: ${metrics.security.userLogins}`);
       doc.text(`  • Failed Logins Locked: ${metrics.security.failedLogins}`);
-      doc.text(`  • Permission Claim Violations: ${metrics.security.permissionViolations}`);
+      doc.text(
+        `  • Permission Claim Violations: ${metrics.security.permissionViolations}`,
+      );
 
       const pdfBuffer = await new Promise<Buffer>((resolve, reject) => {
         const chunks: Buffer[] = [];
@@ -245,38 +357,134 @@ export class ReportService implements OnModuleInit {
     } else if (format === 'xlsx') {
       const workbook = new ExcelJS.Workbook();
       const worksheet = workbook.addWorksheet(`${type} Summary`);
-      worksheet.addRow(['RADFLOW ENTERPRISE - ' + type.toUpperCase() + ' SUMMARY REPORT']);
-      worksheet.addRow([`Period: ${startDate.toDateString()} to ${endDate.toDateString()}`]);
+      worksheet.addRow([
+        'RADFLOW ENTERPRISE - ' + type.toUpperCase() + ' SUMMARY REPORT',
+      ]);
+      worksheet.addRow([
+        `Period: ${startDate.toDateString()} to ${endDate.toDateString()}`,
+      ]);
       worksheet.addRow([]);
 
       worksheet.addRow(['Domain', 'Metric Name', 'Value']);
-      worksheet.addRow(['Workforce', 'Total Staff', metrics.workforce.totalStaff]);
-      worksheet.addRow(['Workforce', 'Active Staff', metrics.workforce.activeStaff]);
-      worksheet.addRow(['Workforce', 'Staff On Leave', metrics.workforce.onLeaveStaff]);
-      worksheet.addRow(['Workforce', 'Shift Compliance (%)', metrics.workforce.shiftCompliance]);
-      worksheet.addRow(['Workforce', 'Staff Utilization (%)', metrics.workforce.assignmentLoad]);
+      worksheet.addRow([
+        'Workforce',
+        'Total Staff',
+        metrics.workforce.totalStaff,
+      ]);
+      worksheet.addRow([
+        'Workforce',
+        'Active Staff',
+        metrics.workforce.activeStaff,
+      ]);
+      worksheet.addRow([
+        'Workforce',
+        'Staff On Leave',
+        metrics.workforce.onLeaveStaff,
+      ]);
+      worksheet.addRow([
+        'Workforce',
+        'Shift Compliance (%)',
+        metrics.workforce.shiftCompliance,
+      ]);
+      worksheet.addRow([
+        'Workforce',
+        'Staff Utilization (%)',
+        metrics.workforce.assignmentLoad,
+      ]);
 
-      worksheet.addRow(['Assignment', 'Assignments Created', metrics.assignment.assignmentsCreated]);
-      worksheet.addRow(['Assignment', 'Assignments Accepted', metrics.assignment.assignmentsAccepted]);
-      worksheet.addRow(['Assignment', 'Assignments Rejected', metrics.assignment.assignmentsRejected]);
-      worksheet.addRow(['Assignment', 'Assignments Completed', metrics.assignment.assignmentsCompleted]);
-      worksheet.addRow(['Assignment', 'Success Rate (%)', metrics.assignment.assignmentSuccessRate]);
+      worksheet.addRow([
+        'Assignment',
+        'Assignments Created',
+        metrics.assignment.assignmentsCreated,
+      ]);
+      worksheet.addRow([
+        'Assignment',
+        'Assignments Accepted',
+        metrics.assignment.assignmentsAccepted,
+      ]);
+      worksheet.addRow([
+        'Assignment',
+        'Assignments Rejected',
+        metrics.assignment.assignmentsRejected,
+      ]);
+      worksheet.addRow([
+        'Assignment',
+        'Assignments Completed',
+        metrics.assignment.assignmentsCompleted,
+      ]);
+      worksheet.addRow([
+        'Assignment',
+        'Success Rate (%)',
+        metrics.assignment.assignmentSuccessRate,
+      ]);
 
-      worksheet.addRow(['Emergency', 'Total Emergencies', metrics.emergency.emergencyTotalCount]);
-      worksheet.addRow(['Emergency', 'Avg Response Time (mins)', metrics.emergency.emergencyAvgResponseTime]);
-      worksheet.addRow(['Emergency', 'Escalation Rate (%)', metrics.emergency.emergencyEscalationRate]);
-      worksheet.addRow(['Emergency', 'Avg Completion Time (mins)', metrics.emergency.emergencyAvgCompletionTime]);
+      worksheet.addRow([
+        'Emergency',
+        'Total Emergencies',
+        metrics.emergency.emergencyTotalCount,
+      ]);
+      worksheet.addRow([
+        'Emergency',
+        'Avg Response Time (mins)',
+        metrics.emergency.emergencyAvgResponseTime,
+      ]);
+      worksheet.addRow([
+        'Emergency',
+        'Escalation Rate (%)',
+        metrics.emergency.emergencyEscalationRate,
+      ]);
+      worksheet.addRow([
+        'Emergency',
+        'Avg Completion Time (mins)',
+        metrics.emergency.emergencyAvgCompletionTime,
+      ]);
 
-      worksheet.addRow(['Theatre', 'Cases Scheduled', metrics.theatre.theatreCasesScheduled]);
-      worksheet.addRow(['Theatre', 'Delayed Procedures', metrics.theatre.theatreDelayedProcedures]);
-      worksheet.addRow(['Theatre', 'Cancelled Procedures', metrics.theatre.theatreCancelledProcedures]);
-      worksheet.addRow(['Theatre', 'Theatre Utilization (%)', metrics.theatre.theatreUtilizationPercentage]);
-      worksheet.addRow(['Theatre', 'C-Arm Utilization (%)', metrics.theatre.carmUtilizationPercentage]);
+      worksheet.addRow([
+        'Theatre',
+        'Cases Scheduled',
+        metrics.theatre.theatreCasesScheduled,
+      ]);
+      worksheet.addRow([
+        'Theatre',
+        'Delayed Procedures',
+        metrics.theatre.theatreDelayedProcedures,
+      ]);
+      worksheet.addRow([
+        'Theatre',
+        'Cancelled Procedures',
+        metrics.theatre.theatreCancelledProcedures,
+      ]);
+      worksheet.addRow([
+        'Theatre',
+        'Theatre Utilization (%)',
+        metrics.theatre.theatreUtilizationPercentage,
+      ]);
+      worksheet.addRow([
+        'Theatre',
+        'C-Arm Utilization (%)',
+        metrics.theatre.carmUtilizationPercentage,
+      ]);
 
-      worksheet.addRow(['Security', 'Notifications Delivered', metrics.security.notificationsDelivered]);
-      worksheet.addRow(['Security', 'Successful Logins', metrics.security.userLogins]);
-      worksheet.addRow(['Security', 'Failed Logins', metrics.security.failedLogins]);
-      worksheet.addRow(['Security', 'Permission Violations', metrics.security.permissionViolations]);
+      worksheet.addRow([
+        'Security',
+        'Notifications Delivered',
+        metrics.security.notificationsDelivered,
+      ]);
+      worksheet.addRow([
+        'Security',
+        'Successful Logins',
+        metrics.security.userLogins,
+      ]);
+      worksheet.addRow([
+        'Security',
+        'Failed Logins',
+        metrics.security.failedLogins,
+      ]);
+      worksheet.addRow([
+        'Security',
+        'Permission Violations',
+        metrics.security.permissionViolations,
+      ]);
 
       const excelBuffer = await workbook.xlsx.writeBuffer();
       fs.writeFileSync(filePath, Buffer.from(excelBuffer));
@@ -325,26 +533,50 @@ export class ReportService implements OnModuleInit {
 
   @Cron('0 0 * * *') // Daily Summary at midnight
   async handleDailyReportCron() {
-    console.log('[ScheduledReportWorker] Triggering Daily Summary report generation...');
-    await this.generateScheduledReport('Daily', 'pdf').catch(e => console.error(e));
-    await this.generateScheduledReport('Daily', 'xlsx').catch(e => console.error(e));
-    await this.generateScheduledReport('Daily', 'csv').catch(e => console.error(e));
+    console.log(
+      '[ScheduledReportWorker] Triggering Daily Summary report generation...',
+    );
+    await this.generateScheduledReport('Daily', 'pdf').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Daily', 'xlsx').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Daily', 'csv').catch((e) =>
+      console.error(e),
+    );
   }
 
   @Cron('0 0 * * 0') // Weekly Summary at Sunday midnight
   async handleWeeklyReportCron() {
-    console.log('[ScheduledReportWorker] Triggering Weekly Summary report generation...');
-    await this.generateScheduledReport('Weekly', 'pdf').catch(e => console.error(e));
-    await this.generateScheduledReport('Weekly', 'xlsx').catch(e => console.error(e));
-    await this.generateScheduledReport('Weekly', 'csv').catch(e => console.error(e));
+    console.log(
+      '[ScheduledReportWorker] Triggering Weekly Summary report generation...',
+    );
+    await this.generateScheduledReport('Weekly', 'pdf').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Weekly', 'xlsx').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Weekly', 'csv').catch((e) =>
+      console.error(e),
+    );
   }
 
   @Cron('0 0 1 * *') // Monthly Summary on 1st of month at midnight
   async handleMonthlyReportCron() {
-    console.log('[ScheduledReportWorker] Triggering Monthly Summary report generation...');
-    await this.generateScheduledReport('Monthly', 'pdf').catch(e => console.error(e));
-    await this.generateScheduledReport('Monthly', 'xlsx').catch(e => console.error(e));
-    await this.generateScheduledReport('Monthly', 'csv').catch(e => console.error(e));
+    console.log(
+      '[ScheduledReportWorker] Triggering Monthly Summary report generation...',
+    );
+    await this.generateScheduledReport('Monthly', 'pdf').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Monthly', 'xlsx').catch((e) =>
+      console.error(e),
+    );
+    await this.generateScheduledReport('Monthly', 'csv').catch((e) =>
+      console.error(e),
+    );
   }
 
   async findAll() {
@@ -361,7 +593,12 @@ export class ReportService implements OnModuleInit {
     });
   }
 
-  async findAllPaginated(page: number, limit: number, search?: string, sort?: string) {
+  async findAllPaginated(
+    page: number,
+    limit: number,
+    search?: string,
+    sort?: string,
+  ) {
     const skip = (page - 1) * limit;
     const take = limit;
 

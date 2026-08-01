@@ -61,11 +61,20 @@ describe('UsersController', () => {
 
   describe('create', () => {
     it('should create a new user profile', async () => {
-      const mockUser = { id: 'user-uuid', username: 'john', roleId: 'role-uuid' };
+      const mockUser = {
+        id: 'user-uuid',
+        username: 'john',
+        roleId: 'role-uuid',
+      };
       mockUsersService.create.mockResolvedValue(mockUser);
 
       const mockReq = { user: { sub: 'admin-uuid' } };
-      const dto = { username: 'john', email: 'john@radflow.com', password: 'Password123!', roleId: 'role-uuid' };
+      const dto = {
+        username: 'john',
+        email: 'john@radflow.com',
+        password: 'Password123!',
+        roleId: 'role-uuid',
+      };
 
       const result = await controller.create(mockReq, dto);
       expect(result).toEqual(mockUser);

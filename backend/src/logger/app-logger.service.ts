@@ -59,7 +59,8 @@ export class AppLogger implements LoggerService {
     payload?: any,
   ) {
     const timestamp = new Date().toISOString();
-    const formattedMessage = typeof message === 'object' ? JSON.stringify(message) : String(message);
+    const formattedMessage =
+      typeof message === 'object' ? JSON.stringify(message) : String(message);
 
     const logEntry = {
       timestamp,
@@ -74,10 +75,14 @@ export class AppLogger implements LoggerService {
 
     // Output to stdout/stderr in dev mode
     if (level === 'ERROR' || level === 'CRITICAL') {
-      console.error(`[${timestamp}] [${level}] [${context || 'Application'}] ${formattedMessage}`);
+      console.error(
+        `[${timestamp}] [${level}] [${context || 'Application'}] ${formattedMessage}`,
+      );
       if (trace) console.error(trace);
     } else {
-      console.log(`[${timestamp}] [${level}] [${context || 'Application'}] ${formattedMessage}`);
+      console.log(
+        `[${timestamp}] [${level}] [${context || 'Application'}] ${formattedMessage}`,
+      );
     }
 
     const dateStr = new Date().toISOString().split('T')[0];
@@ -90,7 +95,8 @@ export class AppLogger implements LoggerService {
     try {
       if (fs.existsSync(filePath)) {
         const stats = fs.statSync(filePath);
-        if (stats.size >= 10 * 1024 * 1024) { // 10MB limit
+        if (stats.size >= 10 * 1024 * 1024) {
+          // 10MB limit
           let i = 1;
           let suffixPath = filePath.replace('.log', `.${i}.log`);
           while (fs.existsSync(suffixPath)) {

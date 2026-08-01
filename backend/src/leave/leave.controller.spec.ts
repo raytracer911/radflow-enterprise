@@ -48,22 +48,43 @@ describe('LeaveController', () => {
 
   describe('getCalendar', () => {
     it('should return un-paginated approved leave calendar logs', async () => {
-      const mockResult = [{ id: 'leave-uuid', status: 'Approved', startDate: new Date('2026-06-11') }];
+      const mockResult = [
+        {
+          id: 'leave-uuid',
+          status: 'Approved',
+          startDate: new Date('2026-06-11'),
+        },
+      ];
       mockLeaveService.getCalendar.mockResolvedValue(mockResult);
 
-      const result = await controller.getCalendar({ startDate: '2026-06-01', endDate: '2026-06-30' });
+      const result = await controller.getCalendar({
+        startDate: '2026-06-01',
+        endDate: '2026-06-30',
+      });
       expect(result).toEqual(mockResult);
-      expect(service.getCalendar).toHaveBeenCalledWith({ startDate: '2026-06-01', endDate: '2026-06-30' });
+      expect(service.getCalendar).toHaveBeenCalledWith({
+        startDate: '2026-06-01',
+        endDate: '2026-06-30',
+      });
     });
   });
 
   describe('create', () => {
     it('should submit a new leave request', async () => {
-      const mockLeave = { id: 'leave-uuid', staffId: 'staff-uuid', status: 'Pending' };
+      const mockLeave = {
+        id: 'leave-uuid',
+        staffId: 'staff-uuid',
+        status: 'Pending',
+      };
       mockLeaveService.create.mockResolvedValue(mockLeave);
 
       const mockReq = { user: { sub: 'user-uuid' } };
-      const dto = { staffId: 'staff-uuid', startDate: '2026-06-12', endDate: '2026-06-15', reason: 'Vacation' };
+      const dto = {
+        staffId: 'staff-uuid',
+        startDate: '2026-06-12',
+        endDate: '2026-06-15',
+        reason: 'Vacation',
+      };
 
       const result = await controller.create(mockReq, dto);
       expect(result).toEqual(mockLeave);
@@ -86,7 +107,11 @@ describe('LeaveController', () => {
       const mockReq = { user: { sub: 'supervisor-uuid' } };
       const result = await controller.approve('leave-uuid', mockReq);
       expect(result).toEqual(mockLeave);
-      expect(service.updateStatus).toHaveBeenCalledWith('leave-uuid', 'Approved', 'supervisor-uuid');
+      expect(service.updateStatus).toHaveBeenCalledWith(
+        'leave-uuid',
+        'Approved',
+        'supervisor-uuid',
+      );
     });
   });
 
@@ -98,7 +123,11 @@ describe('LeaveController', () => {
       const mockReq = { user: { sub: 'supervisor-uuid' } };
       const result = await controller.reject('leave-uuid', mockReq);
       expect(result).toEqual(mockLeave);
-      expect(service.updateStatus).toHaveBeenCalledWith('leave-uuid', 'Rejected', 'supervisor-uuid');
+      expect(service.updateStatus).toHaveBeenCalledWith(
+        'leave-uuid',
+        'Rejected',
+        'supervisor-uuid',
+      );
     });
   });
 });

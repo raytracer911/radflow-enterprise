@@ -24,24 +24,27 @@ export class AppGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     client.on('message', async (data) => {
       try {
-        const isMaintenance = await this.configService.getBoolean('maintenance_mode');
+        const isMaintenance =
+          await this.configService.getBoolean('maintenance_mode');
         if (isMaintenance) {
           const parsed = JSON.parse(data.toString());
-          const isWriteMutation = parsed.event && (
-            parsed.event.includes('create') ||
-            parsed.event.includes('update') ||
-            parsed.event.includes('delete') ||
-            parsed.event.includes('reassign') ||
-            parsed.event.includes('cancel') ||
-            parsed.event.includes('complete') ||
-            parsed.event.includes('accept') ||
-            parsed.event.includes('reject')
-          );
+          const isWriteMutation =
+            parsed.event &&
+            (parsed.event.includes('create') ||
+              parsed.event.includes('update') ||
+              parsed.event.includes('delete') ||
+              parsed.event.includes('reassign') ||
+              parsed.event.includes('cancel') ||
+              parsed.event.includes('complete') ||
+              parsed.event.includes('accept') ||
+              parsed.event.includes('reject'));
           if (isWriteMutation) {
-            client.send(JSON.stringify({
-              event: 'error',
-              data: { message: '503 System Under Maintenance' }
-            }));
+            client.send(
+              JSON.stringify({
+                event: 'error',
+                data: { message: '503 System Under Maintenance' },
+              }),
+            );
           }
         }
       } catch (err) {}

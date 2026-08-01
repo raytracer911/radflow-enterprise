@@ -53,7 +53,10 @@ describe('AnalyticsController', () => {
       const query = { preset: 'previous-day' };
       const result = await controller.getKpis(req, query);
       expect(result).toEqual(mockResult);
-      expect(kpiEngineService.calculateKpis).toHaveBeenCalledWith(req.user, query);
+      expect(kpiEngineService.calculateKpis).toHaveBeenCalledWith(
+        req.user,
+        query,
+      );
     });
   });
 
@@ -86,7 +89,9 @@ describe('AnalyticsController', () => {
 
   describe('getTheatreSchedulesSummary', () => {
     it('should invoke getTheatreSchedulesSummary service', async () => {
-      mockAnalyticsService.getTheatreSchedulesSummary.mockResolvedValue({ pending: 1 });
+      mockAnalyticsService.getTheatreSchedulesSummary.mockResolvedValue({
+        pending: 1,
+      });
       const result = await controller.getTheatreSchedulesSummary();
       expect(result).toEqual({ pending: 1 });
       expect(service.getTheatreSchedulesSummary).toHaveBeenCalled();

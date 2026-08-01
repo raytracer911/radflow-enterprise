@@ -22,7 +22,9 @@ describe('Hl7IntegrationService', () => {
         findFirst: jest.fn().mockResolvedValue({ id: 'admin-user-id' }),
       },
       modality: {
-        findFirst: jest.fn().mockResolvedValue({ id: 'modality-id', name: 'CT' }),
+        findFirst: jest
+          .fn()
+          .mockResolvedValue({ id: 'modality-id', name: 'CT' }),
         create: jest.fn().mockResolvedValue({ id: 'modality-id', name: 'CT' }),
       },
       emergencyRequest: {
@@ -40,7 +42,11 @@ describe('Hl7IntegrationService', () => {
         aggregate: jest.fn().mockResolvedValue({ _sum: { retryAttempts: 3 } }),
         create: jest.fn().mockResolvedValue({ id: 'err-id' }),
         update: jest.fn().mockResolvedValue({ id: 'err-id' }),
-        findUnique: jest.fn().mockResolvedValue({ id: 'err-id', rawMessage: 'MSH|^~\\&|SEND|FAC|||2026||ORM^O01|MSG1|P|2.3\rPID|1||PAT12345||DOE^JOHN\rPV1|1|O|ER\rORC|NW|ORD5678\rOBR|1|ORD5678||CT_HEAD' }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'err-id',
+          rawMessage:
+            'MSH|^~\\&|SEND|FAC|||2026||ORM^O01|MSG1|P|2.3\rPID|1||PAT12345||DOE^JOHN\rPV1|1|O|ER\rORC|NW|ORD5678\rOBR|1|ORD5678||CT_HEAD',
+        }),
       },
     };
 
@@ -49,7 +55,9 @@ describe('Hl7IntegrationService', () => {
     };
 
     mockRouter = {
-      assignRequest: jest.fn().mockResolvedValue({ success: true, technologistId: 'tech-id' }),
+      assignRequest: jest
+        .fn()
+        .mockResolvedValue({ success: true, technologistId: 'tech-id' }),
     };
 
     mockGateway = {
@@ -81,17 +89,23 @@ describe('Hl7IntegrationService', () => {
     });
 
     const rawMessage = `MSH|^~\\&|SEND|FAC|||2026||ORM^O01|MSG1|P|2.3`;
-    await expect(service.processRawMessage(rawMessage)).rejects.toThrow(BadRequestException);
+    await expect(service.processRawMessage(rawMessage)).rejects.toThrow(
+      BadRequestException,
+    );
   });
 
   it('should throw BadRequestException on missing segments and log to queue', async () => {
     const invalidMessage = `MSH|^~\\&|SEND|FAC|||2026||ORM^O01|MSG1|P|2.3`; // missing PID/ORC/OBR
-    await expect(service.processRawMessage(invalidMessage)).rejects.toThrow(BadRequestException);
+    await expect(service.processRawMessage(invalidMessage)).rejects.toThrow(
+      BadRequestException,
+    );
     expect(mockPrisma.integrationErrorQueue.create).toHaveBeenCalled();
   });
 
   it('should throw BadRequestException if duplicate Order ID check triggers', async () => {
-    mockPrisma.emergencyRequest.findFirst.mockResolvedValue({ id: 'existing-id' });
+    mockPrisma.emergencyRequest.findFirst.mockResolvedValue({
+      id: 'existing-id',
+    });
     const rawMessage = [
       'MSH|^~\\&|RADFLOW|RIS|HL7_ENGINE|BROKER|20260612200000||ORM^O01|MSG0002|P|2.3',
       'PID|1||PAT12345||DOE^JOHN',
@@ -100,7 +114,9 @@ describe('Hl7IntegrationService', () => {
       'OBR|1|ORD5678||CT_HEAD^CT Head',
     ].join('\r');
 
-    await expect(service.processRawMessage(rawMessage)).rejects.toThrow(/Duplicate message detected/);
+    await expect(service.processRawMessage(rawMessage)).rejects.toThrow(
+      /Duplicate message detected/,
+    );
     expect(mockPrisma.integrationErrorQueue.create).toHaveBeenCalled();
   });
 
@@ -124,8 +140,14 @@ describe('Hl7IntegrationService', () => {
     expect(result.data.createdType).toBe('emergency');
 
     expect(mockPrisma.emergencyRequest.create).toHaveBeenCalled();
-    expect(mockRouter.assignRequest).toHaveBeenCalledWith('er-req-id', 'emergency');
-    expect(mockGateway.broadcast).toHaveBeenCalledWith('assignment_updated', expect.any(Object));
+    expect(mockRouter.assignRequest).toHaveBeenCalledWith(
+      'er-req-id',
+      'emergency',
+    );
+    expect(mockGateway.broadcast).toHaveBeenCalledWith(
+      'assignment_updated',
+      expect.any(Object),
+    );
   });
 
   it('should compile telemetry counts correctly', async () => {

@@ -57,7 +57,12 @@ describe('ReportController', () => {
       mockReportService.findAllPaginated.mockResolvedValue({ reports: [] });
       const result = await controller.findAll({ page: 1, limit: 20 });
       expect(result).toEqual({ reports: [] });
-      expect(service.findAllPaginated).toHaveBeenCalledWith(1, 20, undefined, undefined);
+      expect(service.findAllPaginated).toHaveBeenCalledWith(
+        1,
+        20,
+        undefined,
+        undefined,
+      );
     });
   });
 
@@ -72,16 +77,27 @@ describe('ReportController', () => {
 
   describe('triggerScheduled', () => {
     it('should trigger scheduled report generation', async () => {
-      mockReportService.generateScheduledReport.mockResolvedValue({ id: 'report-123' });
-      const result = await controller.triggerScheduled({ type: 'Daily', format: 'pdf' });
+      mockReportService.generateScheduledReport.mockResolvedValue({
+        id: 'report-123',
+      });
+      const result = await controller.triggerScheduled({
+        type: 'Daily',
+        format: 'pdf',
+      });
       expect(result).toEqual({ id: 'report-123' });
-      expect(service.generateScheduledReport).toHaveBeenCalledWith('Daily', 'pdf');
+      expect(service.generateScheduledReport).toHaveBeenCalledWith(
+        'Daily',
+        'pdf',
+      );
     });
   });
 
   describe('findOne', () => {
     it('should invoke findOne service', async () => {
-      mockReportService.findOne.mockResolvedValue({ id: 'report-uuid', name: 'report' });
+      mockReportService.findOne.mockResolvedValue({
+        id: 'report-uuid',
+        name: 'report',
+      });
       const result = await controller.findOne('report-uuid');
       expect(result).toEqual({ id: 'report-uuid', name: 'report' });
       expect(service.findOne).toHaveBeenCalledWith('report-uuid');
@@ -109,10 +125,13 @@ describe('ReportController', () => {
 
       await controller.download('rep-uuid-123', mockResponse);
 
-      expect(mockResponse.setHeader).toHaveBeenCalledWith('Content-Type', 'application/json');
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/json',
+      );
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         'Content-Disposition',
-        expect.stringContaining('rep-uuid-123')
+        expect.stringContaining('rep-uuid-123'),
       );
       expect(mockResponse.send).toHaveBeenCalledWith(mockReport.dataPayload);
     });
@@ -120,24 +139,42 @@ describe('ReportController', () => {
 
   describe('downloadFile', () => {
     it('should throw NotFoundException if no filePath is registered', async () => {
-      mockReportService.findOne.mockResolvedValue({ id: 'rep-1', filePath: null });
+      mockReportService.findOne.mockResolvedValue({
+        id: 'rep-1',
+        filePath: null,
+      });
 
-      await expect(controller.downloadFile('rep-1', mockResponse)).rejects.toThrow(
-        new NotFoundException('Binary file path not registered for this report')
+      await expect(
+        controller.downloadFile('rep-1', mockResponse),
+      ).rejects.toThrow(
+        new NotFoundException(
+          'Binary file path not registered for this report',
+        ),
       );
     });
 
     it('should throw NotFoundException if physical file does not exist', async () => {
-      mockReportService.findOne.mockResolvedValue({ id: 'rep-1', filePath: 'missing.pdf' });
+      mockReportService.findOne.mockResolvedValue({
+        id: 'rep-1',
+        filePath: 'missing.pdf',
+      });
       (fs.existsSync as jest.Mock).mockReturnValue(false);
 
-      await expect(controller.downloadFile('rep-1', mockResponse)).rejects.toThrow(
-        new NotFoundException('Physical report file not found on server storage')
+      await expect(
+        controller.downloadFile('rep-1', mockResponse),
+      ).rejects.toThrow(
+        new NotFoundException(
+          'Physical report file not found on server storage',
+        ),
       );
     });
 
     it('should send the binary file with correct content type', async () => {
-      const mockReport = { id: 'rep-1', filePath: 'stored_reports/report_daily.xlsx', reportName: 'report_daily.xlsx' };
+      const mockReport = {
+        id: 'rep-1',
+        filePath: 'stored_reports/report_daily.xlsx',
+        reportName: 'report_daily.xlsx',
+      };
       mockReportService.findOne.mockResolvedValue(mockReport);
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
@@ -145,31 +182,47 @@ describe('ReportController', () => {
 
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         'Content-Type',
-        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
       expect(mockResponse.setHeader).toHaveBeenCalledWith(
         'Content-Disposition',
-        'attachment; filename="report_daily.xlsx"'
+        'attachment; filename="report_daily.xlsx"',
       );
-      expect(mockResponse.sendFile).toHaveBeenCalledWith(path.resolve(process.cwd(), mockReport.filePath));
+      expect(mockResponse.sendFile).toHaveBeenCalledWith(
+        path.resolve(process.cwd(), mockReport.filePath),
+      );
     });
 
     it('should handle pdf content type', async () => {
-      const mockReport = { id: 'rep-1', filePath: 'stored_reports/report_daily.pdf', reportName: 'report_daily.pdf' };
+      const mockReport = {
+        id: 'rep-1',
+        filePath: 'stored_reports/report_daily.pdf',
+        reportName: 'report_daily.pdf',
+      };
       mockReportService.findOne.mockResolvedValue(mockReport);
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       await controller.downloadFile('rep-1', mockResponse);
-      expect(mockResponse.setHeader).toHaveBeenCalledWith('Content-Type', 'application/pdf');
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'application/pdf',
+      );
     });
 
     it('should handle csv content type', async () => {
-      const mockReport = { id: 'rep-1', filePath: 'stored_reports/report_daily.csv', reportName: 'report_daily.csv' };
+      const mockReport = {
+        id: 'rep-1',
+        filePath: 'stored_reports/report_daily.csv',
+        reportName: 'report_daily.csv',
+      };
       mockReportService.findOne.mockResolvedValue(mockReport);
       (fs.existsSync as jest.Mock).mockReturnValue(true);
 
       await controller.downloadFile('rep-1', mockResponse);
-      expect(mockResponse.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv');
+      expect(mockResponse.setHeader).toHaveBeenCalledWith(
+        'Content-Type',
+        'text/csv',
+      );
     });
   });
 

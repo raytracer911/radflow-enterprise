@@ -20,9 +20,9 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1
 
 export default function AssignmentsModule({ personalOnly = false }: AssignmentsModuleProps) {
   const { user, accessToken } = useAuthStore();
-  const { assignments, isLoading, error, fetchAssignments, updateAssignmentStatus } = useAssignmentStore();
+  const { assignments, isLoading, fetchAssignments, updateAssignmentStatus } = useAssignmentStore();
 
-  const [staffList, setStaffList] = useState<StaffProfile[]>([]);
+  const [, setStaffList] = useState<StaffProfile[]>([]);
   const [myStaffId, setMyStaffId] = useState<string | null>(null);
   const [onlineStatus, setOnlineStatus] = useState<boolean>(true);
   const [filterStatus, setFilterStatus] = useState<string>('all');

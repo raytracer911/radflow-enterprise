@@ -64,23 +64,28 @@ import { WorkflowModule } from './workflow/workflow.module';
     LoggerModule,
     WorkflowModule,
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{
-      name: 'public',
-      ttl: 60000,
-      limit: 60,
-    }, {
-      name: 'authenticated',
-      ttl: 60000,
-      limit: 300,
-    }, {
-      name: 'auth_public',
-      ttl: 60000,
-      limit: 5,
-    }, {
-      name: 'auth_authenticated',
-      ttl: 60000,
-      limit: 5,
-    }]),
+    ThrottlerModule.forRoot([
+      {
+        name: 'public',
+        ttl: 60000,
+        limit: 60,
+      },
+      {
+        name: 'authenticated',
+        ttl: 60000,
+        limit: 300,
+      },
+      {
+        name: 'auth_public',
+        ttl: 60000,
+        limit: 5,
+      },
+      {
+        name: 'auth_authenticated',
+        ttl: 60000,
+        limit: 5,
+      },
+    ]),
     BackupModule,
     MigrationModule,
   ],
@@ -111,9 +116,6 @@ import { WorkflowModule } from './workflow/workflow.module';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(AuthMiddleware)
-      .forRoutes('*');
+    consumer.apply(AuthMiddleware).forRoutes('*');
   }
 }
-

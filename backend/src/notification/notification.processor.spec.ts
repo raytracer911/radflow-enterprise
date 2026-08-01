@@ -52,7 +52,7 @@ describe('NotificationProcessor', () => {
         'token-123',
         'Hello',
         'World',
-        { key: 'value' }
+        { key: 'value' },
       );
     });
 
@@ -72,7 +72,9 @@ describe('NotificationProcessor', () => {
       const mockError = new Error('FCM disconnect');
       mockFcmService.sendNotification.mockRejectedValue(mockError);
 
-      await expect(processor.process(mockJob)).rejects.toThrow('FCM disconnect');
+      await expect(processor.process(mockJob)).rejects.toThrow(
+        'FCM disconnect',
+      );
     });
   });
 });

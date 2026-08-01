@@ -29,7 +29,9 @@ describe('HttpExceptionFilter', () => {
     const exception = new HttpException(message, status);
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'GET' };
 
     const mockHost = {
@@ -56,7 +58,10 @@ describe('HttpExceptionFilter', () => {
 
   it('should extract validation errors from class-validator exceptions', () => {
     const status = HttpStatus.BAD_REQUEST;
-    const validationErrors = ['username should not be empty', 'email must be a valid email'];
+    const validationErrors = [
+      'username should not be empty',
+      'email must be a valid email',
+    ];
     const exception = new HttpException(
       {
         message: validationErrors,
@@ -66,7 +71,9 @@ describe('HttpExceptionFilter', () => {
     );
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'POST' };
 
     const mockHost = {
@@ -95,7 +102,9 @@ describe('HttpExceptionFilter', () => {
     const exception = new Error('Database connection failed');
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'GET' };
 
     const mockHost = {
@@ -109,7 +118,9 @@ describe('HttpExceptionFilter', () => {
 
     filter.catch(exception, mockHost);
 
-    expect(mockResponseStatus).toHaveBeenCalledWith(HttpStatus.INTERNAL_SERVER_ERROR);
+    expect(mockResponseStatus).toHaveBeenCalledWith(
+      HttpStatus.INTERNAL_SERVER_ERROR,
+    );
     expect(mockResponseJson).toHaveBeenCalledWith({
       success: false,
       error: {
@@ -130,7 +141,9 @@ describe('HttpExceptionFilter', () => {
     );
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'POST' };
 
     const mockHost = {
@@ -165,7 +178,9 @@ describe('HttpExceptionFilter', () => {
     );
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'POST' };
 
     const mockHost = {
@@ -199,7 +214,9 @@ describe('HttpExceptionFilter', () => {
     );
 
     const mockResponseJson = jest.fn();
-    const mockResponseStatus = jest.fn().mockReturnValue({ json: mockResponseJson });
+    const mockResponseStatus = jest
+      .fn()
+      .mockReturnValue({ json: mockResponseJson });
     const mockRequest = { url: '/api/test', method: 'POST' };
 
     const mockHost = {

@@ -73,7 +73,9 @@ describe('AuthMiddleware', () => {
     const req = { path: '/api/v1/users', headers: {} } as any;
     const res = {} as any;
 
-    await expect(middleware.use(req, res, mockNext)).rejects.toThrow(UnauthorizedException);
+    await expect(middleware.use(req, res, mockNext)).rejects.toThrow(
+      UnauthorizedException,
+    );
     expect(mockNext).not.toHaveBeenCalled();
   });
 
@@ -84,7 +86,9 @@ describe('AuthMiddleware', () => {
     } as any;
     const res = {} as any;
 
-    await expect(middleware.use(req, res, mockNext)).rejects.toThrow(UnauthorizedException);
+    await expect(middleware.use(req, res, mockNext)).rejects.toThrow(
+      UnauthorizedException,
+    );
     expect(mockNext).not.toHaveBeenCalled();
   });
 
@@ -110,7 +114,10 @@ describe('AuthMiddleware', () => {
     } as any;
     const res = {} as any;
 
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'user-uuid', sessionId: 'session-id' });
+    mockJwtService.verifyAsync.mockResolvedValue({
+      sub: 'user-uuid',
+      sessionId: 'session-id',
+    });
     mockPrismaService.refreshToken.findUnique.mockResolvedValue(null);
 
     await expect(middleware.use(req, res, mockNext)).rejects.toThrow(
@@ -126,8 +133,13 @@ describe('AuthMiddleware', () => {
     } as any;
     const res = {} as any;
 
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'user-uuid', sessionId: 'session-id' });
-    mockPrismaService.refreshToken.findUnique.mockResolvedValue({ id: 'session-id' });
+    mockJwtService.verifyAsync.mockResolvedValue({
+      sub: 'user-uuid',
+      sessionId: 'session-id',
+    });
+    mockPrismaService.refreshToken.findUnique.mockResolvedValue({
+      id: 'session-id',
+    });
 
     await middleware.use(req, res, mockNext);
 

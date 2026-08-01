@@ -1,8 +1,30 @@
-import { Controller, Post, Put, Body, Req, HttpCode, HttpStatus, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Put,
+  Body,
+  Req,
+  HttpCode,
+  HttpStatus,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Public } from './decorators/public.decorator';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsEmail, MinLength, Matches } from 'class-validator';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiProperty,
+} from '@nestjs/swagger';
+import {
+  IsNotEmpty,
+  IsString,
+  IsEmail,
+  MinLength,
+  Matches,
+} from 'class-validator';
 
 export class LoginDto {
   @ApiProperty({ example: 'admin', description: 'The username of the user' })
@@ -10,7 +32,10 @@ export class LoginDto {
   @IsString()
   username: string;
 
-  @ApiProperty({ example: 'Password123!', description: 'The raw password of the user' })
+  @ApiProperty({
+    example: 'Password123!',
+    description: 'The raw password of the user',
+  })
   @IsNotEmpty()
   @IsString()
   password: string;
@@ -22,7 +47,10 @@ export class RegisterDto {
   @IsString()
   username: string;
 
-  @ApiProperty({ example: 'user@radflow.com', description: 'The user email address' })
+  @ApiProperty({
+    example: 'user@radflow.com',
+    description: 'The user email address',
+  })
   @IsNotEmpty()
   @IsEmail()
   email: string;
@@ -30,9 +58,13 @@ export class RegisterDto {
   @ApiProperty({ example: 'Password123!', description: 'The raw password' })
   @IsNotEmpty()
   @IsString()
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/, {
-    message: 'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
-  })
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/,
+    {
+      message:
+        'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
+    },
+  )
   passwordHash: string;
 
   @ApiProperty({ example: 'Staff', description: 'The role name to assign' })
@@ -64,31 +96,47 @@ export class ChangePasswordDto {
   @ApiProperty({ example: 'NewPassword123!', description: 'The new password' })
   @IsNotEmpty()
   @IsString()
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/, {
-    message: 'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
-  })
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/,
+    {
+      message:
+        'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
+    },
+  )
   newPassword: string;
 }
 
 export class ForgotPasswordDto {
-  @ApiProperty({ example: 'user@radflow.com', description: 'The registered email address' })
+  @ApiProperty({
+    example: 'user@radflow.com',
+    description: 'The registered email address',
+  })
   @IsNotEmpty()
   @IsEmail()
   email: string;
 }
 
 export class ResetPasswordDto {
-  @ApiProperty({ description: 'The password reset token received via recovery email' })
+  @ApiProperty({
+    description: 'The password reset token received via recovery email',
+  })
   @IsNotEmpty()
   @IsString()
   token: string;
 
-  @ApiProperty({ example: 'NewPassword123!', description: 'The new password to set' })
+  @ApiProperty({
+    example: 'NewPassword123!',
+    description: 'The new password to set',
+  })
   @IsNotEmpty()
   @IsString()
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/, {
-    message: 'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
-  })
+  @Matches(
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/,
+    {
+      message:
+        'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
+    },
+  )
   newPassword: string;
 }
 
@@ -101,8 +149,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('login')
   @ApiOperation({ summary: 'Authenticate user with username and password' })
-  @ApiResponse({ status: 200, description: 'User successfully authenticated, returns tokens' })
-  @ApiResponse({ status: 401, description: 'Invalid credentials or locked/disabled account' })
+  @ApiResponse({
+    status: 200,
+    description: 'User successfully authenticated, returns tokens',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Invalid credentials or locked/disabled account',
+  })
   async login(@Body() loginDto: LoginDto & { passwordHash?: string }) {
     const password = loginDto.password || loginDto.passwordHash;
     if (!loginDto.username || !password) {
@@ -113,7 +167,9 @@ export class AuthController {
 
   @Public()
   @Post('register')
-  @ApiOperation({ summary: 'Register a new user (admin restricted/internal use)' })
+  @ApiOperation({
+    summary: 'Register a new user (admin restricted/internal use)',
+  })
   @ApiResponse({ status: 201, description: 'User successfully registered' })
   @ApiResponse({ status: 400, description: 'Invalid input parameters' })
   @ApiResponse({ status: 409, description: 'Username or email already exists' })
@@ -132,7 +188,9 @@ export class AuthController {
 
   @HttpCode(HttpStatus.OK)
   @Post('logout')
-  @ApiOperation({ summary: 'Revoke and delete the refresh token, ending the session' })
+  @ApiOperation({
+    summary: 'Revoke and delete the refresh token, ending the session',
+  })
   @ApiResponse({ status: 200, description: 'User successfully logged out' })
   async logout(@Body() logoutDto: LogoutDto) {
     return this.authService.logout(logoutDto.refreshToken);
@@ -141,23 +199,38 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @Post('change-password')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Change the password of the currently authenticated user' })
+  @ApiOperation({
+    summary: 'Change the password of the currently authenticated user',
+  })
   @ApiResponse({ status: 200, description: 'Password changed successfully' })
-  @ApiResponse({ status: 400, description: 'Incorrect current password or weak new password' })
+  @ApiResponse({
+    status: 400,
+    description: 'Incorrect current password or weak new password',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized session' })
-  async changePassword(@Req() req: any, @Body() changePasswordDto: ChangePasswordDto) {
+  async changePassword(
+    @Req() req: any,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
     const userId = req.user?.sub;
     if (!userId) {
       throw new UnauthorizedException('Authentication session required');
     }
-    return this.authService.changePassword(userId, changePasswordDto.oldPassword, changePasswordDto.newPassword);
+    return this.authService.changePassword(
+      userId,
+      changePasswordDto.oldPassword,
+      changePasswordDto.newPassword,
+    );
   }
 
   @Public()
   @HttpCode(HttpStatus.OK)
   @Post('forgot-password')
   @ApiOperation({ summary: 'Trigger account recovery parameters' })
-  @ApiResponse({ status: 200, description: 'Recovery instructions triggered successfully' })
+  @ApiResponse({
+    status: 200,
+    description: 'Recovery instructions triggered successfully',
+  })
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     return this.authService.forgotPassword(forgotPasswordDto.email);
   }
@@ -169,7 +242,10 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Password reset successfully' })
   @ApiResponse({ status: 400, description: 'Invalid token or weak password' })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
-    return this.authService.resetPassword(resetPasswordDto.token, resetPasswordDto.newPassword);
+    return this.authService.resetPassword(
+      resetPasswordDto.token,
+      resetPasswordDto.newPassword,
+    );
   }
 
   @Put('fcm-token')

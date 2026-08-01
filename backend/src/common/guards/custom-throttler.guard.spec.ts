@@ -65,10 +65,12 @@ describe('CustomThrottlerGuard', () => {
     // Mock public route status
     mockReflector.getAllAndOverride.mockReturnValue(true);
 
-    const superCanActivateSpy = jest.spyOn(
-      Object.getPrototypeOf(CustomThrottlerGuard.prototype),
-      'canActivate',
-    ).mockResolvedValue(true);
+    const superCanActivateSpy = jest
+      .spyOn(
+        Object.getPrototypeOf(CustomThrottlerGuard.prototype),
+        'canActivate',
+      )
+      .mockResolvedValue(true);
 
     const result = await guard.canActivate(mockExecutionContext);
 
@@ -88,10 +90,12 @@ describe('CustomThrottlerGuard', () => {
     );
     mockReflector.getAllAndOverride.mockReturnValue(true);
 
-    const superCanActivateSpy = jest.spyOn(
-      Object.getPrototypeOf(CustomThrottlerGuard.prototype),
-      'canActivate',
-    ).mockResolvedValue(true);
+    const superCanActivateSpy = jest
+      .spyOn(
+        Object.getPrototypeOf(CustomThrottlerGuard.prototype),
+        'canActivate',
+      )
+      .mockResolvedValue(true);
 
     const result = await customGuard.canActivate(mockExecutionContext);
     expect(result).toBe(true);
@@ -100,19 +104,19 @@ describe('CustomThrottlerGuard', () => {
   it('should fall back to super.canActivate if targetThrottler is not found', async () => {
     const customGuard = new CustomThrottlerGuard(
       {
-        throttlers: [
-          { name: 'other', limit: 10, ttl: 60 },
-        ],
+        throttlers: [{ name: 'other', limit: 10, ttl: 60 }],
       } as any,
       mockThrottlerStorage as any,
       reflector,
     );
     mockReflector.getAllAndOverride.mockReturnValue(true);
 
-    const superCanActivateSpy = jest.spyOn(
-      Object.getPrototypeOf(CustomThrottlerGuard.prototype),
-      'canActivate',
-    ).mockResolvedValue(true);
+    const superCanActivateSpy = jest
+      .spyOn(
+        Object.getPrototypeOf(CustomThrottlerGuard.prototype),
+        'canActivate',
+      )
+      .mockResolvedValue(true);
 
     const result = await customGuard.canActivate(mockExecutionContext);
     expect(result).toBe(true);
@@ -121,18 +125,24 @@ describe('CustomThrottlerGuard', () => {
   it('should fall back gracefully to true if super.canActivate throws a storage exception', async () => {
     mockReflector.getAllAndOverride.mockReturnValue(true);
 
-    const superCanActivateSpy = jest.spyOn(
-      Object.getPrototypeOf(CustomThrottlerGuard.prototype),
-      'canActivate',
-    ).mockRejectedValue(new Error('Redis connection timeout'));
+    const superCanActivateSpy = jest
+      .spyOn(
+        Object.getPrototypeOf(CustomThrottlerGuard.prototype),
+        'canActivate',
+      )
+      .mockRejectedValue(new Error('Redis connection timeout'));
 
-    const consoleWarnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const consoleWarnSpy = jest
+      .spyOn(console, 'warn')
+      .mockImplementation(() => {});
 
     const result = await guard.canActivate(mockExecutionContext);
 
     expect(superCanActivateSpy).toHaveBeenCalled();
     expect(consoleWarnSpy).toHaveBeenCalledWith(
-      expect.stringContaining('[Throttler Fallback] Throttler storage exception. Bypassing rate limit:'),
+      expect.stringContaining(
+        '[Throttler Fallback] Throttler storage exception. Bypassing rate limit:',
+      ),
       'Redis connection timeout',
     );
     expect(result).toBe(true);

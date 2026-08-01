@@ -62,7 +62,7 @@ describe('MaintenanceModeGuard', () => {
 
   it('should return true for read-only methods when maintenance mode is active', async () => {
     mockConfigService.getBoolean.mockResolvedValue(true);
-    
+
     const contextGet = createMockContext('GET', '/api/v1/assignments');
     const contextHead = createMockContext('HEAD', '/api/v1/assignments');
     const contextOptions = createMockContext('OPTIONS', '/api/v1/assignments');
@@ -76,7 +76,10 @@ describe('MaintenanceModeGuard', () => {
     mockConfigService.getBoolean.mockResolvedValue(true);
 
     const contextAuth = createMockContext('POST', '/api/v1/auth/login');
-    const contextConfig = createMockContext('PATCH', '/api/v1/config/maintenance_mode');
+    const contextConfig = createMockContext(
+      'PATCH',
+      '/api/v1/config/maintenance_mode',
+    );
     const contextUpgrade = createMockContext('POST', '/api/v1/upgrade/execute');
     const contextMigration = createMockContext('POST', '/api/v1/migration/run');
 
@@ -91,7 +94,7 @@ describe('MaintenanceModeGuard', () => {
     const mockContext = createMockContext('POST', '/api/v1/emergency');
 
     await expect(guard.canActivate(mockContext)).rejects.toThrow(
-      new ServiceUnavailableException('503 System Under Maintenance')
+      new ServiceUnavailableException('503 System Under Maintenance'),
     );
   });
 });

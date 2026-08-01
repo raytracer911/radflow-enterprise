@@ -1,4 +1,9 @@
-import { Injectable, NestInterceptor, ExecutionContext, CallHandler } from '@nestjs/common';
+import {
+  Injectable,
+  NestInterceptor,
+  ExecutionContext,
+  CallHandler,
+} from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { AppLogger } from '../../logger/app-logger.service';
@@ -26,7 +31,7 @@ export class PerformanceTelemetryInterceptor implements NestInterceptor {
     return next.handle().pipe(
       tap(() => {
         const duration = performance.now() - startTime;
-        
+
         let threshold = 500; // default Core API target
         let category = 'Core API';
 
@@ -48,22 +53,27 @@ export class PerformanceTelemetryInterceptor implements NestInterceptor {
           );
 
           if (this.prisma && this.prisma.systemHealthLog) {
-            this.prisma.systemHealthLog.create({
-              data: {
-                serviceName: 'ApiService',
-                status: 'Unhealthy',
-                details: {
-                  category,
-                  method,
-                  url,
-                  durationMs: parseFloat(duration.toFixed(3)),
-                  thresholdMs: threshold,
-                  reason: 'SLA Breach detected.'
-                }
-              }
-            }).catch(err => {
-              this.logger.error(`Failed to write SLA breach to SystemHealthLog: ${err.message}`, err.stack);
-            });
+            this.prisma.systemHealthLog
+              .create({
+                data: {
+                  serviceName: 'ApiService',
+                  status: 'Unhealthy',
+                  details: {
+                    category,
+                    method,
+                    url,
+                    durationMs: parseFloat(duration.toFixed(3)),
+                    thresholdMs: threshold,
+                    reason: 'SLA Breach detected.',
+                  },
+                },
+              })
+              .catch((err) => {
+                this.logger.error(
+                  `Failed to write SLA breach to SystemHealthLog: ${err.message}`,
+                  err.stack,
+                );
+              });
           }
         }
       }),

@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { StaffController, CreateStaffDto, UpdateStaffDto } from './staff.controller';
+import {
+  StaffController,
+  CreateStaffDto,
+  UpdateStaffDto,
+} from './staff.controller';
 import { StaffService } from './staff.service';
 import { AuditService } from '../audit/audit.service';
 
@@ -56,8 +60,17 @@ describe('StaffController', () => {
   });
 
   it('create should call service.create and audit event', async () => {
-    const dto: CreateStaffDto = { firstName: 'Jane', lastName: 'Doe', mobileNumber: '0501234567', email: 'jane@radflow.com' };
-    mockStaffService.create.mockResolvedValue({ id: 'staff-uuid', employeeNumber: 'EMP-1', ...dto });
+    const dto: CreateStaffDto = {
+      firstName: 'Jane',
+      lastName: 'Doe',
+      mobileNumber: '0501234567',
+      email: 'jane@radflow.com',
+    };
+    mockStaffService.create.mockResolvedValue({
+      id: 'staff-uuid',
+      employeeNumber: 'EMP-1',
+      ...dto,
+    });
     const result = await controller.create(mockReq, dto);
     expect(service.create).toHaveBeenCalledWith(dto);
     expect(audit.logEvent).toHaveBeenCalledWith(
@@ -71,8 +84,18 @@ describe('StaffController', () => {
 
   it('update should call service.update and audit event', async () => {
     const dto: UpdateStaffDto = { availability: 'Busy' };
-    mockStaffService.findOne.mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane', lastName: 'Doe', availability: 'Available' });
-    mockStaffService.update.mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane', lastName: 'Doe', availability: 'Busy' });
+    mockStaffService.findOne.mockResolvedValue({
+      id: 'staff-uuid',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      availability: 'Available',
+    });
+    mockStaffService.update.mockResolvedValue({
+      id: 'staff-uuid',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      availability: 'Busy',
+    });
     const result = await controller.update('staff-uuid', dto, mockReq);
     expect(service.update).toHaveBeenCalledWith('staff-uuid', dto);
     expect(audit.logEvent).toHaveBeenCalledWith(
@@ -85,8 +108,15 @@ describe('StaffController', () => {
   });
 
   it('remove should call service.softDelete and audit event', async () => {
-    mockStaffService.findOne.mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane', lastName: 'Doe' });
-    mockStaffService.softDelete.mockResolvedValue({ id: 'staff-uuid', isActive: false });
+    mockStaffService.findOne.mockResolvedValue({
+      id: 'staff-uuid',
+      firstName: 'Jane',
+      lastName: 'Doe',
+    });
+    mockStaffService.softDelete.mockResolvedValue({
+      id: 'staff-uuid',
+      isActive: false,
+    });
     const result = await controller.remove('staff-uuid', mockReq, 'Retired');
     expect(service.softDelete).toHaveBeenCalledWith('staff-uuid', 'Retired');
     expect(audit.logEvent).toHaveBeenCalledWith(

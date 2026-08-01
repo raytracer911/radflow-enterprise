@@ -43,7 +43,9 @@ describe('QualificationService', () => {
 
   describe('findAll', () => {
     it('should return all qualifications when activeOnly is false', async () => {
-      mockPrismaService.qualification.findMany.mockResolvedValue([{ id: 'q1', name: 'Qual 1' }]);
+      mockPrismaService.qualification.findMany.mockResolvedValue([
+        { id: 'q1', name: 'Qual 1' },
+      ]);
       const result = await service.findAll(false);
       expect(prisma.qualification.findMany).toHaveBeenCalledWith({
         where: {},
@@ -53,7 +55,9 @@ describe('QualificationService', () => {
     });
 
     it('should filter by active status when activeOnly is true', async () => {
-      mockPrismaService.qualification.findMany.mockResolvedValue([{ id: 'q1', name: 'Qual 1', active: true }]);
+      mockPrismaService.qualification.findMany.mockResolvedValue([
+        { id: 'q1', name: 'Qual 1', active: true },
+      ]);
       const result = await service.findAll(true);
       expect(prisma.qualification.findMany).toHaveBeenCalledWith({
         where: { active: true },
@@ -68,7 +72,9 @@ describe('QualificationService', () => {
       const mockQual = { id: 'q1', name: 'Qual 1' };
       mockPrismaService.qualification.findUnique.mockResolvedValue(mockQual);
       const result = await service.findOne('q1');
-      expect(prisma.qualification.findUnique).toHaveBeenCalledWith({ where: { id: 'q1' } });
+      expect(prisma.qualification.findUnique).toHaveBeenCalledWith({
+        where: { id: 'q1' },
+      });
       expect(result).toEqual(mockQual);
     });
 
@@ -81,10 +87,19 @@ describe('QualificationService', () => {
   describe('create', () => {
     it('should create qualification and log event', async () => {
       mockPrismaService.qualification.findFirst.mockResolvedValue(null);
-      const mockQual = { id: 'q1', name: 'Qual 1', code: 'Q1', description: 'Desc' };
+      const mockQual = {
+        id: 'q1',
+        name: 'Qual 1',
+        code: 'Q1',
+        description: 'Desc',
+      };
       mockPrismaService.qualification.create.mockResolvedValue(mockQual);
 
-      const result = await service.create('actor-1', { name: 'Qual 1', code: 'Q1', description: 'Desc' });
+      const result = await service.create('actor-1', {
+        name: 'Qual 1',
+        code: 'Q1',
+        description: 'Desc',
+      });
       expect(prisma.qualification.create).toHaveBeenCalled();
       expect(mockAuditService.logEvent).toHaveBeenCalledWith(
         'QUALIFICATION_CREATED',
@@ -96,8 +111,12 @@ describe('QualificationService', () => {
     });
 
     it('should throw ConflictException if qualification exists', async () => {
-      mockPrismaService.qualification.findFirst.mockResolvedValue({ id: 'existing' });
-      await expect(service.create('actor-1', { name: 'Qual 1', code: 'Q1' })).rejects.toThrow(ConflictException);
+      mockPrismaService.qualification.findFirst.mockResolvedValue({
+        id: 'existing',
+      });
+      await expect(
+        service.create('actor-1', { name: 'Qual 1', code: 'Q1' }),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
@@ -106,13 +125,19 @@ describe('QualificationService', () => {
       const original = { id: 'q1', name: 'Qual 1', code: 'Q1', active: true };
       const updated = { id: 'q1', name: 'Qual 2', code: 'Q2', active: false };
 
-      mockPrismaService.qualification.findUnique.mockImplementation(async (args) => {
-        if (args.where.id === 'q1') return original;
-        return null;
-      });
+      mockPrismaService.qualification.findUnique.mockImplementation(
+        async (args) => {
+          if (args.where.id === 'q1') return original;
+          return null;
+        },
+      );
       mockPrismaService.qualification.update.mockResolvedValue(updated);
 
-      const result = await service.update('actor-1', 'q1', { name: 'Qual 2', code: 'Q2', active: false });
+      const result = await service.update('actor-1', 'q1', {
+        name: 'Qual 2',
+        code: 'Q2',
+        active: false,
+      });
       expect(prisma.qualification.update).toHaveBeenCalled();
       expect(mockAuditService.logEvent).toHaveBeenCalledWith(
         'QUALIFICATION_UPDATED',
@@ -125,24 +150,32 @@ describe('QualificationService', () => {
 
     it('should throw ConflictException if new name is already taken', async () => {
       const original = { id: 'q1', name: 'Qual 1', code: 'Q1', active: true };
-      mockPrismaService.qualification.findUnique.mockImplementation(async (args) => {
-        if (args.where.id === 'q1') return original;
-        if (args.where.name === 'Qual 2') return { id: 'q2', name: 'Qual 2' };
-        return null;
-      });
+      mockPrismaService.qualification.findUnique.mockImplementation(
+        async (args) => {
+          if (args.where.id === 'q1') return original;
+          if (args.where.name === 'Qual 2') return { id: 'q2', name: 'Qual 2' };
+          return null;
+        },
+      );
 
-      await expect(service.update('actor-1', 'q1', { name: 'Qual 2' })).rejects.toThrow(ConflictException);
+      await expect(
+        service.update('actor-1', 'q1', { name: 'Qual 2' }),
+      ).rejects.toThrow(ConflictException);
     });
 
     it('should throw ConflictException if new code is already taken', async () => {
       const original = { id: 'q1', name: 'Qual 1', code: 'Q1', active: true };
-      mockPrismaService.qualification.findUnique.mockImplementation(async (args) => {
-        if (args.where.id === 'q1') return original;
-        if (args.where.code === 'Q2') return { id: 'q2', code: 'Q2' };
-        return null;
-      });
+      mockPrismaService.qualification.findUnique.mockImplementation(
+        async (args) => {
+          if (args.where.id === 'q1') return original;
+          if (args.where.code === 'Q2') return { id: 'q2', code: 'Q2' };
+          return null;
+        },
+      );
 
-      await expect(service.update('actor-1', 'q1', { code: 'Q2' })).rejects.toThrow(ConflictException);
+      await expect(
+        service.update('actor-1', 'q1', { code: 'Q2' }),
+      ).rejects.toThrow(ConflictException);
     });
   });
 
@@ -150,7 +183,10 @@ describe('QualificationService', () => {
     it('should soft disable qualification if currently active', async () => {
       const original = { id: 'q1', name: 'Qual 1', active: true };
       mockPrismaService.qualification.findUnique.mockResolvedValue(original);
-      mockPrismaService.qualification.update.mockResolvedValue({ ...original, active: false });
+      mockPrismaService.qualification.update.mockResolvedValue({
+        ...original,
+        active: false,
+      });
 
       const result = await service.disable('actor-1', 'q1');
       expect(prisma.qualification.update).toHaveBeenCalledWith({

@@ -49,9 +49,17 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
   };
 
   const mockAuthService = {
-    login: jest.fn().mockResolvedValue({ accessToken: 'mock-access', refreshToken: 'mock-refresh' }),
-    register: jest.fn().mockResolvedValue({ id: 'new-user-uuid', username: 'newuser' }),
-    refresh: jest.fn().mockResolvedValue({ accessToken: 'new-access', refreshToken: 'new-refresh' }),
+    login: jest.fn().mockResolvedValue({
+      accessToken: 'mock-access',
+      refreshToken: 'mock-refresh',
+    }),
+    register: jest
+      .fn()
+      .mockResolvedValue({ id: 'new-user-uuid', username: 'newuser' }),
+    refresh: jest.fn().mockResolvedValue({
+      accessToken: 'new-access',
+      refreshToken: 'new-refresh',
+    }),
     logout: jest.fn().mockResolvedValue({ success: true }),
     changePassword: jest.fn().mockResolvedValue({ success: true }),
     forgotPassword: jest.fn().mockResolvedValue({ success: true }),
@@ -59,7 +67,11 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
   };
 
   const mockConfigService = {
-    getAll: jest.fn().mockResolvedValue({ ris_enabled: 'true', hl7_enabled: 'true', maintenance_mode: 'false' }),
+    getAll: jest.fn().mockResolvedValue({
+      ris_enabled: 'true',
+      hl7_enabled: 'true',
+      maintenance_mode: 'false',
+    }),
     get: jest.fn().mockImplementation((key) => {
       if (key === 'ris_enabled') return 'true';
       if (key === 'hl7_enabled') return 'true';
@@ -70,39 +82,96 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
 
   const mockBackupService = {
     listAvailableBackups: jest.fn().mockResolvedValue([
-      { id: 'backup-1', filename: 'weekly_backup_2026.sql', backupSize: 1024, createdAt: new Date(), status: 'Verified' }
+      {
+        id: 'backup-1',
+        filename: 'weekly_backup_2026.sql',
+        backupSize: 1024,
+        createdAt: new Date(),
+        status: 'Verified',
+      },
     ]),
-    triggerManualBackup: jest.fn().mockResolvedValue({ filename: 'manual_backup.sql', success: true }),
-    restoreBackup: jest.fn().mockResolvedValue({ success: true, message: 'Restore complete' }),
+    triggerManualBackup: jest
+      .fn()
+      .mockResolvedValue({ filename: 'manual_backup.sql', success: true }),
+    restoreBackup: jest
+      .fn()
+      .mockResolvedValue({ success: true, message: 'Restore complete' }),
   };
 
   const mockStaffService = {
     findAll: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn().mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane', lastName: 'Doe', availability: 'Available' }),
-    create: jest.fn().mockResolvedValue({ id: 'new-staff-uuid', firstName: 'John', lastName: 'Smith' }),
-    update: jest.fn().mockResolvedValue({ id: 'staff-uuid', firstName: 'Jane', lastName: 'Doe', availability: 'Available' }),
-    softDelete: jest.fn().mockResolvedValue({ id: 'staff-uuid', isActive: false }),
-    getDepartments: jest.fn().mockResolvedValue([{ id: 'dept-1', name: 'Radiology' }]),
+    findOne: jest.fn().mockResolvedValue({
+      id: 'staff-uuid',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      availability: 'Available',
+    }),
+    create: jest.fn().mockResolvedValue({
+      id: 'new-staff-uuid',
+      firstName: 'John',
+      lastName: 'Smith',
+    }),
+    update: jest.fn().mockResolvedValue({
+      id: 'staff-uuid',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      availability: 'Available',
+    }),
+    softDelete: jest
+      .fn()
+      .mockResolvedValue({ id: 'staff-uuid', isActive: false }),
+    getDepartments: jest
+      .fn()
+      .mockResolvedValue([{ id: 'dept-1', name: 'Radiology' }]),
   };
 
   const mockEmergencyService = {
     findAll: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn().mockResolvedValue({ id: 'emer-uuid', patientId: 'P-100', triagePriority: 'Critical' }),
-    create: jest.fn().mockResolvedValue({ id: 'emer-uuid', patientId: 'P-100', triagePriority: 'Critical' }),
-    update: jest.fn().mockResolvedValue({ id: 'emer-uuid', patientId: 'P-100', triagePriority: 'Critical' }),
+    findOne: jest.fn().mockResolvedValue({
+      id: 'emer-uuid',
+      patientId: 'P-100',
+      triagePriority: 'Critical',
+    }),
+    create: jest.fn().mockResolvedValue({
+      id: 'emer-uuid',
+      patientId: 'P-100',
+      triagePriority: 'Critical',
+    }),
+    update: jest.fn().mockResolvedValue({
+      id: 'emer-uuid',
+      patientId: 'P-100',
+      triagePriority: 'Critical',
+    }),
     acknowledge: jest.fn().mockResolvedValue({ success: true }),
   };
 
   const mockTheatreService = {
     findAll: jest.fn().mockResolvedValue([]),
-    findOne: jest.fn().mockResolvedValue({ id: 'theatre-uuid', patientId: 'P-200', roomName: 'OR-1' }),
-    create: jest.fn().mockResolvedValue({ id: 'theatre-uuid', patientId: 'P-200', roomName: 'OR-1' }),
-    update: jest.fn().mockResolvedValue({ id: 'theatre-uuid', patientId: 'P-200', roomName: 'OR-1' }),
+    findOne: jest.fn().mockResolvedValue({
+      id: 'theatre-uuid',
+      patientId: 'P-200',
+      roomName: 'OR-1',
+    }),
+    create: jest.fn().mockResolvedValue({
+      id: 'theatre-uuid',
+      patientId: 'P-200',
+      roomName: 'OR-1',
+    }),
+    update: jest.fn().mockResolvedValue({
+      id: 'theatre-uuid',
+      patientId: 'P-200',
+      roomName: 'OR-1',
+    }),
   };
 
   const mockRouterService = {
-    assignRequest: jest.fn().mockResolvedValue({ success: true, technologistId: 'staff-uuid' }),
-    manualOverride: jest.fn().mockResolvedValue({ success: true, technologistId: 'staff-override-uuid' }),
+    assignRequest: jest
+      .fn()
+      .mockResolvedValue({ success: true, technologistId: 'staff-uuid' }),
+    manualOverride: jest.fn().mockResolvedValue({
+      success: true,
+      technologistId: 'staff-override-uuid',
+    }),
   };
 
   const mockAuditService = {
@@ -162,7 +231,9 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication();
-    app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+    app.useGlobalPipes(
+      new ValidationPipe({ whitelist: true, transform: true }),
+    );
     jwtService = moduleFixture.get<JwtService>(JwtService);
     await app.init();
 
@@ -216,21 +287,43 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
     });
 
     // Setup JwtService spy for permissions/RBAC tokens
-    jest.spyOn(jwtService, 'verifyAsync').mockImplementation(async (token: string) => {
-      if (token === 'admin-token') {
-        return { sub: 'admin-uuid', role: 'Administrator', roles: ['Administrator'], sessionId: 'session-valid' };
-      }
-      if (token === 'supervisor-token') {
-        return { sub: 'supervisor-uuid', role: 'Supervisor', roles: ['Supervisor'], sessionId: 'session-valid' };
-      }
-      if (token === 'staff-token') {
-        return { sub: 'staff-uuid', role: 'Staff', roles: ['Staff'], sessionId: 'session-valid' };
-      }
-      if (token === 'revoked-token') {
-        return { sub: 'staff-uuid', role: 'Staff', roles: ['Staff'], sessionId: 'session-revoked' };
-      }
-      throw new Error('Invalid token');
-    });
+    jest
+      .spyOn(jwtService, 'verifyAsync')
+      .mockImplementation(async (token: string) => {
+        if (token === 'admin-token') {
+          return {
+            sub: 'admin-uuid',
+            role: 'Administrator',
+            roles: ['Administrator'],
+            sessionId: 'session-valid',
+          };
+        }
+        if (token === 'supervisor-token') {
+          return {
+            sub: 'supervisor-uuid',
+            role: 'Supervisor',
+            roles: ['Supervisor'],
+            sessionId: 'session-valid',
+          };
+        }
+        if (token === 'staff-token') {
+          return {
+            sub: 'staff-uuid',
+            role: 'Staff',
+            roles: ['Staff'],
+            sessionId: 'session-valid',
+          };
+        }
+        if (token === 'revoked-token') {
+          return {
+            sub: 'staff-uuid',
+            role: 'Staff',
+            roles: ['Staff'],
+            sessionId: 'session-revoked',
+          };
+        }
+        throw new Error('Invalid token');
+      });
   });
 
   afterAll(async () => {
@@ -317,9 +410,7 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
     // PERMISSION TESTS
     describe('Permission Tests', () => {
       it('GET /backup - rejects unauthenticated requests with 401 Unauthorized', () => {
-        return request(app.getHttpServer())
-          .get('/backup')
-          .expect(401);
+        return request(app.getHttpServer()).get('/backup').expect(401);
       });
 
       it('GET /backup - rejects authenticated but insufficient role accounts with 403 Forbidden', () => {
@@ -369,7 +460,12 @@ describe('Multi-Tier Endpoint Validation Matrix (Integration/E2E)', () => {
       return request(app.getHttpServer())
         .post('/staff')
         .set('Authorization', 'Bearer staff-token')
-        .send({ firstName: 'User', lastName: 'Test', mobileNumber: '0501234567', email: 'test@radflow.com' })
+        .send({
+          firstName: 'User',
+          lastName: 'Test',
+          mobileNumber: '0501234567',
+          email: 'test@radflow.com',
+        })
         .expect(403);
     });
   });

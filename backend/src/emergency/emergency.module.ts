@@ -12,4 +12,3 @@ import { NotificationModule } from '../notification/notification.module';
   exports: [EmergencyService],
 })
 export class EmergencyModule {}
-

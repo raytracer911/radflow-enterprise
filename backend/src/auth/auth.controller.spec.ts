@@ -1,5 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { AuthController, LoginDto, RegisterDto, RefreshDto, LogoutDto, ChangePasswordDto, ForgotPasswordDto } from './auth.controller';
+import {
+  AuthController,
+  LoginDto,
+  RegisterDto,
+  RefreshDto,
+  LogoutDto,
+  ChangePasswordDto,
+  ForgotPasswordDto,
+} from './auth.controller';
 import { AuthService } from './auth.service';
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
 
@@ -20,9 +28,7 @@ describe('AuthController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [AuthController],
-      providers: [
-        { provide: AuthService, useValue: mockAuthService },
-      ],
+      providers: [{ provide: AuthService, useValue: mockAuthService }],
     }).compile();
 
     controller = module.get<AuthController>(AuthController);
@@ -43,13 +49,20 @@ describe('AuthController', () => {
     });
 
     it('should throw BadRequestException if missing username or password', async () => {
-      await expect(controller.login({ username: '', password: '' })).rejects.toThrow(BadRequestException);
+      await expect(
+        controller.login({ username: '', password: '' }),
+      ).rejects.toThrow(BadRequestException);
     });
   });
 
   describe('register', () => {
     it('should call authService.register', async () => {
-      const dto: RegisterDto = { username: 'new', email: 'n@r.com', passwordHash: 'P123!', roleName: 'Staff' };
+      const dto: RegisterDto = {
+        username: 'new',
+        email: 'n@r.com',
+        passwordHash: 'P123!',
+        roleName: 'Staff',
+      };
       mockAuthService.register.mockResolvedValue({ id: 'uuid' });
       const result = await controller.register(dto);
       expect(service.register).toHaveBeenCalledWith(dto);
@@ -83,14 +96,20 @@ describe('AuthController', () => {
       mockAuthService.changePassword.mockResolvedValue({ success: true });
       const mockReq = { user: { sub: 'user-uuid' } };
       const result = await controller.changePassword(mockReq, dto);
-      expect(service.changePassword).toHaveBeenCalledWith('user-uuid', 'old', 'new');
+      expect(service.changePassword).toHaveBeenCalledWith(
+        'user-uuid',
+        'old',
+        'new',
+      );
       expect(result).toEqual({ success: true });
     });
 
     it('should throw UnauthorizedException if no user sub in request', async () => {
       const dto: ChangePasswordDto = { oldPassword: 'old', newPassword: 'new' };
       const mockReq = {};
-      await expect(controller.changePassword(mockReq, dto)).rejects.toThrow(UnauthorizedException);
+      await expect(controller.changePassword(mockReq, dto)).rejects.toThrow(
+        UnauthorizedException,
+      );
     });
   });
 
@@ -108,13 +127,17 @@ describe('AuthController', () => {
     it('should call authService.updateFcmToken', async () => {
       const mockReq = { user: { sub: 'user-uuid' } };
       mockAuthService.updateFcmToken.mockResolvedValue({ success: true });
-      const result = await controller.updateFcmToken(mockReq, { token: 'token' });
+      const result = await controller.updateFcmToken(mockReq, {
+        token: 'token',
+      });
       expect(service.updateFcmToken).toHaveBeenCalledWith('user-uuid', 'token');
       expect(result).toEqual({ success: true });
     });
 
     it('should throw UnauthorizedException if user is missing', async () => {
-      await expect(controller.updateFcmToken({}, { token: 'token' })).rejects.toThrow(UnauthorizedException);
+      await expect(
+        controller.updateFcmToken({}, { token: 'token' }),
+      ).rejects.toThrow(UnauthorizedException);
     });
   });
 });

@@ -120,7 +120,7 @@ describe('AnalyticsService', () => {
       const result = await service.getStaffUtilization();
 
       expect(result).toHaveLength(3);
-      
+
       // tech-1: activeShift=8h -> 480m. procedureMinutes=180 -> rate = (180/480)*100 = 37.5%
       expect(result[0]).toEqual({
         technologistId: 'tech-1',
@@ -174,11 +174,17 @@ describe('AnalyticsService', () => {
       // Mock Theatre requests
       mockPrismaService.theatreRequest.findMany.mockResolvedValue([
         { modality: 'CT', createdAt: new Date(now.getTime() - 2 * 60 * 1000) }, // daily
-        { modality: 'MRI', createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000) }, // weekly
+        {
+          modality: 'MRI',
+          createdAt: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+        }, // weekly
       ]);
       // Mock Emergency requests
       mockPrismaService.emergencyRequest.findMany.mockResolvedValue([
-        { modality: 'X-Ray', createdAt: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000) }, // monthly
+        {
+          modality: 'X-Ray',
+          createdAt: new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000),
+        }, // monthly
         { modality: 'ULTRASOUND', createdAt: new Date() }, // ignored modality
       ]);
 
@@ -222,14 +228,16 @@ describe('AnalyticsService', () => {
 
   describe('getTheatreSchedulesSummary', () => {
     it('should aggregate counts correctly', async () => {
-      mockPrismaService.theatreRequest.count.mockImplementation(async (args) => {
-        if (!args) return 10; // total
-        if (args.where?.status === 'Pending') return 3;
-        if (args.where?.status === 'Assigned') return 4;
-        if (args.where?.status === 'Completed') return 2;
-        if (args.where?.status === 'Cancelled') return 1;
-        return 0;
-      });
+      mockPrismaService.theatreRequest.count.mockImplementation(
+        async (args) => {
+          if (!args) return 10; // total
+          if (args.where?.status === 'Pending') return 3;
+          if (args.where?.status === 'Assigned') return 4;
+          if (args.where?.status === 'Completed') return 2;
+          if (args.where?.status === 'Cancelled') return 1;
+          return 0;
+        },
+      );
 
       const result = await service.getTheatreSchedulesSummary();
       expect(result).toEqual({
@@ -274,7 +282,9 @@ describe('AnalyticsService', () => {
       mockPrismaService.emergencyRequest.count.mockResolvedValue(2);
       mockPrismaService.theatreRequest.count.mockResolvedValue(4);
       mockPrismaService.cArmRequest.count.mockResolvedValue(1);
-      mockPrismaService.analyticsDailySummary.upsert.mockResolvedValue({ id: 'summary-1' });
+      mockPrismaService.analyticsDailySummary.upsert.mockResolvedValue({
+        id: 'summary-1',
+      });
 
       const result = await service.compileDailySummary();
       expect(prisma.analyticsDailySummary.upsert).toHaveBeenCalled();
@@ -293,15 +303,22 @@ describe('AnalyticsService', () => {
           return [{ acceptanceTime: 30 }]; // 30s
         }
         if (args?.where?.status === 'Completed') {
-          return [{ createdAt: new Date(now.getTime() - 120 * 1000), completedAt: now }]; // 120s
+          return [
+            {
+              createdAt: new Date(now.getTime() - 120 * 1000),
+              completedAt: now,
+            },
+          ]; // 120s
         }
         return [];
       });
-      mockPrismaService.theatreRequest.count.mockImplementation(async (args) => {
-        if (!args) return 5;
-        if (args.where?.status?.in?.includes('Completed')) return 3;
-        return 0;
-      });
+      mockPrismaService.theatreRequest.count.mockImplementation(
+        async (args) => {
+          if (!args) return 5;
+          if (args.where?.status?.in?.includes('Completed')) return 3;
+          return 0;
+        },
+      );
       mockPrismaService.cArmRequest.count.mockImplementation(async (args) => {
         if (!args) return 4;
         if (args.where?.OR) return 2;
@@ -350,18 +367,20 @@ describe('AnalyticsService', () => {
 
     it('should flag Warning for slow DB response time and Critical on backup error', async () => {
       mockPrismaService.auditLog.count.mockResolvedValue(100);
-      
+
       // Simulate slow query response
       mockPrismaService.$queryRaw.mockImplementation(async () => {
         await new Promise((r) => setTimeout(r, 10)); // tiny delay
         return [1];
       });
-      
+
       // Force slow response flag in service (dbResponseTimeMs > 1000)
       // Since setTimeout 10ms is not > 1000ms, let's trigger query rejection for Critical db status
-      mockPrismaService.$queryRaw.mockRejectedValueOnce(new Error('Pool timeout'));
+      mockPrismaService.$queryRaw.mockRejectedValueOnce(
+        new Error('Pool timeout'),
+      );
       mockPrismaService.notification.count.mockResolvedValue(0);
-      
+
       // Backup failed
       mockPrismaService.backupLog.findFirst.mockResolvedValue({
         createdAt: new Date(),
@@ -415,7 +434,7 @@ describe('AnalyticsService', () => {
   describe('BI Views', () => {
     it('should execute raw queries for BI dimensions', async () => {
       mockPrismaService.$queryRawUnsafe.mockResolvedValue([]);
-      
+
       await service.getBiWorkforce();
       await service.getBiAssignments();
       await service.getBiEmergency();

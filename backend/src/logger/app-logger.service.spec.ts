@@ -29,8 +29,12 @@ describe('AppLogger', () => {
   });
 
   it('should log messages for all log levels', () => {
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleLogSpy = jest
+      .spyOn(console, 'log')
+      .mockImplementation(() => {});
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     logger.log('Info message', 'Context');
     expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('INFO'));
@@ -39,16 +43,24 @@ describe('AppLogger', () => {
     expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('WARN'));
 
     logger.debug('Debug message', 'Context');
-    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('DEBUG'));
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      expect.stringContaining('DEBUG'),
+    );
 
     logger.verbose('Verbose message', 'Context');
-    expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining('VERBOSE'));
+    expect(consoleLogSpy).toHaveBeenCalledWith(
+      expect.stringContaining('VERBOSE'),
+    );
 
     logger.error('Error message', 'trace stack', 'Context');
-    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('ERROR'));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('ERROR'),
+    );
 
     logger.critical('Critical issue', 'Context', 'stack', { extra: 1 });
-    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('CRITICAL'));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('CRITICAL'),
+    );
 
     logger.security('Security warning', 'Context', { ip: '127.0.0.1' });
     logger.integration('HL7 integration', 'Context', { port: 51214 });
@@ -72,7 +84,9 @@ describe('AppLogger', () => {
       mtime: new Date(),
     });
 
-    const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+    const consoleLogSpy = jest
+      .spyOn(console, 'log')
+      .mockImplementation(() => {});
 
     logger.log('Log rotation trigger');
 
@@ -84,7 +98,10 @@ describe('AppLogger', () => {
 
   it('should clean up logs older than 7 days on initialization', () => {
     (fs.existsSync as jest.Mock).mockReturnValue(true);
-    (fs.readdirSync as jest.Mock).mockReturnValue(['app-old.log', 'app-new.log']);
+    (fs.readdirSync as jest.Mock).mockReturnValue([
+      'app-old.log',
+      'app-new.log',
+    ]);
     (fs.statSync as jest.Mock).mockImplementation((filePath: string) => {
       if (filePath.includes('app-old.log')) {
         return {
@@ -98,8 +115,12 @@ describe('AppLogger', () => {
 
     new AppLogger();
 
-    expect(fs.unlinkSync).toHaveBeenCalledWith(expect.stringContaining('app-old.log'));
-    expect(fs.unlinkSync).not.toHaveBeenCalledWith(expect.stringContaining('app-new.log'));
+    expect(fs.unlinkSync).toHaveBeenCalledWith(
+      expect.stringContaining('app-old.log'),
+    );
+    expect(fs.unlinkSync).not.toHaveBeenCalledWith(
+      expect.stringContaining('app-new.log'),
+    );
   });
 
   it('should handle write errors gracefully', () => {
@@ -108,11 +129,16 @@ describe('AppLogger', () => {
       throw new Error('Disk full');
     });
 
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     logger.log('Failed write message');
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to write log file'), expect.any(Error));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to write log file'),
+      expect.any(Error),
+    );
 
     consoleErrorSpy.mockRestore();
   });
@@ -123,11 +149,16 @@ describe('AppLogger', () => {
       throw new Error('Read error');
     });
 
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    const consoleErrorSpy = jest
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
 
     new AppLogger();
 
-    expect(consoleErrorSpy).toHaveBeenCalledWith(expect.stringContaining('Failed to cleanup old logs'), expect.any(Error));
+    expect(consoleErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('Failed to cleanup old logs'),
+      expect.any(Error),
+    );
 
     consoleErrorSpy.mockRestore();
   });

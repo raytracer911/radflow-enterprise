@@ -17,9 +17,7 @@ describe('RouterController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [RouterController],
-      providers: [
-        { provide: RouterService, useValue: mockRouterService },
-      ],
+      providers: [{ provide: RouterService, useValue: mockRouterService }],
     }).compile();
 
     controller = module.get<RouterController>(RouterController);
@@ -47,20 +45,44 @@ describe('RouterController', () => {
   it('assign should call service.assignRequest', async () => {
     const mockReq = { user: { sub: 'admin-uuid' } };
     mockRouterService.assignRequest.mockResolvedValue({ success: true });
-    const result = await controller.assign('req-1', { type: 'emergency' }, mockReq);
-    expect(service.assignRequest).toHaveBeenCalledWith('req-1', 'emergency', 'admin-uuid');
+    const result = await controller.assign(
+      'req-1',
+      { type: 'emergency' },
+      mockReq,
+    );
+    expect(service.assignRequest).toHaveBeenCalledWith(
+      'req-1',
+      'emergency',
+      'admin-uuid',
+    );
     expect(result).toEqual({ success: true });
   });
 
   it('override should call service.manualOverride', async () => {
     const mockReq = { user: { sub: 'admin-uuid' } };
     mockRouterService.manualOverride.mockResolvedValue({ success: true });
-    const result = await controller.override('req-1', { type: 'emergency', staffId: 'staff-1', reason: 'Coherence' }, mockReq);
-    expect(service.manualOverride).toHaveBeenCalledWith('req-1', 'emergency', 'staff-1', 'admin-uuid', 'Coherence');
+    const result = await controller.override(
+      'req-1',
+      { type: 'emergency', staffId: 'staff-1', reason: 'Coherence' },
+      mockReq,
+    );
+    expect(service.manualOverride).toHaveBeenCalledWith(
+      'req-1',
+      'emergency',
+      'staff-1',
+      'admin-uuid',
+      'Coherence',
+    );
     expect(result).toEqual({ success: true });
   });
 
   it('override should throw ForbiddenException if user is missing', async () => {
-    await expect(controller.override('req-1', { type: 'emergency', staffId: 'staff-1', reason: 'Coherence' }, {})).rejects.toThrow(ForbiddenException);
+    await expect(
+      controller.override(
+        'req-1',
+        { type: 'emergency', staffId: 'staff-1', reason: 'Coherence' },
+        {},
+      ),
+    ).rejects.toThrow(ForbiddenException);
   });
 });

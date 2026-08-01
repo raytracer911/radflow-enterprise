@@ -13,7 +13,7 @@ import { performance } from 'perf_hooks';
 export class ResourceMonitorService implements OnModuleInit {
   private readonly logDir = path.resolve(process.cwd(), 'logs');
   private readonly logFile = path.resolve(this.logDir, 'telemetry.log');
-  
+
   private prevCpu = process.cpuUsage();
   private prevTime = performance.now();
 
@@ -21,7 +21,8 @@ export class ResourceMonitorService implements OnModuleInit {
     private readonly prisma: PrismaService,
     private readonly gateway: AppGateway,
     private readonly logger: AppLogger,
-    @InjectQueue('notification-queue') private readonly notificationQueue: Queue,
+    @InjectQueue('notification-queue')
+    private readonly notificationQueue: Queue,
   ) {}
 
   onModuleInit() {
@@ -42,7 +43,7 @@ export class ResourceMonitorService implements OnModuleInit {
     this.prevTime = currTime;
 
     if (timeDiffMs === 0) return 0;
-    
+
     // CPU % relative to a single core
     const cpuPercentage = ((userDiff + sysDiff) / timeDiffMs) * 100;
     return Math.min(Math.max(cpuPercentage, 0.1), 100);
@@ -97,7 +98,9 @@ export class ResourceMonitorService implements OnModuleInit {
             backupStatus = 'warning';
           } else {
             // Check if older than 24 hours
-            const ageHours = (Date.now() - latestBackup.createdAt.getTime()) / (1000 * 60 * 60);
+            const ageHours =
+              (Date.now() - latestBackup.createdAt.getTime()) /
+              (1000 * 60 * 60);
             if (ageHours > 24) {
               backupStatus = 'warning';
             }
@@ -120,10 +123,10 @@ export class ResourceMonitorService implements OnModuleInit {
             ],
           },
         });
-        
+
         const getVal = (k: string) => {
-          const item = configs.find(c => c.configKey === k || c.key === k);
-          return item ? (item.configValue || item.value) : 'true';
+          const item = configs.find((c) => c.configKey === k || c.key === k);
+          return item ? item.configValue || item.value : 'true';
         };
 
         const ris = getVal('ris_enabled') === 'true';
@@ -152,7 +155,11 @@ export class ResourceMonitorService implements OnModuleInit {
         serverStatus = 'warning';
       }
 
-      if (serverStatus !== 'healthy' && this.prisma && this.prisma.systemHealthLog) {
+      if (
+        serverStatus !== 'healthy' &&
+        this.prisma &&
+        this.prisma.systemHealthLog
+      ) {
         try {
           await this.prisma.systemHealthLog.create({
             data: {
@@ -163,14 +170,18 @@ export class ResourceMonitorService implements OnModuleInit {
                 memoryUsed: heapUsedMb,
                 memoryTotal: heapTotalMb,
                 memoryPercentage: parseFloat(memoryPercentage.toFixed(2)),
-                reason: serverStatus === 'unhealthy'
-                  ? 'Critical resource saturation anomaly detected.'
-                  : 'Resource consumption warnings observed.',
+                reason:
+                  serverStatus === 'unhealthy'
+                    ? 'Critical resource saturation anomaly detected.'
+                    : 'Resource consumption warnings observed.',
               },
             },
           });
         } catch (dbErr: any) {
-          this.logger.error(`Failed to write resource health log to database: ${dbErr.message}`, dbErr.stack);
+          this.logger.error(
+            `Failed to write resource health log to database: ${dbErr.message}`,
+            dbErr.stack,
+          );
         }
       }
 
@@ -195,13 +206,20 @@ export class ResourceMonitorService implements OnModuleInit {
       };
 
       // 7. Route snapshot natively to telemetry.log
-      fs.appendFileSync(this.logFile, JSON.stringify(telemetrySnapshot) + '\n', 'utf8');
+      fs.appendFileSync(
+        this.logFile,
+        JSON.stringify(telemetrySnapshot) + '\n',
+        'utf8',
+      );
 
       // 8. Broadcast system health array over WebSocket gateway
       this.gateway.broadcast('system_health', telemetrySnapshot);
-
     } catch (err) {
-      this.logger.error(`Error in ResourceMonitorService sampling task: ${err.message}`, err.stack, 'ResourceMonitor');
+      this.logger.error(
+        `Error in ResourceMonitorService sampling task: ${err.message}`,
+        err.stack,
+        'ResourceMonitor',
+      );
     }
   }
 }

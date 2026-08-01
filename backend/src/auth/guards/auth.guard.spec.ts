@@ -74,7 +74,9 @@ describe('AuthGuard', () => {
   it('should throw UnauthorizedException if token is missing', async () => {
     mockReflector.getAllAndOverride.mockReturnValue(false);
     const context = createMockContext();
-    await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('should verify valid token and return true', async () => {
@@ -88,16 +90,26 @@ describe('AuthGuard', () => {
   it('should check dynamic session status and throw if session is revoked', async () => {
     mockReflector.getAllAndOverride.mockReturnValue(false);
     const context = createMockContext('Bearer revoked-token');
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'user-uuid', sessionId: 'session-id' });
+    mockJwtService.verifyAsync.mockResolvedValue({
+      sub: 'user-uuid',
+      sessionId: 'session-id',
+    });
     mockPrismaService.refreshToken.findUnique.mockResolvedValue(null);
-    await expect(guard.canActivate(context)).rejects.toThrow(UnauthorizedException);
+    await expect(guard.canActivate(context)).rejects.toThrow(
+      UnauthorizedException,
+    );
   });
 
   it('should check dynamic session status and pass if session is active', async () => {
     mockReflector.getAllAndOverride.mockReturnValue(false);
     const context = createMockContext('Bearer active-token');
-    mockJwtService.verifyAsync.mockResolvedValue({ sub: 'user-uuid', sessionId: 'session-id' });
-    mockPrismaService.refreshToken.findUnique.mockResolvedValue({ id: 'session-id' });
+    mockJwtService.verifyAsync.mockResolvedValue({
+      sub: 'user-uuid',
+      sessionId: 'session-id',
+    });
+    mockPrismaService.refreshToken.findUnique.mockResolvedValue({
+      id: 'session-id',
+    });
     const result = await guard.canActivate(context);
     expect(result).toBe(true);
   });

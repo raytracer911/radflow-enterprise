@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { validateBR005 } from '../common/business-rules.validator';
@@ -38,7 +43,7 @@ export class LeaveService {
     const totalPages = Math.ceil(total / limit);
 
     return {
-      data: data.map(item => ({
+      data: data.map((item) => ({
         ...item,
         leaveType: item.leaveTypeRelation,
       })),
@@ -90,24 +95,38 @@ export class LeaveService {
       },
     });
 
-    return results.map(item => ({
+    return results.map((item) => ({
       ...item,
       leaveType: item.leaveTypeRelation,
     }));
   }
 
-  async create(actorId: string | null, data: { staffId?: string; userId?: string; startDate: string; endDate: string; reason?: string; leaveTypeId?: string }) {
+  async create(
+    actorId: string | null,
+    data: {
+      staffId?: string;
+      userId?: string;
+      startDate: string;
+      endDate: string;
+      reason?: string;
+      leaveTypeId?: string;
+    },
+  ) {
     let resolvedStaffId = data.staffId;
 
     if (!resolvedStaffId) {
       if (!data.userId) {
-        throw new BadRequestException('Either staffId or userId must be provided to create a leave request');
+        throw new BadRequestException(
+          'Either staffId or userId must be provided to create a leave request',
+        );
       }
       const staff = await this.prisma.staff.findUnique({
         where: { userId: data.userId },
       });
       if (!staff) {
-        throw new NotFoundException(`Staff profile associated with user ID ${data.userId} not found`);
+        throw new NotFoundException(
+          `Staff profile associated with user ID ${data.userId} not found`,
+        );
       }
       resolvedStaffId = staff.id;
     }
@@ -116,7 +135,9 @@ export class LeaveService {
       where: { id: resolvedStaffId },
     });
     if (!staff) {
-      throw new NotFoundException(`Staff profile with ID ${resolvedStaffId} not found`);
+      throw new NotFoundException(
+        `Staff profile with ID ${resolvedStaffId} not found`,
+      );
     }
 
     let leaveTypeId = data.leaveTypeId;
@@ -126,7 +147,10 @@ export class LeaveService {
       });
       if (!defaultType) {
         const newType = await this.prisma.leaveType.create({
-          data: { name: 'Annual Leave', description: 'Default annual leave entitlement' },
+          data: {
+            name: 'Annual Leave',
+            description: 'Default annual leave entitlement',
+          },
         });
         leaveTypeId = newType.id;
       } else {
@@ -144,7 +168,7 @@ export class LeaveService {
       this.prisma,
       resolvedStaffId,
       new Date(data.startDate),
-      new Date(data.endDate)
+      new Date(data.endDate),
     );
 
     const leaveRequest = await this.prisma.leaveRequest.create({
@@ -185,7 +209,11 @@ export class LeaveService {
     return mapped;
   }
 
-  async updateStatus(id: string, status: 'Pending Review' | 'Approved' | 'Rejected', approvedByUserId: string) {
+  async updateStatus(
+    id: string,
+    status: 'Pending Review' | 'Approved' | 'Rejected',
+    approvedByUserId: string,
+  ) {
     const leave = await this.prisma.leaveRequest.findUnique({
       where: { id },
       include: {
@@ -202,18 +230,27 @@ export class LeaveService {
       where: { id: approvedByUserId },
       include: { role: true },
     });
-    if (!user || (user.role.name !== 'Supervisor' && user.role.name !== 'Administrator')) {
-      throw new ForbiddenException('Restrict approval and rejection authority exclusively to accounts possessing Supervisor or Administrator access roles.');
+    if (
+      !user ||
+      (user.role.name !== 'Supervisor' && user.role.name !== 'Administrator')
+    ) {
+      throw new ForbiddenException(
+        'Restrict approval and rejection authority exclusively to accounts possessing Supervisor or Administrator access roles.',
+      );
     }
 
     // Sequential transitions
     if (status === 'Pending Review') {
       if (leave.status !== 'Submitted') {
-        throw new BadRequestException(`Cannot transition from ${leave.status} to Pending Review`);
+        throw new BadRequestException(
+          `Cannot transition from ${leave.status} to Pending Review`,
+        );
       }
     } else if (status === 'Approved' || status === 'Rejected') {
       if (leave.status !== 'Pending Review') {
-        throw new BadRequestException(`Cannot transition from ${leave.status} to ${status}. Request must be in Pending Review status.`);
+        throw new BadRequestException(
+          `Cannot transition from ${leave.status} to ${status}. Request must be in Pending Review status.`,
+        );
       }
     }
 
@@ -229,7 +266,9 @@ export class LeaveService {
         },
       });
       if (overlappingLeave) {
-        throw new BadRequestException('Clinician has alternative overlapping approved leave logs during the requested window.');
+        throw new BadRequestException(
+          'Clinician has alternative overlapping approved leave logs during the requested window.',
+        );
       }
 
       // 2. Shift Conflicts
@@ -244,7 +283,9 @@ export class LeaveService {
         },
       });
       if (shiftConflict) {
-        throw new BadRequestException('Clinician is rostered on an active, published shift during the requested period.');
+        throw new BadRequestException(
+          'Clinician is rostered on an active, published shift during the requested period.',
+        );
       }
 
       // 3. Coverage Impact
@@ -262,7 +303,9 @@ export class LeaveService {
       const config = await this.prisma.systemConfig.findFirst({
         where: { configKey: 'MIN_DEPARTMENT_STAFF' },
       });
-      const minStaff = config ? parseInt(config.configValue || config.value || '2', 10) : 2;
+      const minStaff = config
+        ? parseInt(config.configValue || config.value || '2', 10)
+        : 2;
 
       for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         const currentDate = new Date(d);
@@ -282,7 +325,7 @@ export class LeaveService {
 
         if (totalStaff - leavesCount - 1 < minStaff) {
           throw new BadRequestException(
-            `Approving this leave drops the active floor staff count in the department below the institutional minimum baseline of ${minStaff} on ${currentDate.toISOString().split('T')[0]}.`
+            `Approving this leave drops the active floor staff count in the department below the institutional minimum baseline of ${minStaff} on ${currentDate.toISOString().split('T')[0]}.`,
           );
         }
       }
@@ -292,7 +335,7 @@ export class LeaveService {
     const result = await this.prisma.$transaction(async (tx) => {
       const updatedLeave = await tx.leaveRequest.update({
         where: { id },
-        data: { 
+        data: {
           status,
           approvedBy: approvedByUserId,
           approvedAt: status === 'Approved' ? new Date() : null,

@@ -1,4 +1,8 @@
-import { Injectable, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import * as ExcelJS from 'exceljs';
@@ -40,22 +44,32 @@ export class ExportService {
 
     // 1. Hard RBAC Export Protection checks
     if (role === 'Staff') {
-      throw new ForbiddenException('Standard staff users are restricted from executing data downloads');
+      throw new ForbiddenException(
+        'Standard staff users are restricted from executing data downloads',
+      );
     }
 
     if (role === 'Supervisor') {
       if (category === 'audit') {
-        throw new ForbiddenException('Supervisors are restricted from generating audit reports');
+        throw new ForbiddenException(
+          'Supervisors are restricted from generating audit reports',
+        );
       }
 
       // Confine Supervisor to their assigned department scope
-      const staff = await this.prisma.staff.findFirst({ where: { userId: user.sub || user.id } });
+      const staff = await this.prisma.staff.findFirst({
+        where: { userId: user.sub || user.id },
+      });
       if (!staff || !staff.departmentId) {
-        throw new ForbiddenException('Supervisor profile or department association not found');
+        throw new ForbiddenException(
+          'Supervisor profile or department association not found',
+        );
       }
 
       if (departmentId && departmentId !== staff.departmentId) {
-        throw new ForbiddenException('Supervisors are confined to their authorized department scope');
+        throw new ForbiddenException(
+          'Supervisors are confined to their authorized department scope',
+        );
       }
     }
 
@@ -72,13 +86,15 @@ export class ExportService {
     // Fetch supervisor department if forced
     let activeDeptId = departmentId;
     if (role === 'Supervisor') {
-      const staff = await this.prisma.staff.findFirst({ where: { userId: user.sub || user.id } });
+      const staff = await this.prisma.staff.findFirst({
+        where: { userId: user.sub || user.id },
+      });
       activeDeptId = staff?.departmentId || undefined;
     }
 
     let recordsData: any[] = [];
     let headers: string[] = [];
-    let reportName = `${category}_report`;
+    const reportName = `${category}_report`;
 
     // 2. Fetch data based on Report Category
     switch (category) {
@@ -88,7 +104,9 @@ export class ExportService {
           include: {
             department: true,
             staffQualifications: { include: { qualification: true } },
-            assignments: { include: { emergencyRequest: true, theatreRequest: true } },
+            assignments: {
+              include: { emergencyRequest: true, theatreRequest: true },
+            },
           },
         })) as any[];
 
@@ -96,10 +114,15 @@ export class ExportService {
           const shiftMinutes = 480; // Standard shift baseline
           let procedureMinutes = 0;
           s.assignments.forEach((a: any) => {
-            if (a.theatreRequest?.durationMinutes) procedureMinutes += a.theatreRequest.durationMinutes;
-            if (a.emergencyRequest?.durationMinutes) procedureMinutes += a.emergencyRequest.durationMinutes;
+            if (a.theatreRequest?.durationMinutes)
+              procedureMinutes += a.theatreRequest.durationMinutes;
+            if (a.emergencyRequest?.durationMinutes)
+              procedureMinutes += a.emergencyRequest.durationMinutes;
           });
-          const utilRate = shiftMinutes > 0 ? Math.round((procedureMinutes / shiftMinutes) * 1000) / 10 : 0;
+          const utilRate =
+            shiftMinutes > 0
+              ? Math.round((procedureMinutes / shiftMinutes) * 1000) / 10
+              : 0;
 
           return {
             id: s.id,
@@ -109,22 +132,38 @@ export class ExportService {
             status: s.status,
             availability: s.availability,
             department: s.department?.name || 'N/A',
-            qualifications: s.staffQualifications.map((q: any) => q.qualification.name).join(', ') || 'None',
+            qualifications:
+              s.staffQualifications
+                .map((q: any) => q.qualification.name)
+                .join(', ') || 'None',
             utilizationRate: `${utilRate}%`,
             totalCases: s.assignments.length,
           };
         });
 
-        headers = ['ID', 'Name', 'Email', 'Employee Number', 'Status', 'Availability', 'Department', 'Qualifications', 'Utilization Rate', 'Total Cases'];
+        headers = [
+          'ID',
+          'Name',
+          'Email',
+          'Employee Number',
+          'Status',
+          'Availability',
+          'Department',
+          'Qualifications',
+          'Utilization Rate',
+          'Total Cases',
+        ];
         break;
 
       case 'assignment':
         const assignmentList = (await this.prisma.assignment.findMany({
           where: {
             ...(hasDateFilters ? { createdAt: dateFilter } : {}),
-            ...(activeDeptId ? {
-              staff: { departmentId: activeDeptId },
-            } : {}),
+            ...(activeDeptId
+              ? {
+                  staff: { departmentId: activeDeptId },
+                }
+              : {}),
           },
           include: {
             staff: true,
@@ -144,18 +183,23 @@ export class ExportService {
             acceptanceDuration = `${a.acceptanceTime}s`;
           }
           if (a.completedAt) {
-            const diff = (a.completedAt.getTime() - a.createdAt.getTime()) / 1000;
+            const diff =
+              (a.completedAt.getTime() - a.createdAt.getTime()) / 1000;
             completionDuration = `${Math.round(diff)}s`;
           }
 
-          const hasEscalations = a.assignmentHistories.some((h: any) => h.newStatus === 'Escalated');
+          const hasEscalations = a.assignmentHistories.some(
+            (h: any) => h.newStatus === 'Escalated',
+          );
 
           return {
             id: a.id,
             type: a.assignmentType || 'N/A',
             priority: a.priority || 'N/A',
             status: a.status,
-            assignedStaff: a.staff ? `${a.staff.firstName} ${a.staff.lastName}` : 'Unassigned',
+            assignedStaff: a.staff
+              ? `${a.staff.firstName} ${a.staff.lastName}`
+              : 'Unassigned',
             createdBy: a.createdByUser?.username || 'System',
             acceptanceTime: acceptanceDuration,
             completionTime: completionDuration,
@@ -164,14 +208,27 @@ export class ExportService {
           };
         });
 
-        headers = ['ID', 'Type', 'Priority', 'Status', 'Assigned Staff', 'Created By', 'Acceptance Duration', 'Completion Duration', 'Escalated', 'History Count'];
+        headers = [
+          'ID',
+          'Type',
+          'Priority',
+          'Status',
+          'Assigned Staff',
+          'Created By',
+          'Acceptance Duration',
+          'Completion Duration',
+          'Escalated',
+          'History Count',
+        ];
         break;
 
       case 'emergency':
         const emergencyList = (await this.prisma.emergencyRequest.findMany({
           where: {
             ...(hasDateFilters ? { createdAt: dateFilter } : {}),
-            ...(activeDeptId ? { assignment: { staff: { departmentId: activeDeptId } } } : {}),
+            ...(activeDeptId
+              ? { assignment: { staff: { departmentId: activeDeptId } } }
+              : {}),
           },
           include: {
             assignment: { include: { staff: true } },
@@ -181,7 +238,8 @@ export class ExportService {
         recordsData = emergencyList.map((e) => {
           let responseVelocity = 'N/A';
           if (e.acknowledgedAt) {
-            const diff = (e.acknowledgedAt.getTime() - e.createdAt.getTime()) / 1000;
+            const diff =
+              (e.acknowledgedAt.getTime() - e.createdAt.getTime()) / 1000;
             responseVelocity = `${Math.round(diff)}s`;
           }
 
@@ -193,19 +251,33 @@ export class ExportService {
             location: e.location || 'N/A',
             status: e.status,
             responseVelocity,
-            assignedStaff: e.assignment?.staff ? `${e.assignment.staff.firstName} ${e.assignment.staff.lastName}` : 'None',
+            assignedStaff: e.assignment?.staff
+              ? `${e.assignment.staff.firstName} ${e.assignment.staff.lastName}`
+              : 'None',
             createdAt: e.createdAt.toLocaleString(),
           };
         });
 
-        headers = ['ID', 'Patient ID', 'Modality', 'Triage Priority', 'Location', 'Status', 'Response Velocity', 'Assigned Staff', 'Created At'];
+        headers = [
+          'ID',
+          'Patient ID',
+          'Modality',
+          'Triage Priority',
+          'Location',
+          'Status',
+          'Response Velocity',
+          'Assigned Staff',
+          'Created At',
+        ];
         break;
 
       case 'theatre':
         const theatreList = (await this.prisma.theatreRequest.findMany({
           where: {
             ...(hasDateFilters ? { createdAt: dateFilter } : {}),
-            ...(activeDeptId ? { assignment: { staff: { departmentId: activeDeptId } } } : {}),
+            ...(activeDeptId
+              ? { assignment: { staff: { departmentId: activeDeptId } } }
+              : {}),
           },
           include: {
             cArmRequests: true,
@@ -224,17 +296,32 @@ export class ExportService {
             status: t.status,
             cArmRequired: t.cArmRequired ? 'Yes' : 'No',
             cArmCount: t.cArmRequests.length,
-            assignedStaff: t.assignment?.staff ? `${t.assignment.staff.firstName} ${t.assignment.staff.lastName}` : 'None',
+            assignedStaff: t.assignment?.staff
+              ? `${t.assignment.staff.firstName} ${t.assignment.staff.lastName}`
+              : 'None',
           };
         });
 
-        headers = ['ID', 'Patient ID', 'Procedure Name', 'Theatre Room', 'Scheduled Time', 'Duration', 'Status', 'C-Arm Required', 'C-Arm Requests Count', 'Assigned Staff'];
+        headers = [
+          'ID',
+          'Patient ID',
+          'Procedure Name',
+          'Theatre Room',
+          'Scheduled Time',
+          'Duration',
+          'Status',
+          'C-Arm Required',
+          'C-Arm Requests Count',
+          'Assigned Staff',
+        ];
         break;
 
       case 'audit':
         // Enforce hard block for non-admins
         if (role !== 'Administrator') {
-          throw new ForbiddenException('Audit logs are restricted to Administrator accounts only');
+          throw new ForbiddenException(
+            'Audit logs are restricted to Administrator accounts only',
+          );
         }
 
         const auditList = (await this.prisma.auditLog.findMany({
@@ -255,7 +342,15 @@ export class ExportService {
           };
         });
 
-        headers = ['ID', 'Event Type', 'User', 'Reason', 'IP Address', 'Device ID', 'Timestamp'];
+        headers = [
+          'ID',
+          'Event Type',
+          'User',
+          'Reason',
+          'IP Address',
+          'Device ID',
+          'Timestamp',
+        ];
         break;
 
       default:
@@ -309,26 +404,43 @@ export class ExportService {
 
       const excelBuffer = await workbook.xlsx.writeBuffer();
       fileBuffer = Buffer.from(excelBuffer);
-      mimeType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+      mimeType =
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       fileExtension = 'xlsx';
     } else if (format === 'pdf') {
       const doc = new PDFDocument({ margin: 30, size: 'A4' });
 
       // Draw administrative header layout
-      doc.fillColor('#0F172A').fontSize(16).text('RADFLOW ENTERPRISE', { align: 'center', underline: true });
-      doc.fontSize(11).fillColor('#475569').text(`CLINICAL OBSERVABILITY INTEGRITY REPORT`, { align: 'center' });
+      doc
+        .fillColor('#0F172A')
+        .fontSize(16)
+        .text('RADFLOW ENTERPRISE', { align: 'center', underline: true });
+      doc
+        .fontSize(11)
+        .fillColor('#475569')
+        .text(`CLINICAL OBSERVABILITY INTEGRITY REPORT`, { align: 'center' });
       doc.moveDown(1.5);
 
       // Metadata info
-      doc.fontSize(9).fillColor('#0284C7').text(`REPORT CATEGORY: ${category.toUpperCase()}`);
-      doc.fillColor('#475569').text(`Generated By: ${user.username || 'System'}`);
+      doc
+        .fontSize(9)
+        .fillColor('#0284C7')
+        .text(`REPORT CATEGORY: ${category.toUpperCase()}`);
+      doc
+        .fillColor('#475569')
+        .text(`Generated By: ${user.username || 'System'}`);
       doc.text(`Timestamp: ${new Date().toISOString()}`);
-      doc.text(`Department Scope: ${activeDeptId ? 'Department ID ' + activeDeptId : 'All Departments'}`);
+      doc.text(
+        `Department Scope: ${activeDeptId ? 'Department ID ' + activeDeptId : 'All Departments'}`,
+      );
       doc.moveDown(1.5);
 
       // Render records
       recordsData.forEach((rec, idx) => {
-        doc.fillColor('#1E293B').fontSize(10).text(`Record #${idx + 1}`, { underline: true });
+        doc
+          .fillColor('#1E293B')
+          .fontSize(10)
+          .text(`Record #${idx + 1}`, { underline: true });
         Object.entries(rec).forEach(([k, v]) => {
           doc.fontSize(8).fillColor('#475569').text(`  • ${k}: ${v}`);
         });

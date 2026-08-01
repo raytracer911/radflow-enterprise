@@ -26,22 +26,30 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     ]);
 
     const request = context.switchToHttp().getRequest();
-    const isAuthRoute = request && request.url && typeof request.url === 'string' && request.url.includes('/auth');
+    const isAuthRoute =
+      request &&
+      request.url &&
+      typeof request.url === 'string' &&
+      request.url.includes('/auth');
 
     // Choose the target throttler name based on public/authenticated route status
     let targetThrottlerName = isPublic ? 'public' : 'authenticated';
     if (isAuthRoute) {
       targetThrottlerName = isPublic ? 'auth_public' : 'auth_authenticated';
     }
-    
+
     // Retrieve throttlers from options (supporting both array and object structures)
     const optionsArray = Array.isArray(this.options)
       ? this.options
       : (this.options as any).throttlers || [];
-      
-    let targetThrottler = optionsArray.find((t: any) => t.name === targetThrottlerName);
+
+    let targetThrottler = optionsArray.find(
+      (t: any) => t.name === targetThrottlerName,
+    );
     if (!targetThrottler && isAuthRoute) {
-      targetThrottler = optionsArray.find((t: any) => t.name === (isPublic ? 'public' : 'authenticated'));
+      targetThrottler = optionsArray.find(
+        (t: any) => t.name === (isPublic ? 'public' : 'authenticated'),
+      );
     }
 
     if (targetThrottler) {
@@ -50,12 +58,18 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
       if (Array.isArray(this.options)) {
         (this as any).options = [targetThrottler];
       } else {
-        (this as any).options = { ...originalOptions, throttlers: [targetThrottler] };
+        (this as any).options = {
+          ...originalOptions,
+          throttlers: [targetThrottler],
+        };
       }
       try {
         return await super.canActivate(context);
       } catch (err: any) {
-        console.warn(`[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`, err.message || err);
+        console.warn(
+          `[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`,
+          err.message || err,
+        );
         return true;
       } finally {
         (this as any).options = originalOptions;
@@ -65,7 +79,10 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     try {
       return await super.canActivate(context);
     } catch (err: any) {
-      console.warn(`[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`, err.message || err);
+      console.warn(
+        `[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`,
+        err.message || err,
+      );
       return true;
     }
   }

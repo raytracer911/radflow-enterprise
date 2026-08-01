@@ -1,4 +1,10 @@
-import { Injectable, BadRequestException, Inject, forwardRef, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  Inject,
+  forwardRef,
+  OnModuleInit,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ConfigService } from '../config/config.service';
 import { RouterService } from '../router/router.service';
@@ -46,7 +52,7 @@ export class Hl7IntegrationService implements OnModuleInit {
 
       const totalFailed = await this.prisma.integrationErrorQueue.count();
       this.receivedCount = this.processedCount + totalFailed;
-      
+
       this.broadcastTelemetry();
     } catch (err) {
       console.warn('Failed to refresh telemetry counts:', err.message || err);
@@ -67,12 +73,17 @@ export class Hl7IntegrationService implements OnModuleInit {
     this.gateway.broadcast('integration_telemetry', this.getTelemetry());
   }
 
-  async retryFailedMessage(id: string, correctedMessage?: string): Promise<any> {
+  async retryFailedMessage(
+    id: string,
+    correctedMessage?: string,
+  ): Promise<any> {
     const errorRecord = await this.prisma.integrationErrorQueue.findUnique({
       where: { id },
     });
     if (!errorRecord) {
-      throw new BadRequestException(`Integration error log with ID ${id} not found.`);
+      throw new BadRequestException(
+        `Integration error log with ID ${id} not found.`,
+      );
     }
 
     await this.prisma.integrationErrorQueue.update({
@@ -89,7 +100,11 @@ export class Hl7IntegrationService implements OnModuleInit {
     return result;
   }
 
-  async processRawMessage(rawMessage: string, isRetry = false, existingErrorRecordId?: string): Promise<any> {
+  async processRawMessage(
+    rawMessage: string,
+    isRetry = false,
+    existingErrorRecordId?: string,
+  ): Promise<any> {
     if (!isRetry) {
       this.receivedCount++;
       this.broadcastTelemetry();
@@ -101,7 +116,9 @@ export class Hl7IntegrationService implements OnModuleInit {
       const risEnabled = await this.configService.getBoolean('ris_enabled');
 
       if (!hl7Enabled || !risEnabled) {
-        throw new BadRequestException('Integration is disabled. Running in Standalone Mode.');
+        throw new BadRequestException(
+          'Integration is disabled. Running in Standalone Mode.',
+        );
       }
 
       // 2. Validate raw message format structures and required field presence constraints
@@ -109,7 +126,10 @@ export class Hl7IntegrationService implements OnModuleInit {
         throw new BadRequestException('Empty HL7 message payload');
       }
 
-      const lines = rawMessage.split(/[\r\n]+/).map(line => line.trim()).filter(Boolean);
+      const lines = rawMessage
+        .split(/[\r\n]+/)
+        .map((line) => line.trim())
+        .filter(Boolean);
       const segments: Record<string, string[]> = {};
 
       for (const line of lines) {
@@ -120,13 +140,19 @@ export class Hl7IntegrationService implements OnModuleInit {
 
       // Check minimum required segments
       if (!segments['MSH']) {
-        throw new BadRequestException('Invalid HL7 message: Missing MSH segment');
+        throw new BadRequestException(
+          'Invalid HL7 message: Missing MSH segment',
+        );
       }
       if (!segments['PID']) {
-        throw new BadRequestException('Invalid HL7 message: Missing PID segment');
+        throw new BadRequestException(
+          'Invalid HL7 message: Missing PID segment',
+        );
       }
       if (!segments['OBR'] && !segments['ORC']) {
-        throw new BadRequestException('Invalid HL7 message: Missing OBR or ORC segment');
+        throw new BadRequestException(
+          'Invalid HL7 message: Missing OBR or ORC segment',
+        );
       }
 
       // Extract required data properties
@@ -134,7 +160,9 @@ export class Hl7IntegrationService implements OnModuleInit {
       const pid = segments['PID'];
       const patientIdentifier = pid ? pid[3]?.split('^')[0]?.trim() : '';
       if (!patientIdentifier) {
-        throw new BadRequestException('Invalid HL7 message: Missing Patient Identifier in PID-3');
+        throw new BadRequestException(
+          'Invalid HL7 message: Missing Patient Identifier in PID-3',
+        );
       }
 
       // Location Signature: PV1-3 or fallback to OBR-19
@@ -143,15 +171,24 @@ export class Hl7IntegrationService implements OnModuleInit {
       const orc = segments['ORC'];
       const locationSignature = pv1
         ? pv1[3]?.split('^')[0]?.trim() || pv1[3]?.trim()
-        : (obr ? obr[19]?.split('^')[0]?.trim() || obr[19]?.trim() : '');
+        : obr
+          ? obr[19]?.split('^')[0]?.trim() || obr[19]?.trim()
+          : '';
 
       // External Order ID: OBR-2 or ORC-2 or MSH-10
-      const externalOrderId = obr && obr[2]
-        ? obr[2].trim()
-        : (orc && orc[2] ? orc[2].trim() : (segments['MSH'][10] ? segments['MSH'][10].trim() : ''));
+      const externalOrderId =
+        obr && obr[2]
+          ? obr[2].trim()
+          : orc && orc[2]
+            ? orc[2].trim()
+            : segments['MSH'][10]
+              ? segments['MSH'][10].trim()
+              : '';
 
       if (!externalOrderId) {
-        throw new BadRequestException('Invalid HL7 message: Missing External Order ID in OBR-2 or ORC-2');
+        throw new BadRequestException(
+          'Invalid HL7 message: Missing External Order ID in OBR-2 or ORC-2',
+        );
       }
 
       // Idempotency: Check incoming Order IDs against existing records in the database
@@ -163,14 +200,17 @@ export class Hl7IntegrationService implements OnModuleInit {
         where: { notes: { contains: orderIdTag } },
       });
       if (duplicateEmergency || duplicateTheatre) {
-        throw new BadRequestException(`Duplicate message detected: Order ID ${externalOrderId} has already been processed.`);
+        throw new BadRequestException(
+          `Duplicate message detected: Order ID ${externalOrderId} has already been processed.`,
+        );
       }
 
       // Procedure Name: OBR-4
       let procedureName = '';
       if (obr && obr[4]) {
         const obr4Components = obr[4].split('^');
-        procedureName = obr4Components[1]?.trim() || obr4Components[0]?.trim() || '';
+        procedureName =
+          obr4Components[1]?.trim() || obr4Components[0]?.trim() || '';
       }
       if (!procedureName) {
         procedureName = 'Diagnostic Exam';
@@ -187,11 +227,22 @@ export class Hl7IntegrationService implements OnModuleInit {
       rawPriority = rawPriority.toUpperCase();
 
       let priorityLevel: 'CRITICAL' | 'HIGH' | 'NORMAL' | 'LOW' = 'NORMAL';
-      if (rawPriority.includes('STAT') || rawPriority.includes('CRITICAL') || rawPriority.includes('EMERGENCY')) {
+      if (
+        rawPriority.includes('STAT') ||
+        rawPriority.includes('CRITICAL') ||
+        rawPriority.includes('EMERGENCY')
+      ) {
         priorityLevel = 'CRITICAL';
-      } else if (rawPriority.includes('HIGH') || rawPriority.includes('URGENT') || rawPriority.includes('A')) {
+      } else if (
+        rawPriority.includes('HIGH') ||
+        rawPriority.includes('URGENT') ||
+        rawPriority.includes('A')
+      ) {
         priorityLevel = 'HIGH';
-      } else if (rawPriority.includes('LOW') || rawPriority.includes('LEVEL 3')) {
+      } else if (
+        rawPriority.includes('LOW') ||
+        rawPriority.includes('LEVEL 3')
+      ) {
         priorityLevel = 'LOW';
       }
 
@@ -208,23 +259,33 @@ export class Hl7IntegrationService implements OnModuleInit {
         const year = parseInt(rawTime.substring(0, 4), 10);
         const month = parseInt(rawTime.substring(4, 6), 10) - 1;
         const day = parseInt(rawTime.substring(6, 8), 10);
-        const hour = rawTime.length >= 10 ? parseInt(rawTime.substring(8, 10), 10) : 0;
-        const minute = rawTime.length >= 12 ? parseInt(rawTime.substring(10, 12), 10) : 0;
-        const second = rawTime.length >= 14 ? parseInt(rawTime.substring(12, 14), 10) : 0;
-        requestedExecutionTime = new Date(Date.UTC(year, month, day, hour, minute, second));
+        const hour =
+          rawTime.length >= 10 ? parseInt(rawTime.substring(8, 10), 10) : 0;
+        const minute =
+          rawTime.length >= 12 ? parseInt(rawTime.substring(10, 12), 10) : 0;
+        const second =
+          rawTime.length >= 14 ? parseInt(rawTime.substring(12, 14), 10) : 0;
+        requestedExecutionTime = new Date(
+          Date.UTC(year, month, day, hour, minute, second),
+        );
       }
 
       // Map to clinical request models
-      const isEmergency = priorityLevel === 'CRITICAL' ||
+      const isEmergency =
+        priorityLevel === 'CRITICAL' ||
         priorityLevel === 'HIGH' ||
         locationSignature.toUpperCase().includes('ER') ||
         locationSignature.toUpperCase().includes('EMERGENCY');
 
       // Resolve system user ID for requesting user
       let requestingUserId = '';
-      const adminRole = await this.prisma.role.findFirst({ where: { name: 'Administrator' } });
+      const adminRole = await this.prisma.role.findFirst({
+        where: { name: 'Administrator' },
+      });
       if (adminRole) {
-        const adminUser = await this.prisma.user.findFirst({ where: { roleId: adminRole.id } });
+        const adminUser = await this.prisma.user.findFirst({
+          where: { roleId: adminRole.id },
+        });
         requestingUserId = adminUser?.id || '';
       }
       if (!requestingUserId) {
@@ -232,7 +293,9 @@ export class Hl7IntegrationService implements OnModuleInit {
         requestingUserId = anyUser?.id || '';
       }
       if (!requestingUserId) {
-        throw new BadRequestException('No system users available to request assignment');
+        throw new BadRequestException(
+          'No system users available to request assignment',
+        );
       }
 
       // Resolve modality from procedure name
@@ -240,18 +303,20 @@ export class Hl7IntegrationService implements OnModuleInit {
       const upperProc = procedureName.toUpperCase();
       if (upperProc.includes('CT')) reqModality = 'CT';
       else if (upperProc.includes('MRI')) reqModality = 'MRI';
-      else if (upperProc.includes('ULTRASOUND') || upperProc.includes('US')) reqModality = 'Ultrasound';
+      else if (upperProc.includes('ULTRASOUND') || upperProc.includes('US'))
+        reqModality = 'Ultrasound';
       else if (upperProc.includes('MAMMOGRAPHY')) reqModality = 'Mammography';
-      else if (upperProc.includes('C-ARM') || upperProc.includes('SURGERY')) reqModality = 'C-Arm';
+      else if (upperProc.includes('C-ARM') || upperProc.includes('SURGERY'))
+        reqModality = 'C-Arm';
       else if (upperProc.includes('PORTABLE')) reqModality = 'Portable';
 
       // Ensure modality exists in the database
       let dbModality = await this.prisma.modality.findFirst({
-        where: { name: { equals: reqModality, mode: 'insensitive' } }
+        where: { name: { equals: reqModality, mode: 'insensitive' } },
       });
       if (!dbModality) {
         dbModality = await this.prisma.modality.create({
-          data: { name: reqModality }
+          data: { name: reqModality },
         });
       }
 
@@ -260,10 +325,14 @@ export class Hl7IntegrationService implements OnModuleInit {
 
       if (isEmergency) {
         createdType = 'emergency';
-        const triage = priorityLevel === 'CRITICAL' ? 1 : (priorityLevel === 'HIGH' ? 2 : 3);
-        const emergencyPriority = priorityLevel === 'CRITICAL'
-          ? 'Critical'
-          : (priorityLevel === 'HIGH' ? 'High' : 'Normal');
+        const triage =
+          priorityLevel === 'CRITICAL' ? 1 : priorityLevel === 'HIGH' ? 2 : 3;
+        const emergencyPriority =
+          priorityLevel === 'CRITICAL'
+            ? 'Critical'
+            : priorityLevel === 'HIGH'
+              ? 'High'
+              : 'Normal';
 
         const erReq = await this.prisma.emergencyRequest.create({
           data: {
@@ -304,7 +373,10 @@ export class Hl7IntegrationService implements OnModuleInit {
       }
 
       // Trigger automated technician allocation scoring & assignRequest
-      const assignmentResult = await this.routerService.assignRequest(createdId, createdType);
+      const assignmentResult = await this.routerService.assignRequest(
+        createdId,
+        createdType,
+      );
 
       // Broadcast update via WebSocket gateway
       this.gateway.broadcast('assignment_updated', {

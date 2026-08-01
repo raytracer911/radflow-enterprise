@@ -93,7 +93,7 @@ export const useUserStore = create<UserState>((set, get) => ({
       set({ profiles, isLoading: false });
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : 'Error fetching profiles';
-      set({ profiles: [], isLoading: false });
+      set({ profiles: [], isLoading: false, error: errMsg });
     }
   },
 
