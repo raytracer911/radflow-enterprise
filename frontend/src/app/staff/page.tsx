@@ -5,8 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 
 interface StaffProfile {
   id: string;
@@ -97,35 +96,47 @@ export default function StaffDirectoryPage() {
   }, [user, router]);
 
   const fetchData = React.useCallback(async () => {
-    if (!accessToken) return;
+    const token = accessToken || getAuthToken();
+    if (!token) {
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
+    setErrorMsg(null);
     try {
+      const baseUrl = getApiBaseUrl();
+      const headers = { Authorization: `Bearer ${token}` };
+
       // Fetch staff profiles
-      const staffRes = await fetch(`${API_URL}/staff`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!staffRes.ok) throw new Error('Failed to fetch staff directory');
-      const staffData = await staffRes.json();
-      setStaffList(Array.isArray(staffData.data) ? staffData.data : Array.isArray(staffData) ? staffData : []);
+      const staffRes = await fetch(`${baseUrl}/staff`, { headers }).catch(() => null);
+      if (staffRes && staffRes.ok) {
+        const staffData = await staffRes.json();
+        const list = Array.isArray(staffData.data) ? staffData.data : Array.isArray(staffData) ? staffData : [];
+        setStaffList(list);
+      } else if (staffRes) {
+        const errJson = await staffRes.json().catch(() => ({}));
+        console.warn('[StaffDirectory] Staff directory warning:', errJson);
+        if (staffRes.status === 401) {
+          setErrorMsg('Session expired. Please log in again.');
+        }
+      }
 
       // Fetch leave requests
-      const leavesRes = await fetch(`${API_URL}/leave`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!leavesRes.ok) throw new Error('Failed to fetch leave requests');
-      const leavesData = await leavesRes.json();
-      setLeavesList(Array.isArray(leavesData.data) ? leavesData.data : Array.isArray(leavesData) ? leavesData : []);
+      const leavesRes = await fetch(`${baseUrl}/leave`, { headers }).catch(() => null);
+      if (leavesRes && leavesRes.ok) {
+        const leavesData = await leavesRes.json();
+        setLeavesList(Array.isArray(leavesData.data) ? leavesData.data : Array.isArray(leavesData) ? leavesData : []);
+      }
 
       // Fetch qualifications list
-      const qualRes = await fetch(`${API_URL}/qualifications`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (qualRes.ok) {
+      const qualRes = await fetch(`${baseUrl}/qualifications`, { headers }).catch(() => null);
+      if (qualRes && qualRes.ok) {
         const qualData = await qualRes.json();
         setQualificationsList(Array.isArray(qualData) ? qualData : Array.isArray(qualData.data) ? qualData.data : []);
       }
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Error fetching data';
+      console.error('[StaffDirectory] Error fetching data:', err);
+      const msg = err instanceof Error ? err.message : 'Error fetching staff directory';
       setErrorMsg(msg);
     } finally {
       setIsLoading(false);
@@ -138,7 +149,7 @@ export default function StaffDirectoryPage() {
 
   const handleUpdateAvailability = async (id: string, availability: string) => {
     try {
-      const res = await customFetch(`${API_URL}/staff/${id}`, {
+      const res = await customFetch(`${getApiBaseUrl()}/staff/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -157,7 +168,7 @@ export default function StaffDirectoryPage() {
   const handleSoftDelete = async (id: string, status: 'Retired' | 'Suspended') => {
     if (!confirm(`Are you sure you want to change this staff member's status to ${status}?`)) return;
     try {
-      const res = await customFetch(`${API_URL}/staff/${id}?status=${status}`, {
+      const res = await customFetch(`${getApiBaseUrl()}/staff/${id}?status=${status}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -171,7 +182,7 @@ export default function StaffDirectoryPage() {
 
   const handleAssignQualification = async (staffId: string, qualificationId: string) => {
     try {
-      const res = await customFetch(`${API_URL}/staff/${staffId}/qualifications`, {
+      const res = await customFetch(`${getApiBaseUrl()}/staff/${staffId}/qualifications`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -191,7 +202,7 @@ export default function StaffDirectoryPage() {
   const handleRemoveQualification = async (staffId: string, qualificationId: string) => {
     if (!confirm('Are you sure you want to revoke this staff member\'s modality eligibility?')) return;
     try {
-      const res = await customFetch(`${API_URL}/staff/${staffId}/qualifications/${qualificationId}`, {
+      const res = await customFetch(`${getApiBaseUrl()}/staff/${staffId}/qualifications/${qualificationId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -211,7 +222,7 @@ export default function StaffDirectoryPage() {
       return;
     }
     try {
-      const res = await customFetch(`${API_URL}/staff`, {
+      const res = await customFetch(`${getApiBaseUrl()}/staff`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -238,7 +249,7 @@ export default function StaffDirectoryPage() {
       return;
     }
     try {
-      const res = await customFetch(`${API_URL}/leave`, {
+      const res = await customFetch(`${getApiBaseUrl()}/leave`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -257,7 +268,7 @@ export default function StaffDirectoryPage() {
 
   const handleProcessLeave = async (id: string, status: 'Approved' | 'Rejected') => {
     try {
-      const res = await customFetch(`${API_URL}/leave/${id}/status`, {
+      const res = await customFetch(`${getApiBaseUrl()}/leave/${id}/status`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -293,7 +304,7 @@ export default function StaffDirectoryPage() {
 
     try {
       // 1. Update Staff profile name
-      const staffRes = await customFetch(`${API_URL}/staff/${editingStaff.id}`, {
+      const staffRes = await customFetch(`${getApiBaseUrl()}/staff/${editingStaff.id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -317,7 +328,7 @@ export default function StaffDirectoryPage() {
         }
 
         if (Object.keys(userUpdateData).length > 0) {
-          const userRes = await customFetch(`${API_URL}/users/${editingStaff.userId}`, {
+          const userRes = await customFetch(`${getApiBaseUrl()}/users/${editingStaff.userId}`, {
             method: 'PUT',
             headers: {
               'Content-Type': 'application/json',
@@ -349,7 +360,7 @@ export default function StaffDirectoryPage() {
     }
 
     try {
-      const response = await fetch(`${API_URL}/auth/register`, {
+      const response = await fetch(`${getApiBaseUrl()}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
