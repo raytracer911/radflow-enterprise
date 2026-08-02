@@ -67,12 +67,14 @@ export default function Home() {
               >
                 Radiographer Board &rarr;
               </button>
-              <button
-                onClick={() => router.push('/dashboard/health')}
-                className="clay-btn clay-btn-outline px-4 py-2.5 text-sm opacity-75 hover:opacity-100"
-              >
-                Infrastructure Panel &rarr;
-              </button>
+              {user.roles.includes('Administrator') && (
+                <button
+                  onClick={() => router.push('/dashboard/health')}
+                  className="clay-btn clay-btn-outline px-4 py-2.5 text-sm opacity-75 hover:opacity-100"
+                >
+                  Infrastructure Panel &rarr;
+                </button>
+              )}
             </div>
           )}
           {!user.roles.some((r) => ['Administrator', 'Supervisor'].includes(r)) && (
