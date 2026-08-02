@@ -490,16 +490,29 @@ export class StaffController {
   @RequirePermissions('staff.edit')
   @Delete(':id')
   @ApiOperation({
-    summary: 'Delete staff profile - compatibility fallback (Restricted)',
+    summary: 'Delete staff profile (Restricted)',
   })
-  @ApiResponse({ status: 200, description: 'Staff profile soft deleted' })
+  @ApiResponse({ status: 200, description: 'Staff profile deleted' })
   async remove(
     @Param('id', new ParseUUIDPipe()) id: string,
     @Req() req: any,
     @Query('status') status?: 'Retired' | 'Suspended',
+    @Query('permanent') permanent?: string,
   ) {
     const actorId = req.user?.sub || null;
     const original = await this.staffService.findOne(id);
+
+    if (permanent === 'true') {
+      const result = await this.staffService.hardDelete(id);
+      await this.auditService.logEvent(
+        'STAFF_AVAILABILITY_CHANGE',
+        actorId,
+        { staffId: id, action: 'PERMANENT_DELETE' },
+        `Staff profile "${original.firstName} ${original.lastName}" permanently deleted.`,
+      );
+      return result;
+    }
+
     const result = await this.staffService.softDelete(id, status || 'Retired');
 
     await this.auditService.logEvent(

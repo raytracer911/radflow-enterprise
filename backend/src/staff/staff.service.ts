@@ -274,6 +274,18 @@ export class StaffService {
     });
   }
 
+  // Hard permanent delete
+  async hardDelete(id: string) {
+    await this.findOne(id);
+    // Delete linked qualifications first if cascade is not set
+    await this.prisma.staffQualification.deleteMany({
+      where: { staffId: id },
+    });
+    return this.prisma.staff.delete({
+      where: { id },
+    });
+  }
+
   // Assign capability relation
   async assignQualification(staffId: string, qualificationId: string) {
     await this.findOne(staffId);

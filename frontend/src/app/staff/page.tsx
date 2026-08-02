@@ -180,6 +180,24 @@ export default function StaffDirectoryPage() {
     }
   };
 
+  const handleDeleteStaff = async (id: string, name: string) => {
+    if (!confirm(`Are you sure you want to permanently delete staff member "${name}"? This action cannot be undone.`)) return;
+    try {
+      const res = await customFetch(`${getApiBaseUrl()}/staff/${id}?permanent=true`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({}));
+        throw new Error(errorData.message || 'Failed to delete staff profile');
+      }
+      fetchData();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Error deleting staff profile';
+      alert(msg);
+    }
+  };
+
   const handleAssignQualification = async (staffId: string, qualificationId: string) => {
     try {
       const res = await customFetch(`${getApiBaseUrl()}/staff/${staffId}/qualifications`, {
@@ -536,6 +554,16 @@ export default function StaffDirectoryPage() {
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                           </svg>
                           Edit
+                        </button>
+
+                        <button
+                          onClick={() => handleDeleteStaff(staff.id, `${staff.firstName} ${staff.lastName}`)}
+                          className="clay-btn clay-btn-outline text-xs px-2.5 py-1.5 text-rose-500 hover:text-rose-600 hover:bg-rose-500/10 font-bold flex items-center gap-1 cursor-pointer"
+                        >
+                          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                          </svg>
+                          Delete
                         </button>
 
                         {!staff.userId && (
