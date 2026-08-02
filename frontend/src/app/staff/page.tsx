@@ -61,6 +61,8 @@ export default function StaffDirectoryPage() {
   const [editForm, setEditForm] = useState({
     firstName: '',
     lastName: '',
+    mobileNumber: '',
+    email: '',
     username: '',
     password: '',
   });
@@ -307,6 +309,8 @@ export default function StaffDirectoryPage() {
     setEditForm({
       firstName: s.firstName,
       lastName: s.lastName,
+      mobileNumber: s.mobileNumber || '',
+      email: s.email || '',
       username: s.user?.username || '',
       password: '',
     });
@@ -321,7 +325,7 @@ export default function StaffDirectoryPage() {
     }
 
     try {
-      // 1. Update Staff profile name
+      // 1. Update Staff profile details (name, mobile, email)
       const staffRes = await customFetch(`${getApiBaseUrl()}/staff/${editingStaff.id}`, {
         method: 'PUT',
         headers: {
@@ -331,6 +335,8 @@ export default function StaffDirectoryPage() {
         body: JSON.stringify({
           firstName: editForm.firstName,
           lastName: editForm.lastName,
+          mobileNumber: editForm.mobileNumber,
+          email: editForm.email,
         }),
       });
       if (!staffRes.ok) throw new Error('Failed to update staff name details');
@@ -803,6 +809,30 @@ export default function StaffDirectoryPage() {
                   type="text"
                   value={editForm.lastName}
                   onChange={(e) => setEditForm({ ...editForm, lastName: e.target.value })}
+                  className="w-full clay-input px-4 py-2.5 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Mobile Number</label>
+                <input
+                  type="text"
+                  value={editForm.mobileNumber}
+                  onChange={(e) => setEditForm({ ...editForm, mobileNumber: e.target.value })}
+                  placeholder="e.g. +966501234567"
+                  className="w-full clay-input px-4 py-2.5 text-sm"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Email Address</label>
+                <input
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  placeholder="e.g. clinician@radflow.com"
                   className="w-full clay-input px-4 py-2.5 text-sm"
                   required
                 />
