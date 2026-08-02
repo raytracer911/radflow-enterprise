@@ -1,11 +1,5 @@
 {
-  "version": 2,
-  "builds": [
-    {
-      "src": "api/index.ts",
-      "use": "@vercel/node"
-    }
-  ],
+  "buildCommand": "prisma generate && nest build",
   "routes": [
     {
       "src": "/api/v1/(.*)",
