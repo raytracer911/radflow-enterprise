@@ -31,6 +31,17 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const { toggleTheme, theme } = useTheme();
 
+  // ESC key listener for search modal dismissal
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isSearchOpen) {
+        setIsSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSearchOpen]);
+
   // Authenticate user on load
   useEffect(() => {
     initializeAuth();
@@ -208,35 +219,35 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
               <button
                 key={link.path}
                 onClick={() => router.push(link.path)}
-                className={`w-full flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                className={`w-full flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 cursor-pointer ${
                   isActive
-                    ? 'clay-btn clay-btn-primary text-white shadow-md'
-                    : 'text-[var(--foreground)] opacity-80 hover:bg-hospital-blue/10 hover:text-hospital-blue hover:opacity-100'
+                    ? 'clay-btn clay-btn-primary text-white shadow-lg shadow-hospital-blue/25 border border-hospital-blue/30 font-extrabold'
+                    : 'text-[var(--foreground)] opacity-80 hover:bg-hospital-blue/10 hover:text-hospital-blue hover:opacity-100 hover:shadow-sm'
                 }`}
               >
                 <svg
-                  className={`h-5 w-5 ${isActive ? 'text-white' : 'text-[var(--foreground)] opacity-70'}`}
+                  className={`h-5 w-5 shrink-0 ${isActive ? 'text-white' : 'text-[var(--foreground)] opacity-70'}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
                 >
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={link.icon} />
                 </svg>
-                {link.name}
+                <span className="truncate">{link.name}</span>
               </button>
             );
           })}
         </nav>
 
         {/* User Stats Card */}
-        <div className="p-4 border-t border-[var(--glass-border)] bg-[var(--background)]/20">
-          <div className="flex items-center gap-3 p-2 clay-input">
-            <div className="h-9 w-9 rounded-lg bg-hospital-blue/15 text-hospital-blue flex items-center justify-center font-bold">
+        <div className="p-4 border-t border-[var(--glass-border)] bg-[var(--background)]/30">
+          <div className="flex items-center gap-3 p-2.5 rounded-xl border border-[var(--glass-border)] bg-[var(--clay-bg)] shadow-sm">
+            <div className="h-9 w-9 rounded-xl bg-hospital-blue/20 text-hospital-blue border border-hospital-blue/30 flex items-center justify-center font-black text-sm shadow-sm shrink-0">
               {user.username.charAt(0).toUpperCase()}
             </div>
             <div className="flex-1 min-w-0">
-              <div className="text-xs font-bold text-[var(--foreground)] truncate">{user.username}</div>
-              <div className="text-[10px] text-hospital-blue font-medium truncate">
+              <div className="text-xs font-extrabold text-[var(--foreground)] truncate">{user.username}</div>
+              <div className="mt-0.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30 truncate max-w-full">
                 {user.roles.join(', ')}
               </div>
             </div>
@@ -276,7 +287,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Theme Toggle */}
             <button
               onClick={toggleTheme}
-              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all"
+              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all cursor-pointer"
             >
               {theme === 'dark' ? (
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
@@ -288,7 +299,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Global Search Button */}
             <button
               onClick={() => setIsSearchOpen(true)}
-              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all"
+              className="p-2 text-[var(--foreground)] opacity-70 hover:opacity-100 rounded-lg hover:bg-[var(--glass-border)] transition-all cursor-pointer"
             >
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -298,7 +309,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Notifications Alert Bell */}
             <button
               onClick={() => setIsNotifOpen(true)}
-              className="relative p-2 text-[var(--foreground)] opacity-70 hover:text-white rounded-lg hover:bg-slate-800/50 transition-all duration-200"
+              className="relative p-2 text-[var(--foreground)] opacity-70 hover:text-white rounded-lg hover:bg-slate-800/50 transition-all duration-200 cursor-pointer"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -313,12 +324,12 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Logout Button */}
             <button
               onClick={handleLogout}
-              className="clay-btn clay-btn-outline px-3 py-1.5 text-xs text-rose-500 hover:text-rose-600 font-bold flex items-center gap-1.5 cursor-pointer"
+              className="px-3.5 py-1.5 text-xs text-rose-500 hover:text-rose-600 font-bold flex items-center justify-center gap-2 rounded-xl border border-rose-500/30 hover:border-rose-500/60 hover:bg-rose-500/10 transition-all shadow-sm cursor-pointer whitespace-nowrap"
             >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
               </svg>
-              Logout
+              <span>Logout</span>
             </button>
           </div>
         </header>
@@ -383,30 +394,35 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
         })}
       </nav>
 
-      {/* Global Search Overlay Placeholder */}
+      {/* Global Search Overlay */}
       {isSearchOpen && (
         <div 
           onClick={() => setIsSearchOpen(false)}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-[var(--background)]/80 backdrop-blur-sm animate-fade-in"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-950/60 backdrop-blur-md animate-fade-in transition-opacity duration-200"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl clay-card p-4 shadow-2xl"
+            className="w-full max-w-2xl clay-card p-5 shadow-2xl rounded-2xl border border-[var(--glass-border)] animate-fade-in"
           >
             <div className="flex items-center gap-3 border-b border-[var(--glass-border)] pb-3">
-              <svg className="h-6 w-6 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="h-6 w-6 text-hospital-blue shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
               <input 
                 type="text" 
-                placeholder="Search staff, patients, shifts..." 
-                className="flex-1 bg-transparent text-[var(--foreground)] text-lg focus:outline-none"
+                placeholder="Search staff, patients, procedures, shifts..." 
+                className="flex-1 bg-transparent text-[var(--foreground)] text-lg placeholder:text-[var(--foreground)]/40 focus:outline-none"
                 autoFocus
               />
-              <button onClick={() => setIsSearchOpen(false)} className="text-[var(--foreground)] opacity-50 hover:opacity-100 font-bold px-2 text-xs border border-[var(--glass-border)] rounded py-1">ESC</button>
+              <button 
+                onClick={() => setIsSearchOpen(false)} 
+                className="text-[var(--foreground)] opacity-60 hover:opacity-100 font-extrabold px-2.5 py-1 text-xs border border-[var(--glass-border)] rounded-lg hover:bg-[var(--glass-border)] transition-colors cursor-pointer"
+              >
+                ESC
+              </button>
             </div>
-            <div className="py-8 text-center text-[var(--foreground)] opacity-50 text-sm">
-              Search results will appear here...
+            <div className="py-10 text-center text-[var(--foreground)] opacity-50 text-sm font-medium">
+              Type to search clinical cases, staff records, or shift allocations...
             </div>
           </div>
         </div>
