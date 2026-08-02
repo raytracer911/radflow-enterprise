@@ -1,62 +1,67 @@
-# 🌍 RADFLOW Enterprise - Cloud Deployment Guide (100% Free)
+# 🌍 RADFLOW Enterprise - 100% Free Vercel Cloud Deployment Guide
 
-This guide walks you through deploying **RADFLOW Enterprise** online for free using **Render** (Backend), **Vercel** (Frontend), and **Neon** (PostgreSQL Database).
+This guide details how to deploy **RADFLOW Enterprise** (both Backend & Frontend) to **Vercel** for **100% FREE** with **NO credit card and NO payment required**.
 
 ---
 
-## 🏗️ Deployment Architecture
+## 🏗️ Architecture
 
 ```
-                       ┌─────────────────────────┐
-                       │  Vercel (Frontend App)  │
-                       │  Next.js 16 Web Console │
-                       └────────────┬────────────┘
-                                    │ HTTPS API Calls
-                                    ▼
-                       ┌─────────────────────────┐
-                       │  Render (Backend App)   │
-                       │  NestJS Enterprise API  │
-                       └────────────┬────────────┘
-                                    │ SSL Connection
-                                    ▼
-                       ┌─────────────────────────┐
-                       │ Neon Cloud PostgreSQL   │
-                       │ Serverless Database     │
-                       └─────────────────────────┘
+                       ┌─────────────────────────────────────┐
+                       │           VERCEL (100% FREE)        │
+                       │  No Credit Card / No Server Fees    │
+                       └──────────────────┬──────────────────┘
+                                          │
+                   ┌──────────────────────┴──────────────────────┐
+                   ▼                                             ▼
+       ┌────────────────────────┐                   ┌────────────────────────┐
+       │ RADFLOW Frontend App   │                   │ RADFLOW Backend API    │
+       │ Next.js 16 Console     │                   │ NestJS Serverless API  │
+       └────────────────────────┘                   └────────────┬───────────┘
+                                                                 │
+                                                                 ▼
+                                                    ┌────────────────────────┐
+                                                    │ Neon Cloud PostgreSQL  │
+                                                    │ Online Database (24/7) │
+                                                    └────────────────────────┘
 ```
 
 ---
 
-## 📍 Step 1: Deploy Backend to Render (Free)
+## 📍 Step 1: Deploy Backend API to Vercel (100% Free - No Card Required)
 
-1. Go to **[dashboard.render.com](https://dashboard.render.com)** and sign in with GitHub.
-2. Click **New +** ➔ **Blueprints**.
-3. Connect your repository **`raytracer911/radflow-enterprise`**.
-4. Render will automatically detect `render.yaml` and configure:
-   - **Service**: `radflow-backend`
-   - **Root Directory**: `backend`
-   - **Database Connection**: Linked to Neon PostgreSQL
-5. Click **Apply**.
-6. Once deployed, copy your Render Backend URL (e.g. `https://radflow-backend.onrender.com`).
+1. Open **[vercel.com/new](https://vercel.com/new)** and log in with GitHub.
+2. Click **Import** next to `raytracer911/radflow-enterprise`.
+3. Configure Project:
+   - **Project Name**: `radflow-backend-api`
+   - **Framework Preset**: `Other`
+   - **Root Directory**: Click `Edit` and select **`backend`**.
+4. Expand **Environment Variables** and add:
+   - `DATABASE_URL` = `postgresql://<user>:<password>@<ep-pooler-host>.neon.tech/neondb?sslmode=require&channel_binding=require`
+   - `JWT_SECRET` = `<replace-with-secure-high-entropy-jwt-secret>`
+   - `NODE_ENV` = `production`
+5. Click **Deploy**.
+6. Copy your Backend URL (e.g. `https://radflow-backend-api.vercel.app`).
 
 ---
 
-## 📍 Step 2: Deploy Frontend to Vercel (Free)
+## 📍 Step 2: Deploy Frontend Console to Vercel (100% Free - No Card Required)
 
-1. Go to **[vercel.com/new](https://vercel.com/new)** and log in with GitHub.
-2. Import **`raytracer911/radflow-enterprise`**.
-3. Select **Framework Preset**: `Next.js`.
-4. Set **Root Directory**: `frontend`.
-5. Expand **Environment Variables** and add:
-   - **Key**: `NEXT_PUBLIC_API_URL`
-   - **Value**: `https://radflow-backend.onrender.com/api/v1` *(Replace with your Render URL)*
-6. Click **Deploy**.
-7. Vercel will generate your live public URL (e.g. `https://radflow-enterprise.vercel.app`).
+1. Open **[vercel.com/new](https://vercel.com/new)** again.
+2. Click **Import** next to `raytracer911/radflow-enterprise`.
+3. Configure Project:
+   - **Project Name**: `radflow-enterprise`
+   - **Framework Preset**: `Next.js`
+   - **Root Directory**: Click `Edit` and select **`frontend`**.
+4. Expand **Environment Variables** and add:
+   - `NEXT_PUBLIC_API_URL` = `https://radflow-backend-api.vercel.app/api/v1` *(Your Vercel Backend URL from Step 1)*
+5. Click **Deploy**.
+6. Open your live app URL (e.g. `https://radflow-enterprise.vercel.app`).
 
 ---
 
 ## 🔐 Default Access Credentials
 
-Once deployed, anyone can access the app with the pre-seeded admin account:
+Log in to your live application using the pre-seeded admin credentials:
 - **Username**: `admin`
 - **Password**: `Password123!`
