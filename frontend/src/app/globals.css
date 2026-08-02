@@ -323,3 +323,53 @@ body {
   color: #ffffff;
 }
 
+/* High Contrast Light Mode Overrides for WCAG AA/AAA Accessibility */
+:root:not([data-theme='dark']) .text-slate-400,
+:root:not([data-theme='dark']) .text-slate-300 {
+  color: #334155 !important; /* Upgrade low-contrast slate to Slate-700 (#334155) */
+}
+
+:root:not([data-theme='dark']) .text-slate-500 {
+  color: #1e293b !important; /* Upgrade Slate-500 to Slate-800 (#1e293b) */
+}
+
+:root:not([data-theme='dark']) .text-slate-600 {
+  color: #0f172a !important; /* Upgrade Slate-600 to Slate-900 (#0f172a) */
+}
+
+:root:not([data-theme='dark']) .text-slate-200,
+:root:not([data-theme='dark']) .text-slate-100 {
+  color: #0f172a !important;
+}
+
+/* Ensure placeholder text in inputs is clearly visible in Light Mode */
+:root:not([data-theme='dark']) .clay-input::placeholder,
+:root:not([data-theme='dark']) input::placeholder,
+:root:not([data-theme='dark']) textarea::placeholder {
+  color: #64748b !important; /* Slate-500 */
+  opacity: 1 !important;
+}
+
+:root:not([data-theme='dark']) input,
+:root:not([data-theme='dark']) select,
+:root:not([data-theme='dark']) textarea {
+  color: #020617 !important;
+  font-weight: 600;
+}
+
+:root:not([data-theme='dark']) label {
+  color: #1e293b !important;
+  font-weight: 700;
+}
+
+/* Select dropdown options contrast */
+:root:not([data-theme='dark']) select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+[data-theme='dark'] select option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
