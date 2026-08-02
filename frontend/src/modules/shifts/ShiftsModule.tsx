@@ -539,16 +539,16 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
   return (
     <div className="space-y-6">
       {/* 1. Header Block */}
-      <div className="relative p-8 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-md overflow-hidden shadow-premium">
+      <div className="relative p-8 clay-card overflow-hidden shadow-premium">
         <div className="absolute top-0 right-0 -z-10 h-36 w-36 rounded-full bg-hospital-blue/15 blur-3xl" />
         <div className="absolute bottom-0 left-10 -z-10 h-28 w-28 rounded-full bg-teal-500/10 blur-3xl" />
         
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h2 className="text-2xl font-extrabold text-white uppercase tracking-wider mb-2">
+            <h2 className="text-2xl font-extrabold text-[var(--foreground)] uppercase tracking-wider mb-2">
               {personalOnly ? 'My Operations Rotation Schedule' : 'Clinical Shift & Rotations Planner'}
             </h2>
-            <p className="text-slate-400 text-sm max-w-2xl leading-relaxed">
+            <p className="text-[var(--foreground)] opacity-70 text-sm max-w-2xl leading-relaxed font-medium">
               {personalOnly 
                 ? 'Check your assigned morning/night rotations, clock-in telemetries, and review Ramadan seasonal schedule parameters.'
                 : 'Configure rotation templates, pair clinicians with daily rosters, toggle Ramadan patterns, and trigger overrides.'}
@@ -665,22 +665,22 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
             <div className="space-y-6 animate-fadeIn">
               {/* Roster Filters */}
               {!personalOnly && (
-                <div className="flex flex-wrap gap-4 items-end bg-slate-900/30 p-4 rounded-xl border border-slate-800">
+                <div className="flex flex-wrap gap-4 items-end clay-card p-4">
                   <div className="flex-1 min-w-[200px]">
-                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Filter by Date</label>
+                    <label className="block text-xs font-bold text-[var(--foreground)] opacity-80 uppercase tracking-wider mb-1">Filter by Date</label>
                     <input 
                       type="date" 
                       value={filterDate}
                       onChange={(e) => setFilterDate(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full clay-input px-3 py-2 text-sm"
                     />
                   </div>
                   <div className="flex-1 min-w-[200px]">
-                    <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Filter by Status</label>
+                    <label className="block text-xs font-bold text-[var(--foreground)] opacity-80 uppercase tracking-wider mb-1">Filter by Status</label>
                     <select 
                       value={filterStatus}
                       onChange={(e) => setFilterStatus(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full clay-input px-3 py-2 text-sm"
                     >
                       <option value="">All Statuses</option>
                       <option value="Draft">Draft</option>
@@ -689,7 +689,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                   </div>
                   <button
                     onClick={fetchShifts}
-                    className="bg-hospital-blue hover:bg-hospital-blue/90 text-white font-bold text-sm px-5 py-2.5 rounded-lg transition-all"
+                    className="clay-btn clay-btn-primary px-5 py-2.5 text-sm"
                   >
                     Apply Filter
                   </button>
@@ -697,10 +697,10 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
               )}
 
               {/* Roster Grid Table */}
-              <div className="border border-slate-800 rounded-xl overflow-hidden bg-slate-950/40">
+              <div className="clay-card overflow-hidden">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="border-b border-slate-800 bg-slate-900/60 font-semibold text-slate-300">
+                    <tr className="border-b border-[var(--glass-border)] bg-[var(--background)]/40 font-bold text-[var(--foreground)] opacity-80">
                       <th className="p-4">Date</th>
                       {!personalOnly && <th className="p-4">Technologist</th>}
                       <th className="p-4">Template / Name</th>
@@ -711,10 +711,10 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                       {!personalOnly && isSupervisorOrAdmin && <th className="p-4 text-right">Interventions</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 text-slate-400">
+                  <tbody className="divide-y divide-[var(--glass-border)] text-[var(--foreground)]">
                     {shifts.length === 0 ? (
                       <tr>
-                        <td colSpan={personalOnly ? 7 : 8} className="p-8 text-center text-slate-500 text-sm">
+                        <td colSpan={personalOnly ? 7 : 8} className="p-8 text-center text-[var(--foreground)] opacity-60 text-sm font-medium">
                           No scheduled rotations matches found for the active timeline.
                         </td>
                       </tr>
