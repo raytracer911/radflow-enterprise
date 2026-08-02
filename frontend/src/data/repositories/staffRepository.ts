@@ -9,12 +9,6 @@ export interface StaffMember {
   qualifications: any[];
 }
 
-const MOCK_STAFF: StaffMember[] = [
-  { id: 'staff-1', firstName: 'Sarah', lastName: 'Jenkins', role: 'Radiographer', isActive: true, qualifications: [] },
-  { id: 'staff-2', firstName: 'Michael', lastName: 'Chen', role: 'Senior Radiographer', isActive: true, qualifications: [] },
-  { id: 'staff-3', firstName: 'Elena', lastName: 'Rodriguez', role: 'Supervisor', isActive: true, qualifications: [] },
-];
-
 export const staffRepository = {
   fetchStaff: async (): Promise<StaffMember[]> => {
     try {
@@ -22,10 +16,10 @@ export const staffRepository = {
       if (response.success && response.data) {
         return response.data;
       }
-      throw new Error('Invalid response');
+      return [];
     } catch (error) {
-      console.warn('[StaffRepository] Failed to fetch staff, using fallback mock data.', error);
-      return MOCK_STAFF;
+      console.warn('[StaffRepository] Failed to fetch staff:', error);
+      return [];
     }
   }
 };

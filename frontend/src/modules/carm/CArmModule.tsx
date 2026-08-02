@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 
 interface CArmAsset {
   id: string;
@@ -22,29 +23,37 @@ interface DeploymentRequest {
   assignedAssetId?: string;
 }
 
-// Mock Data
-const MOCK_ASSETS: CArmAsset[] = [
-  { id: 'C-ARM-01', name: 'OEC Elite CFD', status: 'Available', batteryLevel: 100, lastMaintained: '2026-05-10' },
-  { id: 'C-ARM-02', name: 'Siemens Cios Spin', status: 'Deployed', currentLocation: 'Theatre 4', batteryLevel: 85, lastMaintained: '2026-06-01' },
-  { id: 'C-ARM-03', name: 'Philips Zenition 70', status: 'Maintenance', batteryLevel: 15, lastMaintained: '2025-12-15' },
-  { id: 'C-ARM-04', name: 'OEC One CFD', status: 'Available', batteryLevel: 92, lastMaintained: '2026-04-20' },
-];
-
-const MOCK_REQUESTS: DeploymentRequest[] = [
-  { id: 'REQ-C01', theatreRoom: 'Theatre 4', procedure: 'Spinal Fusion L4-L5', surgeon: 'Dr. Al-Farsi', requestedTime: new Date(Date.now() - 45 * 60000).toISOString(), priority: 'Urgent', status: 'In Progress', assignedAssetId: 'C-ARM-02' },
-  { id: 'REQ-C02', theatreRoom: 'Theatre 2', procedure: 'Retrograde Pyelogram', surgeon: 'Dr. Smith', requestedTime: new Date(Date.now() - 10 * 60000).toISOString(), priority: 'Routine', status: 'Pending' },
-  { id: 'REQ-C03', theatreRoom: 'Trauma Bay 1', procedure: 'Pelvic Fixation', surgeon: 'Dr. Jenkins', requestedTime: new Date().toISOString(), priority: 'Emergency', status: 'Pending' },
-];
-
 export default function CArmModule() {
-  const [assets, setAssets] = useState<CArmAsset[]>(MOCK_ASSETS);
-  const [requests, setRequests] = useState<DeploymentRequest[]>(MOCK_REQUESTS);
+  const [assets, setAssets] = useState<CArmAsset[]>([]);
+  const [requests, setRequests] = useState<DeploymentRequest[]>([]);
   const [isDeploying, setIsDeploying] = useState<string | null>(null);
+
+  const fetchCArmData = async () => {
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`${getApiBaseUrl()}/carm`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const rawAssets = data.assets || data.data?.assets || data.data || [];
+        const rawRequests = data.requests || data.data?.requests || [];
+        if (Array.isArray(rawAssets)) setAssets(rawAssets);
+        if (Array.isArray(rawRequests)) setRequests(rawRequests);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch C-Arm data:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchCArmData();
+  }, []);
 
   // Auto-refresh timer to trigger re-renders for elapsed time
   const [, setTick] = useState(0);
   useEffect(() => {
-    const timer = setInterval(() => setTick(t => t + 1), 60000); // refresh every minute
+    const timer = setInterval(() => setTick(t => t + 1), 60000);
     return () => clearInterval(timer);
   }, []);
 
@@ -54,7 +63,7 @@ export default function CArmModule() {
       setAssets(prev => prev.map(a => a.id === assetId ? { ...a, status: 'Deployed', currentLocation: requests.find(r => r.id === reqId)?.theatreRoom } : a));
       setRequests(prev => prev.map(r => r.id === reqId ? { ...r, status: 'In Progress', assignedAssetId: assetId } : r));
       setIsDeploying(null);
-    }, 800); // Simulate network latency
+    }, 800);
   };
 
   const handleReturn = (assetId: string) => {
@@ -226,6 +235,12 @@ export default function CArmModule() {
                 )}
               </div>
             ))}
+
+            {assets.length === 0 && (
+              <div className="py-8 text-center text-slate-500 text-xs border border-dashed border-slate-800 rounded-xl">
+                No C-Arm assets configured in database.
+              </div>
+            )}
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 
 interface TheatreRoom {
   id: string;
@@ -12,17 +13,31 @@ interface TheatreRoom {
   imagingStatus?: 'None' | 'Requested' | 'In Progress' | 'Completed';
 }
 
-const MOCK_THEATRES: TheatreRoom[] = [
-  { id: 'TH-01', name: 'Operating Theatre 1', currentProcedure: 'Craniotomy', surgeon: 'Dr. R. Singh', status: 'In Use', requiresImaging: false },
-  { id: 'TH-02', name: 'Operating Theatre 2', currentProcedure: null, surgeon: null, status: 'Available', requiresImaging: false },
-  { id: 'TH-03', name: 'Trauma Theatre', currentProcedure: 'Exploratory Laparotomy', surgeon: 'Dr. E. Carter', status: 'In Use', requiresImaging: true, imagingStatus: 'Requested' },
-  { id: 'TH-04', name: 'Ortho Theatre', currentProcedure: 'Total Hip Replacement', surgeon: 'Dr. L. Chen', status: 'In Use', requiresImaging: true, imagingStatus: 'In Progress' },
-  { id: 'TH-05', name: 'Endoscopy', currentProcedure: null, surgeon: null, status: 'Cleaning', requiresImaging: false },
-];
-
 export default function TheatreModule() {
-  const [theatres, setTheatres] = useState<TheatreRoom[]>(MOCK_THEATRES);
+  const [theatres, setTheatres] = useState<TheatreRoom[]>([]);
   
+  const fetchTheatres = async () => {
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`${getApiBaseUrl()}/theatre`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.data || data || [];
+        if (Array.isArray(items)) {
+          setTheatres(items);
+        }
+      }
+    } catch (err) {
+      console.warn('Failed to fetch theatres:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchTheatres();
+  }, []);
+
   const handleRequestImaging = (id: string) => {
     setTheatres(prev => prev.map(t => 
       t.id === id ? { ...t, requiresImaging: true, imagingStatus: 'Requested' } : t
@@ -114,6 +129,12 @@ export default function TheatreModule() {
             )}
           </div>
         ))}
+
+        {theatres.length === 0 && (
+          <div className="col-span-full py-12 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">
+            No active theatre rooms configured in database.
+          </div>
+        )}
       </div>
     </div>
   );
