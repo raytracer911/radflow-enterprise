@@ -373,3 +373,41 @@ body {
   color: #f8fafc !important;
 }
 
+/* Prevent hardcoded dark slate containers from rendering black boxes in Light Mode */
+:root:not([data-theme='dark']) .bg-slate-950,
+:root:not([data-theme='dark']) .bg-slate-900,
+:root:not([data-theme='dark']) .bg-slate-850,
+:root:not([data-theme='dark']) .bg-slate-800 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+:root:not([data-theme='dark']) [class*="bg-slate-950/"],
+:root:not([data-theme='dark']) [class*="bg-slate-900/"],
+:root:not([data-theme='dark']) [class*="bg-slate-850/"],
+:root:not([data-theme='dark']) [class*="bg-slate-800/"] {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+}
+
+:root:not([data-theme='dark']) .border-slate-800,
+:root:not([data-theme='dark']) .border-slate-850,
+:root:not([data-theme='dark']) [class*="border-slate-800/"],
+:root:not([data-theme='dark']) [class*="border-slate-850/"] {
+  border-color: #e2e8f0 !important;
+}
+
+:root:not([data-theme='dark']) .hover\:bg-slate-900\/20:hover,
+:root:not([data-theme='dark']) .hover\:bg-slate-900\/40:hover,
+:root:not([data-theme='dark']) .hover\:bg-slate-900\/60:hover,
+:root:not([data-theme='dark']) .hover\:bg-slate-900\/80:hover {
+  background-color: #f1f5f9 !important;
+}
+
+:root:not([data-theme='dark']) .divide-slate-800\/60 > :not([hidden]) ~ :not([hidden]),
+:root:not([data-theme='dark']) .divide-slate-800 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0 !important;
+}
+
