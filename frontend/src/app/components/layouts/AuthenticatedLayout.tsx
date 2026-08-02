@@ -125,7 +125,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
     // Supervisor navigation limits (Section 19 / Section 23)
     if (role === 'Supervisor') {
-      return ['/staff', '/shifts', '/leave', '/assignments', '/emergency', '/reports', '/analytics', '/dashboard/supervisor'].includes(normalized);
+      return ['/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/reports', '/analytics', '/dashboard/supervisor'].includes(normalized);
     }
 
     const routePermissionMap: Record<string, string> = {
@@ -181,7 +181,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
     }
 
     if (role === 'Supervisor') {
-      const supervisorAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/reports', '/analytics', '/profile', '/notifications'];
+      const supervisorAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/reports', '/analytics', '/profile', '/notifications'];
       return allLinks.filter(l => supervisorAllowedPaths.includes(l.path));
     }
 
