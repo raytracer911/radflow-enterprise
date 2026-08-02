@@ -349,6 +349,90 @@ async function main() {
       durationHours: 8.0,
       active: true,
     },
+    {
+      shiftName: '13:00 21:00',
+      startTime: new Date('1970-01-01T13:00:00Z'),
+      endTime: new Date('1970-01-01T21:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '14:00 22:00',
+      startTime: new Date('1970-01-01T14:00:00Z'),
+      endTime: new Date('1970-01-01T22:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '15:00 23:00',
+      startTime: new Date('1970-01-01T15:00:00Z'),
+      endTime: new Date('1970-01-01T23:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '16:00 24:00',
+      startTime: new Date('1970-01-01T16:00:00Z'),
+      endTime: new Date('1970-01-01T00:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '17:00 01:00',
+      startTime: new Date('1970-01-01T17:00:00Z'),
+      endTime: new Date('1970-01-02T01:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '18:00 02:00',
+      startTime: new Date('1970-01-01T18:00:00Z'),
+      endTime: new Date('1970-01-02T02:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '19:00 03:00',
+      startTime: new Date('1970-01-01T19:00:00Z'),
+      endTime: new Date('1970-01-02T03:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '20:00 04:00',
+      startTime: new Date('1970-01-01T20:00:00Z'),
+      endTime: new Date('1970-01-02T04:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '21:00 05:00',
+      startTime: new Date('1970-01-01T21:00:00Z'),
+      endTime: new Date('1970-01-02T05:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '22:00 06:00',
+      startTime: new Date('1970-01-01T22:00:00Z'),
+      endTime: new Date('1970-01-02T06:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '23:00 07:00',
+      startTime: new Date('1970-01-01T23:00:00Z'),
+      endTime: new Date('1970-01-02T07:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
+    {
+      shiftName: '00:00 08:00',
+      startTime: new Date('1970-01-01T00:00:00Z'),
+      endTime: new Date('1970-01-01T08:00:00Z'),
+      durationHours: 8.0,
+      active: true,
+    },
   ];
   for (const st of shiftTemplates) {
     await prisma.shiftTemplate.create({ data: st });
@@ -446,7 +530,11 @@ async function main() {
   ];
 
   for (const c of configs) {
-    await prisma.systemConfig.create({ data: c });
+    await prisma.systemConfig.upsert({
+      where: { key: c.key },
+      update: c,
+      create: c,
+    });
     console.log(`Created system config: ${c.configKey}`);
   }
 
