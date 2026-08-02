@@ -683,24 +683,24 @@ export default function OperatingTheatreScheduler() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Scheduled Date & Time</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Scheduled Date & Time</label>
                 <input
                   type="datetime-local"
                   value={scheduledDatetime}
                   onChange={(e) => setScheduledDatetime(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-mono"
+                  className="clay-input w-full px-4 py-2.5 text-sm font-mono"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Notes (Optional)</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Notes (Optional)</label>
                 <textarea
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Additional setup instructions or details..."
                   rows={2}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-sans"
+                  className="clay-input w-full px-4 py-2.5 text-sm font-sans"
                 />
               </div>
 
@@ -1010,17 +1010,17 @@ export default function OperatingTheatreScheduler() {
 
       {/* Override Dialog Modal */}
       {overrideModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-4">Manual Routing Override</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md px-4 animate-fade-in">
+          <div className="w-full max-w-md clay-card p-6 shadow-2xl border border-[var(--glass-border)]">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Manual Routing Override</h3>
             
             <form onSubmit={handleSubmitOverride} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Assign Candidate</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Assign Candidate</label>
                 <select
                   value={overrideModal.staffId}
                   onChange={(e) => setOverrideModal({ ...overrideModal, staffId: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="clay-input w-full px-4 py-2.5 text-sm"
                 >
                   <option value="">-- Choose Technologist --</option>
                   {staffList.map((s) => (
@@ -1032,13 +1032,13 @@ export default function OperatingTheatreScheduler() {
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Override Reason</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Override Reason</label>
                 <textarea
                   value={overrideModal.reason}
                   onChange={(e) => setOverrideModal({ ...overrideModal, reason: e.target.value })}
                   placeholder="Explain why the automated assignment is bypassed..."
                   rows={3}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white"
+                  className="clay-input w-full px-4 py-2.5 text-sm"
                 />
               </div>
 
@@ -1046,13 +1046,13 @@ export default function OperatingTheatreScheduler() {
                 <button
                   type="button"
                   onClick={() => setOverrideModal({ ...overrideModal, isOpen: false })}
-                  className="border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200"
+                  className="clay-btn clay-btn-outline px-4 py-2 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-all duration-200"
+                  className="clay-btn clay-btn-primary px-4 py-2 text-xs font-semibold"
                 >
                   Submit Override
                 </button>
@@ -1064,30 +1064,30 @@ export default function OperatingTheatreScheduler() {
 
       {/* C-Arm Coverage Request Dialog Modal */}
       {cArmModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm px-4">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl">
-            <h3 className="text-lg font-bold text-white mb-4">Request C-Arm Machine Coverage</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md px-4 animate-fade-in">
+          <div className="w-full max-w-md clay-card p-6 shadow-2xl border border-[var(--glass-border)]">
+            <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Request C-Arm Machine Coverage</h3>
             
             <form onSubmit={handleSubmitCArmRequest} className="space-y-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Theatre Room ID</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Theatre Room ID</label>
                 <input
                   type="text"
                   value={cArmModal.theatreRoomId}
                   onChange={(e) => setCArmModal({ ...cArmModal, theatreRoomId: e.target.value })}
                   placeholder="e.g. OR-ROOM-5"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-sans"
+                  className="clay-input w-full px-4 py-2.5 text-sm font-sans"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5 uppercase font-semibold">Scheduled Incision Time</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Scheduled Incision Time</label>
                 <input
                   type="datetime-local"
                   value={cArmModal.scheduledIncisionTime}
                   onChange={(e) => setCArmModal({ ...cArmModal, scheduledIncisionTime: e.target.value })}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-indigo-500 text-white font-mono"
+                  className="clay-input w-full px-4 py-2.5 text-sm font-mono"
                   required
                 />
               </div>
@@ -1098,9 +1098,9 @@ export default function OperatingTheatreScheduler() {
                   id="qualificationLockCheckbox"
                   checked={cArmModal.qualificationLock}
                   onChange={(e) => setCArmModal({ ...cArmModal, qualificationLock: e.target.checked })}
-                  className="h-4 w-4 bg-slate-950 border border-slate-800 rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer"
+                  className="h-4 w-4 rounded border-[var(--glass-border)] text-hospital-blue focus:ring-hospital-blue cursor-pointer"
                 />
-                <label htmlFor="qualificationLockCheckbox" className="text-xs text-slate-300 font-semibold cursor-pointer">
+                <label htmlFor="qualificationLockCheckbox" className="text-xs text-[var(--foreground)] font-semibold cursor-pointer">
                   Enforce C-Arm Modality Qualification Lock
                 </label>
               </div>
@@ -1109,13 +1109,13 @@ export default function OperatingTheatreScheduler() {
                 <button
                   type="button"
                   onClick={() => setCArmModal({ ...cArmModal, isOpen: false, theatreRequestId: '' })}
-                  className="border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer"
+                  className="clay-btn clay-btn-outline px-4 py-2 text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2 rounded-lg text-xs transition-all duration-200 shadow-md shadow-indigo-600/25 cursor-pointer"
+                  className="clay-btn clay-btn-primary px-4 py-2 text-xs font-semibold"
                 >
                   Submit Request
                 </button>
