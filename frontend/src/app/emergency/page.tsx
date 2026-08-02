@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 
 interface StaffProfile {
   id: string;
@@ -39,112 +40,11 @@ interface EmergencyRequest {
   assignment?: Assignment | null;
 }
 
-const MOCK_EMERGENCY_REQUESTS: EmergencyRequest[] = [
-  {
-    id: "req-1",
-    patientId: "patient-101",
-    patientIdentifier: "PT-98042",
-    location: "ED Trauma Bay 1",
-    requestType: "CT Brain & C-Spine w/o contrast",
-    priority: "Critical",
-    modality: "CT",
-    requestedModality: "CT",
-    triagePriority: 1,
-    status: "In Resus",
-    durationMinutes: 45,
-    isAcknowledged: true,
-    acknowledgedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-    isEscalated: false,
-    escalatedAt: null,
-    createdAt: new Date(Date.now() - 10 * 60 * 1000).toISOString(),
-    notes: "Severe trauma, GCS 8. Rule out intracranial hemorrhage.",
-    assignment: {
-      id: "assign-1",
-      assignedStaffId: "staff-1",
-      score: 95,
-      staff: {
-        id: "staff-1",
-        firstName: "Sarah",
-        lastName: "Jenkins"
-      }
-    }
-  },
-  {
-    id: "req-2",
-    patientId: "patient-102",
-    patientIdentifier: "PT-77211",
-    location: "ER Room 4",
-    requestType: "X-Ray Left Femur",
-    priority: "High",
-    modality: "X-RAY",
-    requestedModality: "X-RAY",
-    triagePriority: 2,
-    status: "Awaiting Triage",
-    durationMinutes: 15,
-    isAcknowledged: false,
-    acknowledgedAt: null,
-    isEscalated: false,
-    escalatedAt: null,
-    createdAt: new Date(Date.now() - 25 * 60 * 1000).toISOString(),
-    notes: "Deformity of left lower extremity post motor vehicle collision.",
-    assignment: null
-  },
-  {
-    id: "req-3",
-    patientId: "patient-103",
-    patientIdentifier: "PT-55610",
-    location: "ED Bay 2",
-    requestType: "Ultrasound Abdomen FAST",
-    priority: "Critical",
-    modality: "ULTRASOUND",
-    requestedModality: "ULTRASOUND",
-    triagePriority: 1,
-    status: "Escalated",
-    durationMinutes: 20,
-    isAcknowledged: false,
-    acknowledgedAt: null,
-    isEscalated: true,
-    escalatedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-    createdAt: new Date(Date.now() - 6 * 60 * 1000).toISOString(),
-    notes: "Abdominal distention and tenderness. Suspected internal hemorrhage.",
-    assignment: null
-  },
-  {
-    id: "req-4",
-    patientId: "patient-104",
-    patientIdentifier: "PT-33019",
-    location: "Orthopedics Clinic",
-    requestType: "MRI Left Knee",
-    priority: "Normal",
-    modality: "MRI",
-    requestedModality: "MRI",
-    triagePriority: 3,
-    status: "Stable",
-    durationMinutes: 60,
-    isAcknowledged: true,
-    acknowledgedAt: new Date(Date.now() - 40 * 60 * 1000).toISOString(),
-    isEscalated: false,
-    escalatedAt: null,
-    createdAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
-    notes: "Chronic ACL tear evaluation. Scheduled outpatient check.",
-    assignment: {
-      id: "assign-4",
-      assignedStaffId: "staff-2",
-      score: 80,
-      staff: {
-        id: "staff-2",
-        firstName: "Michael",
-        lastName: "Chen"
-      }
-    }
-  }
-];
-
 export default function EmergencyTriageDashboard() {
   const { user } = useAuthStore();
-  const [requests, setRequests] = useState<EmergencyRequest[]>(MOCK_EMERGENCY_REQUESTS);
-  const [isLoading] = useState(false);
-  const [errorMsg] = useState<string | null>(null);
+  const [requests, setRequests] = useState<EmergencyRequest[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Form State matching hardened Volume 8 schema
   const [patientIdentifier, setPatientIdentifier] = useState('');
@@ -158,8 +58,28 @@ export default function EmergencyTriageDashboard() {
   // Timers trigger state updates to force redraw of tickers
   const [, setTick] = useState(0);
 
+  const fetchRequests = async () => {
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`${getApiBaseUrl()}/emergency`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.data || data || [];
+        setRequests(Array.isArray(items) ? items : []);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch emergency requests:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    // initializeAuth(); // decoupled for offline testing
+    fetchRequests();
+    const pollInterval = setInterval(fetchRequests, 5000);
+    return () => clearInterval(pollInterval);
   }, []);
 
   // Force tick rerender for the elapsed counters every second
@@ -178,33 +98,35 @@ export default function EmergencyTriageDashboard() {
     }
     setIsSubmitting(true);
     try {
-      const newRequest: EmergencyRequest = {
-        id: `req-${Date.now()}`,
-        patientId: `patient-${Date.now()}`,
-        patientIdentifier,
-        location,
-        requestType,
-        priority,
-        modality: requestedModality,
-        requestedModality,
-        triagePriority: priority === 'Critical' ? 1 : priority === 'High' ? 2 : 3,
-        status: 'Awaiting Triage',
-        durationMinutes: 30,
-        isAcknowledged: false,
-        acknowledgedAt: null,
-        isEscalated: false,
-        escalatedAt: null,
-        createdAt: new Date().toISOString(),
-        notes: notes || null,
-        assignment: null
-      };
-      setRequests(prev => [newRequest, ...prev]);
-      setPatientIdentifier('');
-      setLocation('');
-      setRequestType('');
-      setPriority('Normal');
-      setRequestedModality('CT');
-      setNotes('');
+      const token = getAuthToken();
+      const res = await fetch(`${getApiBaseUrl()}/emergency`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          patientIdentifier,
+          location,
+          requestType,
+          priority,
+          requestedModality,
+          notes,
+        }),
+      });
+
+      if (res.ok) {
+        setPatientIdentifier('');
+        setLocation('');
+        setRequestType('');
+        setPriority('Normal');
+        setRequestedModality('CT');
+        setNotes('');
+        await fetchRequests();
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        alert(errorData.message || 'Failed to create emergency request');
+      }
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Error creating request');
     } finally {
