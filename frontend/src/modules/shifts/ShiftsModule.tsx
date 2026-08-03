@@ -555,14 +555,14 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
             </p>
           </div>
           {personalOnly && (
-            <div className="flex items-center gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+            <div className="flex items-center gap-4 rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)]">
               <div className="relative flex h-3 w-3">
                 <span className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${personalClockedIn ? 'bg-emerald-400' : 'bg-amber-400'}`}></span>
                 <span className={`relative inline-flex rounded-full h-3 w-3 ${personalClockedIn ? 'bg-emerald-500' : 'bg-amber-500'}`}></span>
               </div>
               <div>
-                <span className="text-xs text-slate-400 block font-semibold uppercase tracking-wider">Telemetry State</span>
-                <span className="text-sm font-bold text-white block">
+                <span className="text-xs text-[var(--foreground)] opacity-70 block font-semibold uppercase tracking-wider">Telemetry State</span>
+                <span className="text-sm font-bold text-[var(--foreground)] block">
                   {personalClockedIn ? `Clocked In (${personalClockInTime})` : 'Off Duty / Idle'}
                 </span>
               </div>
@@ -605,13 +605,13 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
       {/* 3. Operational Navigation Tabs */}
       {!personalOnly && (
-        <div className="flex border-b border-slate-800 gap-6 overflow-x-auto">
+        <div className="flex border-b border-[var(--glass-border)] gap-6 overflow-x-auto">
           <button 
             onClick={() => setActiveTab('roster')} 
             className={`pb-3 font-semibold text-sm transition-all relative ${
               activeTab === 'roster' 
                 ? 'text-hospital-blue border-b-2 border-hospital-blue font-bold' 
-                : 'text-slate-400 hover:text-slate-200'
+                : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:opacity-90'
             }`}
           >
             Rotations Roster
@@ -623,7 +623,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 className={`pb-3 font-semibold text-sm transition-all relative ${
                   activeTab === 'assign' 
                     ? 'text-hospital-blue border-b-2 border-hospital-blue font-bold' 
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:opacity-90'
                 }`}
               >
                 Assign Shift
@@ -633,7 +633,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 className={`pb-3 font-semibold text-sm transition-all relative ${
                   activeTab === 'templates' 
                     ? 'text-hospital-blue border-b-2 border-hospital-blue font-bold' 
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:opacity-90'
                 }`}
               >
                 Template Builder
@@ -643,7 +643,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 className={`pb-3 font-semibold text-sm transition-all relative ${
                   activeTab === 'publish' 
                     ? 'text-hospital-blue border-b-2 border-hospital-blue font-bold' 
-                    : 'text-slate-400 hover:text-slate-200'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:opacity-90'
                 }`}
               >
                 Bulk Publisher
@@ -729,20 +729,20 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                         const deptName = s.department?.name || departments.find(d => d.id === s.departmentId)?.name || 'General';
 
                         return (
-                          <tr key={s.id} className="hover:bg-slate-900/20 transition-all">
-                            <td className="p-4 font-semibold text-white whitespace-nowrap">{formatDate(s.shiftDate)}</td>
+                          <tr key={s.id} className="hover:bg-hospital-blue/10 transition-all">
+                            <td className="p-4 font-semibold text-[var(--foreground)] whitespace-nowrap">{formatDate(s.shiftDate)}</td>
                             {!personalOnly && (
-                              <td className="p-4 font-bold text-white">
+                              <td className="p-4 font-bold text-[var(--foreground)]">
                                 {s.staff ? `${s.staff.firstName} ${s.staff.lastName}` : 'Unassigned'}
-                                <span className="block font-mono text-[10px] text-slate-500 font-normal">
+                                <span className="block font-mono text-[10px] text-[var(--foreground)] opacity-60 font-normal">
                                   {s.staff?.employeeNumber}
                                 </span>
                               </td>
                             )}
                             <td className="p-4">{s.shiftTemplate?.shiftName || 'Custom'}</td>
                             <td className="p-4 whitespace-nowrap">
-                              <span className="text-white font-semibold">{sTime} - {eTime}</span>
-                              <span className="text-slate-500 text-xs block font-normal">
+                              <span className="text-[var(--foreground)] font-semibold">{sTime} - {eTime}</span>
+                              <span className="text-[var(--foreground)] opacity-60 text-xs block font-normal">
                                 {duration} hours {hasOverrides && <span className="text-teal font-medium">*Overridden*</span>}
                               </span>
                             </td>
@@ -760,7 +760,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                                   </span>
                                 )}
                                 {!isRamadanActive && !isSeasonalActive && (
-                                  <span className="text-slate-600 text-xs">-</span>
+                                  <span className="text-[var(--foreground)] opacity-60 text-xs">-</span>
                                 )}
                               </div>
                             </td>
@@ -768,14 +768,14 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                               <span className={`px-2 py-0.5 rounded-md border text-xs font-semibold ${
                                 s.status === 'Published'
                                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                                  : 'bg-slate-800 text-slate-300 border-slate-700'
+                                  : 'rf-bg-800 text-[var(--foreground)] opacity-80 border-[var(--glass-border)]'
                               }`}>
                                 {s.status}
                               </span>
                             </td>
                             {!personalOnly && isSupervisorOrAdmin && (
                               <td className="p-4 text-right whitespace-nowrap">
-                                <div className="inline-flex rounded-lg border border-slate-800 bg-slate-950 p-1">
+                                <div className="inline-flex rounded-lg border border-[var(--glass-border)] rf-bg-950 p-1">
                                   <button
                                     title="Edit Hours"
                                     onClick={() => {
@@ -784,7 +784,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                                       setEditEndTime(eTime);
                                       setEditDurationHours(String(duration));
                                     }}
-                                    className="p-1.5 text-slate-400 hover:text-white transition-all rounded"
+                                    className="p-1.5 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all rounded"
                                   >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -796,7 +796,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                                       setExtendingShift(s);
                                       setExtendMinutes(30);
                                     }}
-                                    className="p-1.5 text-slate-400 hover:text-white transition-all rounded"
+                                    className="p-1.5 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all rounded"
                                   >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
@@ -808,7 +808,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                                       setMovingShift(s);
                                       setMoveDepartmentId(s.departmentId || '');
                                     }}
-                                    className="p-1.5 text-slate-400 hover:text-white transition-all rounded"
+                                    className="p-1.5 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all rounded"
                                   >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
@@ -820,7 +820,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                                       setReplacingShift(s);
                                       setReplacementStaffId('');
                                     }}
-                                    className="p-1.5 text-slate-400 hover:text-white transition-all rounded"
+                                    className="p-1.5 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all rounded"
                                   >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -841,15 +841,15 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
           {/* B. Assign Shift Tab */}
           {!personalOnly && activeTab === 'assign' && isSupervisorOrAdmin && (
-            <div className="bg-slate-900/20 border border-slate-800/80 rounded-2xl p-6 shadow-premium max-w-2xl mx-auto animate-fadeIn">
-              <h3 className="text-lg font-bold text-white mb-4 uppercase tracking-wider">Commit Daily Shift Draft</h3>
+            <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium max-w-2xl mx-auto animate-fadeIn">
+              <h3 className="text-lg font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider">Commit Daily Shift Draft</h3>
               <form onSubmit={handleAssignShift} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-400 mb-1">Select Clinician</label>
+                  <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Select Clinician</label>
                   <select
                     value={assignStaffId}
                     onChange={(e) => setAssignStaffId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   >
                     <option value="">-- Choose active technologist --</option>
                     {staffList.filter(s => s.isActive && s.status === 'Active').map((s) => (
@@ -860,11 +860,11 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-400 mb-1">Select Shift Template</label>
+                  <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Select Shift Template</label>
                   <select
                     value={assignTemplateId}
                     onChange={(e) => setAssignTemplateId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   >
                     <option value="">-- Choose shift config block --</option>
                     {templates.map((t) => (
@@ -875,20 +875,20 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-400 mb-1">Target Roster Date</label>
+                  <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Target Roster Date</label>
                   <input
                     type="date"
                     value={assignDate}
                     onChange={(e) => setAssignDate(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-400 mb-1">Department Overriding Line (Optional)</label>
+                  <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Department Overriding Line (Optional)</label>
                   <select
                     value={assignDepartmentId}
                     onChange={(e) => setAssignDepartmentId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   >
                     <option value="">-- Use default template department --</option>
                     {departments.map((d) => (
@@ -897,21 +897,21 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                   </select>
                 </div>
                 <div className="flex gap-6 py-2">
-                  <label className="flex items-center gap-2 text-sm text-slate-300 select-none cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-[var(--foreground)] opacity-80 select-none cursor-pointer">
                     <input
                       type="checkbox"
                       checked={assignIsSeasonal}
                       onChange={(e) => setAssignIsSeasonal(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-800 bg-slate-950 text-hospital-blue focus:ring-0 focus:ring-offset-0"
+                      className="w-4 h-4 rounded border-[var(--glass-border)] rf-bg-950 text-hospital-blue focus:ring-0 focus:ring-offset-0"
                     />
                     Seasonal Overrides
                   </label>
-                  <label className="flex items-center gap-2 text-sm text-slate-300 select-none cursor-pointer">
+                  <label className="flex items-center gap-2 text-sm text-[var(--foreground)] opacity-80 select-none cursor-pointer">
                     <input
                       type="checkbox"
                       checked={assignIsRamadan}
                       onChange={(e) => setAssignIsRamadan(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-800 bg-slate-950 text-hospital-blue focus:ring-0 focus:ring-offset-0"
+                      className="w-4 h-4 rounded border-[var(--glass-border)] rf-bg-950 text-hospital-blue focus:ring-0 focus:ring-offset-0"
                     />
                     Compressed Ramadan Pattern
                   </label>
@@ -930,56 +930,56 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
           {!personalOnly && activeTab === 'templates' && isSupervisorOrAdmin && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fadeIn">
               {/* Form Col */}
-              <div className="lg:col-span-1 bg-slate-900/20 border border-slate-800 rounded-2xl p-6 shadow-premium h-fit">
-                <h3 className="text-lg font-bold text-white mb-4 uppercase tracking-wider">Build Master Template</h3>
+              <div className="lg:col-span-1 rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium h-fit">
+                <h3 className="text-lg font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider">Build Master Template</h3>
                 <form onSubmit={handleCreateTemplate} className="space-y-4">
                   <div>
-                    <label className="block text-sm font-semibold text-slate-400 mb-1">Template Label Name</label>
+                    <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Template Label Name</label>
                     <input
                       type="text"
                       placeholder="e.g. ED Morning Block"
                       value={templateName}
                       onChange={(e) => setTemplateName(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue placeholder-slate-600"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue placeholder-slate-600"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-semibold text-slate-400 mb-1">Start (HH:MM)</label>
+                      <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Start (HH:MM)</label>
                       <input
                         type="text"
                         placeholder="07:00"
                         value={templateStart}
                         onChange={(e) => setTemplateStart(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue placeholder-slate-600"
+                        className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue placeholder-slate-600"
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-semibold text-slate-400 mb-1">End (HH:MM)</label>
+                      <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">End (HH:MM)</label>
                       <input
                         type="text"
                         placeholder="15:00"
                         value={templateEnd}
                         onChange={(e) => setTemplateEnd(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue placeholder-slate-600"
+                        className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue placeholder-slate-600"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-slate-400 mb-1">Duration (Hours)</label>
+                    <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Duration (Hours)</label>
                     <input
                       type="number"
                       value={templateDuration}
                       onChange={(e) => setTemplateDuration(Number(e.target.value))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-slate-400 mb-1">Target Department Line</label>
+                    <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Target Department Line</label>
                     <select
                       value={templateDepartmentId}
                       onChange={(e) => setTemplateDepartmentId(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                     >
                       <option value="">-- Apply system-wide --</option>
                       {departments.map((d) => (
@@ -988,21 +988,21 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                     </select>
                   </div>
                   <div className="flex gap-4 py-1 flex-col">
-                    <label className="flex items-center gap-2 text-sm text-slate-300 select-none cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-[var(--foreground)] opacity-80 select-none cursor-pointer">
                       <input
                         type="checkbox"
                         checked={templateIsSeasonal}
                         onChange={(e) => setTemplateIsSeasonal(e.target.checked)}
-                        className="w-4 h-4 rounded border-slate-800 bg-slate-950 text-hospital-blue focus:ring-0"
+                        className="w-4 h-4 rounded border-[var(--glass-border)] rf-bg-950 text-hospital-blue focus:ring-0"
                       />
                       Active for Seasonal Rosters
                     </label>
-                    <label className="flex items-center gap-2 text-sm text-slate-300 select-none cursor-pointer">
+                    <label className="flex items-center gap-2 text-sm text-[var(--foreground)] opacity-80 select-none cursor-pointer">
                       <input
                         type="checkbox"
                         checked={templateIsRamadan}
                         onChange={(e) => setTemplateIsRamadan(e.target.checked)}
-                        className="w-4 h-4 rounded border-slate-800 bg-slate-950 text-hospital-blue focus:ring-0"
+                        className="w-4 h-4 rounded border-[var(--glass-border)] rf-bg-950 text-hospital-blue focus:ring-0"
                       />
                       6-Hour Ramadan Pattern
                     </label>
@@ -1017,23 +1017,23 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
               </div>
 
               {/* List Col */}
-              <div className="lg:col-span-2 border border-slate-800 rounded-2xl overflow-hidden bg-slate-950/40 p-6">
-                <h3 className="text-lg font-bold text-white mb-4 uppercase tracking-wider">Active Rotation Templates</h3>
+              <div className="lg:col-span-2 border border-[var(--glass-border)] rounded-2xl overflow-hidden rf-bg-950 p-6">
+                <h3 className="text-lg font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider">Active Rotation Templates</h3>
                 <div className="space-y-4">
                   {templates.length === 0 ? (
-                    <div className="text-center py-12 text-slate-500">No shift templates created yet.</div>
+                    <div className="text-center py-12 text-[var(--foreground)] opacity-60">No shift templates created yet.</div>
                   ) : (
                     templates.map((t) => {
                       const dept = departments.find(d => d.id === t.departmentId);
                       return (
-                        <div key={t.id} className="p-4 rounded-xl border border-slate-800 bg-slate-900/20 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div key={t.id} className="p-4 rounded-xl border border-[var(--glass-border)] rf-bg-900 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                           <div>
-                            <span className="text-white font-extrabold block text-base">{t.shiftName}</span>
-                            <span className="text-slate-400 text-sm block">
+                            <span className="text-[var(--foreground)] font-extrabold block text-base">{t.shiftName}</span>
+                            <span className="text-[var(--foreground)] opacity-70 text-sm block">
                               Hours: {formatTime(t.startTime)} - {formatTime(t.endTime)} ({Number(t.durationHours)} hrs)
                             </span>
                             {dept && (
-                              <span className="inline-block mt-2 px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-semibold">
+                              <span className="inline-block mt-2 px-2 py-0.5 rounded rf-bg-800 text-[var(--foreground)] opacity-70 text-[10px] font-semibold">
                                 {dept.name} Line
                               </span>
                             )}
@@ -1061,38 +1061,38 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
           {/* D. Bulk Publisher Tab */}
           {!personalOnly && activeTab === 'publish' && isSupervisorOrAdmin && (
-            <div className="bg-slate-900/20 border border-slate-800/80 rounded-2xl p-6 shadow-premium max-w-2xl mx-auto animate-fadeIn">
-              <h3 className="text-lg font-bold text-white mb-4 uppercase tracking-wider">Transactionally Commit Draft Range</h3>
-              <p className="text-slate-400 text-sm mb-6 leading-relaxed">
+            <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium max-w-2xl mx-auto animate-fadeIn">
+              <h3 className="text-lg font-bold text-[var(--foreground)] mb-4 uppercase tracking-wider">Transactionally Commit Draft Range</h3>
+              <p className="text-[var(--foreground)] opacity-70 text-sm mb-6 leading-relaxed">
                 Approve and publish all technologists shifts scheduled in a date block to make them active. Once published, clinicians will receive push notifications and their schedules are locked.
               </p>
               <form onSubmit={handlePublishSchedule} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-semibold text-slate-400 mb-1">Publication Start Date</label>
+                    <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Publication Start Date</label>
                     <input
                       type="date"
                       value={publishStart}
                       onChange={(e) => setPublishStart(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-slate-400 mb-1">Publication End Date</label>
+                    <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Publication End Date</label>
                     <input
                       type="date"
                       value={publishEnd}
                       onChange={(e) => setPublishEnd(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold text-slate-400 mb-1">Filter Department Line (Optional)</label>
+                  <label className="block text-sm font-semibold text-[var(--foreground)] opacity-70 mb-1">Filter Department Line (Optional)</label>
                   <select
                     value={publishDepartmentId}
                     onChange={(e) => setPublishDepartmentId(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   >
                     <option value="">-- Publish all departments --</option>
                     {departments.map((d) => (
@@ -1115,48 +1115,48 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
       {/* 5. Modals / Intervention Panels */}
       {/* 5.1 Edit Times Modal */}
       {editingShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-premium relative">
-            <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">Edit Shift Working Hours</h4>
-            <p className="text-slate-400 text-xs mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rf-bg-950 backdrop-blur-sm">
+          <div className="w-full max-w-md rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium relative">
+            <h4 className="text-lg font-bold text-[var(--foreground)] mb-2 uppercase tracking-wider">Edit Shift Working Hours</h4>
+            <p className="text-[var(--foreground)] opacity-70 text-xs mb-4">
               Override scheduled times for {editingShift.staff?.firstName} {editingShift.staff?.lastName} on {formatDate(editingShift.shiftDate)}.
             </p>
             <form onSubmit={handleEditTimes} className="space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Start (HH:MM)</label>
+                  <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">Start (HH:MM)</label>
                   <input
                     type="text"
                     value={editStartTime}
                     onChange={(e) => setEditStartTime(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">End (HH:MM)</label>
+                  <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">End (HH:MM)</label>
                   <input
                     type="text"
                     value={editEndTime}
                     onChange={(e) => setEditEndTime(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Duration Override Hours (Optional)</label>
+                <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">Duration Override Hours (Optional)</label>
                 <input
                   type="text"
                   placeholder="8"
                   value={editDurationHours}
                   onChange={(e) => setEditDurationHours(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                  className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                 />
               </div>
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
                   onClick={() => setEditingShift(null)}
-                  className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white transition-all"
+                  className="px-4 py-2 rounded-lg text-sm text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all"
                 >
                   Cancel
                 </button>
@@ -1174,19 +1174,19 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
       {/* 5.2 Move Department Modal */}
       {movingShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-premium relative">
-            <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">Reallocate Department Line</h4>
-            <p className="text-slate-400 text-xs mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rf-bg-950 backdrop-blur-sm">
+          <div className="w-full max-w-md rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium relative">
+            <h4 className="text-lg font-bold text-[var(--foreground)] mb-2 uppercase tracking-wider">Reallocate Department Line</h4>
+            <p className="text-[var(--foreground)] opacity-70 text-xs mb-4">
               Move {movingShift.staff?.firstName} {movingShift.staff?.lastName} to another specialty line mid-shift.
             </p>
             <form onSubmit={handleMoveDepartment} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Target Department</label>
+                <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">Target Department</label>
                 <select
                   value={moveDepartmentId}
                   onChange={(e) => setMoveDepartmentId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                  className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                 >
                   <option value="">-- Choose destination department --</option>
                   {departments.map((d) => (
@@ -1198,7 +1198,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 <button
                   type="button"
                   onClick={() => setMovingShift(null)}
-                  className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white transition-all"
+                  className="px-4 py-2 rounded-lg text-sm text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all"
                 >
                   Cancel
                 </button>
@@ -1216,19 +1216,19 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
       {/* 5.3 Extend Shift Modal */}
       {extendingShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-premium relative">
-            <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">Extend Shift Duration</h4>
-            <p className="text-slate-400 text-xs mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rf-bg-950 backdrop-blur-sm">
+          <div className="w-full max-w-md rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium relative">
+            <h4 className="text-lg font-bold text-[var(--foreground)] mb-2 uppercase tracking-wider">Extend Shift Duration</h4>
+            <p className="text-[var(--foreground)] opacity-70 text-xs mb-4">
               Extend end time for clinician {extendingShift.staff?.firstName} {extendingShift.staff?.lastName} on {formatDate(extendingShift.shiftDate)}.
             </p>
             <form onSubmit={handleExtendShift} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Extension Time (Minutes)</label>
+                <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">Extension Time (Minutes)</label>
                 <select
                   value={extendMinutes}
                   onChange={(e) => setExtendMinutes(Number(e.target.value))}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                  className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                 >
                   <option value={15}>15 Minutes</option>
                   <option value={30}>30 Minutes</option>
@@ -1241,7 +1241,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 <button
                   type="button"
                   onClick={() => setExtendingShift(null)}
-                  className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white transition-all"
+                  className="px-4 py-2 rounded-lg text-sm text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all"
                 >
                   Cancel
                 </button>
@@ -1259,19 +1259,19 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
 
       {/* 5.4 Replace Staff Clinician Modal */}
       {replacingShift && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-premium relative">
-            <h4 className="text-lg font-bold text-white mb-2 uppercase tracking-wider">Hot-Swap Technologist Clinician</h4>
-            <p className="text-slate-400 text-xs mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 rf-bg-950 backdrop-blur-sm">
+          <div className="w-full max-w-md rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 shadow-premium relative">
+            <h4 className="text-lg font-bold text-[var(--foreground)] mb-2 uppercase tracking-wider">Hot-Swap Technologist Clinician</h4>
+            <p className="text-[var(--foreground)] opacity-70 text-xs mb-4">
               Select a substitute technologist to replace {replacingShift.staff?.firstName} {replacingShift.staff?.lastName} on {formatDate(replacingShift.shiftDate)}. Active assignments will automatically cascade to the new technologist.
             </p>
             <form onSubmit={handleReplaceStaff} className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 mb-1">Select Replacement Staff</label>
+                <label className="block text-xs font-semibold text-[var(--foreground)] opacity-70 mb-1">Select Replacement Staff</label>
                 <select
                   value={replacementStaffId}
                   onChange={(e) => setReplacementStaffId(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-hospital-blue"
+                  className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
                 >
                   <option value="">-- Choose active technologist --</option>
                   {staffList
@@ -1287,7 +1287,7 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
                 <button
                   type="button"
                   onClick={() => setReplacingShift(null)}
-                  className="px-4 py-2 rounded-lg text-sm text-slate-400 hover:text-white transition-all"
+                  className="px-4 py-2 rounded-lg text-sm text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition-all"
                 >
                   Cancel
                 </button>

@@ -460,7 +460,7 @@ export default function OperatingTheatreScheduler() {
             ? 'bg-rose-950/20 border-rose-500/80 shadow-md shadow-rose-500/10'
             : isWithin30m
             ? 'bg-amber-950/10 border-amber-500/80 shadow-sm shadow-amber-500/5'
-            : 'bg-slate-950/40 border-slate-850 hover:border-slate-800'
+            : 'rf-bg-950 border-slate-850 hover:border-[var(--glass-border)]'
         }`}
       >
         <div className="flex justify-between items-start">
@@ -473,7 +473,7 @@ export default function OperatingTheatreScheduler() {
                   ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
                   : req.status === 'In Progress'
                   ? 'bg-sky-500/10 text-sky-400 border border-sky-500/20'
-                  : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                  : 'bg-indigo-500/10 text-hospital-blue border border-indigo-500/20'
               }`}>
                 {req.status}
               </span>
@@ -483,39 +483,39 @@ export default function OperatingTheatreScheduler() {
                 </span>
               )}
             </div>
-            <h4 className="text-sm font-bold text-white leading-snug">{req.procedureName}</h4>
-            <p className="text-[10px] text-slate-400">Patient ID: <strong className="text-slate-200">{req.patientId}</strong></p>
+            <h4 className="text-sm font-bold text-[var(--foreground)] leading-snug">{req.procedureName}</h4>
+            <p className="text-[10px] text-[var(--foreground)] opacity-70">Patient ID: <strong className="text-[var(--foreground)] opacity-90">{req.patientId}</strong></p>
           </div>
 
           {isUpcoming && (
-            <span className={`text-xs font-mono font-bold ${isWithin30m ? 'text-amber-400 animate-pulse font-black' : 'text-slate-400'}`}>
+            <span className={`text-xs font-mono font-bold ${isWithin30m ? 'text-amber-400 animate-pulse font-black' : 'text-[var(--foreground)] opacity-70'}`}>
               {isWithin30m && '⚠️ '}{formatCountdown(remainingMs)}
             </span>
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-[10px] text-slate-400 bg-slate-900/40 p-2.5 rounded-lg border border-slate-800/40">
+        <div className="grid grid-cols-2 gap-3 text-[10px] text-[var(--foreground)] opacity-70 rf-bg-900 p-2.5 rounded-lg border border-[var(--glass-border)]">
           <div>
-            <span className="block text-[8px] uppercase font-semibold text-slate-500">Location / Room</span>
-            <span className="text-white font-bold">{req.theatreRoom || req.location}</span>
+            <span className="block text-[8px] uppercase font-semibold text-[var(--foreground)] opacity-60">Location / Room</span>
+            <span className="text-[var(--foreground)] font-bold">{req.theatreRoom || req.location}</span>
           </div>
           <div>
-            <span className="block text-[8px] uppercase font-semibold text-slate-500">Scheduled Time</span>
-            <span className="text-white font-bold font-mono">{incisionTime.toLocaleString()}</span>
+            <span className="block text-[8px] uppercase font-semibold text-[var(--foreground)] opacity-60">Scheduled Time</span>
+            <span className="text-[var(--foreground)] font-bold font-mono">{incisionTime.toLocaleString()}</span>
           </div>
           <div>
-            <span className="block text-[8px] uppercase font-semibold text-slate-500">Duration (Expected)</span>
-            <span className="text-white font-bold">{req.durationMinutes} minutes</span>
+            <span className="block text-[8px] uppercase font-semibold text-[var(--foreground)] opacity-60">Duration (Expected)</span>
+            <span className="text-[var(--foreground)] font-bold">{req.durationMinutes} minutes</span>
           </div>
           <div>
-            <span className="block text-[8px] uppercase font-semibold text-slate-500">Assigned Tech</span>
-            <span className="text-white font-bold">
+            <span className="block text-[8px] uppercase font-semibold text-[var(--foreground)] opacity-60">Assigned Tech</span>
+            <span className="text-[var(--foreground)] font-bold">
               {req.assignment?.staff ? (
-                <span className="text-indigo-400 font-semibold">
+                <span className="text-hospital-blue font-semibold">
                   {req.assignment.staff.firstName} {req.assignment.staff.lastName}
                 </span>
               ) : (
-                <span className="text-slate-500 italic">Unassigned</span>
+                <span className="text-[var(--foreground)] opacity-60 italic">Unassigned</span>
               )}
             </span>
           </div>
@@ -524,7 +524,7 @@ export default function OperatingTheatreScheduler() {
         {/* Action Controls */}
         <div className="flex items-center justify-between pt-2 border-t border-slate-850">
           {req.notes && (
-            <span className="text-[9px] text-slate-400 italic max-w-[180px] truncate" title={req.notes}>
+            <span className="text-[9px] text-[var(--foreground)] opacity-70 italic max-w-[180px] truncate" title={req.notes}>
               📝 {req.notes}
             </span>
           )}
@@ -544,7 +544,7 @@ export default function OperatingTheatreScheduler() {
             {!req.assignment && req.status !== 'Cancelled' && req.status !== 'Completed' && (
               <button
                 onClick={() => handleOpenOverride(req.id)}
-                className="border border-slate-800 hover:bg-slate-800 text-slate-300 font-bold text-[9px] px-2 py-1.5 rounded cursor-pointer"
+                className="border border-[var(--glass-border)] hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-80 font-bold text-[9px] px-2 py-1.5 rounded cursor-pointer"
               >
                 Override
               </button>
@@ -561,7 +561,7 @@ export default function OperatingTheatreScheduler() {
                   setEditCArmRequired(req.cArmRequired);
                   setEditNotes(req.notes || '');
                 }}
-                className="text-[9px] border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white px-2.5 py-1.5 rounded font-bold cursor-pointer"
+                className="text-[9px] border border-[var(--glass-border)] hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-70 hover:text-white px-2.5 py-1.5 rounded font-bold cursor-pointer"
               >
                 Adjust
               </button>
@@ -593,7 +593,7 @@ export default function OperatingTheatreScheduler() {
   return (
     <AuthenticatedLayout>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-white uppercase flex items-center gap-2">
+        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase flex items-center gap-2">
           OR Suite Planning & Scheduler
         </h1>
         <div className="text-xs font-semibold uppercase tracking-wider text-hospital-blue bg-hospital-blue/15 border border-sky-400/20 px-3 py-1.5 rounded-full">
@@ -607,10 +607,10 @@ export default function OperatingTheatreScheduler() {
         <div className="lg:col-span-1 space-y-6">
           
           {/* Booking Form */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 relative overflow-hidden">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 relative overflow-hidden">
             <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-indigo-500/5 blur-2xl" />
-            <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-              <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <h2 className="text-lg font-bold text-[var(--foreground)] mb-4 flex items-center gap-2">
+              <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
               Book OR Procedure
@@ -673,9 +673,9 @@ export default function OperatingTheatreScheduler() {
                       id="cArmRequiredCheckbox"
                       checked={cArmRequired}
                       onChange={(e) => setCArmRequired(e.target.checked)}
-                      className="h-4 w-4 bg-slate-950 border border-slate-800 rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer"
+                      className="h-4 w-4 rf-bg-950 border border-[var(--glass-border)] rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer"
                     />
-                    <label htmlFor="cArmRequiredCheckbox" className="text-xs text-slate-300 font-semibold cursor-pointer">
+                    <label htmlFor="cArmRequiredCheckbox" className="text-xs text-[var(--foreground)] opacity-80 font-semibold cursor-pointer">
                       Requires C-Arm
                     </label>
                   </div>
@@ -715,13 +715,13 @@ export default function OperatingTheatreScheduler() {
           </div>
 
           {/* Countdown warnings log board */}
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
+            <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-3 flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
               Surgical Deployment Alert Logs
             </h3>
             {alerts.length === 0 ? (
-              <p className="text-xs text-slate-500 italic py-4 text-center border border-slate-900 rounded-xl">
+              <p className="text-xs text-[var(--foreground)] opacity-60 italic py-4 text-center border border-[var(--glass-border)] rounded-xl">
                 No active 30-minute countdown alerts triggered.
               </p>
             ) : (
@@ -742,27 +742,27 @@ export default function OperatingTheatreScheduler() {
           
           {/* Edit form when active */}
           {editingCase && (
-            <div className="p-5 bg-slate-900 border border-indigo-500/30 rounded-2xl space-y-4">
-              <h3 className="text-sm font-bold text-indigo-400">Reschedule / Adjust Booking details</h3>
+            <div className="p-5 rf-bg-900 border border-indigo-500/30 rounded-2xl space-y-4">
+              <h3 className="text-sm font-bold text-hospital-blue">Reschedule / Adjust Booking details</h3>
               <form onSubmit={handleUpdateCase} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Adjust Procedure Name</label>
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-70 uppercase font-semibold mb-1">Adjust Procedure Name</label>
                     <input
                       type="text"
                       value={editProcedureName}
                       onChange={(e) => setEditProcedureName(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg p-2 text-xs text-[var(--foreground)]"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Adjust Theatre Room</label>
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-70 uppercase font-semibold mb-1">Adjust Theatre Room</label>
                     <input
                       type="text"
                       value={editTheatreRoom}
                       onChange={(e) => setEditTheatreRoom(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg p-2 text-xs text-[var(--foreground)]"
                       required
                     />
                   </div>
@@ -770,22 +770,22 @@ export default function OperatingTheatreScheduler() {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Adjust Scheduled Time</label>
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-70 uppercase font-semibold mb-1">Adjust Scheduled Time</label>
                     <input
                       type="datetime-local"
                       value={editScheduledDatetime}
                       onChange={(e) => setEditScheduledDatetime(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white font-mono"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg p-2 text-xs text-[var(--foreground)] font-mono"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Adjust Duration (min)</label>
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-70 uppercase font-semibold mb-1">Adjust Duration (min)</label>
                     <input
                       type="number"
                       value={editDurationMinutes}
                       onChange={(e) => setEditDurationMinutes(Number(e.target.value))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white font-mono"
+                      className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg p-2 text-xs text-[var(--foreground)] font-mono"
                       required
                     />
                   </div>
@@ -795,20 +795,20 @@ export default function OperatingTheatreScheduler() {
                       id="editCarmRequired"
                       checked={editCArmRequired}
                       onChange={(e) => setEditCArmRequired(e.target.checked)}
-                      className="h-4 w-4 bg-slate-950 border border-slate-800 rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer"
+                      className="h-4 w-4 rf-bg-950 border border-[var(--glass-border)] rounded focus:ring-indigo-500 text-indigo-600 cursor-pointer"
                     />
-                    <label htmlFor="editCarmRequired" className="text-xs text-slate-300 font-semibold cursor-pointer">
+                    <label htmlFor="editCarmRequired" className="text-xs text-[var(--foreground)] opacity-80 font-semibold cursor-pointer">
                       Requires C-Arm
                     </label>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-400 uppercase font-semibold mb-1">Adjust Notes</label>
+                  <label className="block text-[10px] text-[var(--foreground)] opacity-70 uppercase font-semibold mb-1">Adjust Notes</label>
                   <textarea
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg p-2 text-xs text-[var(--foreground)]"
                     rows={2}
                   />
                 </div>
@@ -823,7 +823,7 @@ export default function OperatingTheatreScheduler() {
                   <button
                     type="button"
                     onClick={() => setEditingCase(null)}
-                    className="border border-slate-800 hover:bg-slate-850 text-slate-400 hover:text-white text-xs px-4 py-2.5 rounded-lg transition-all"
+                    className="border border-[var(--glass-border)] hover:bg-slate-850 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-xs px-4 py-2.5 rounded-lg transition-all"
                   >
                     Cancel
                   </button>
@@ -832,8 +832,8 @@ export default function OperatingTheatreScheduler() {
             </div>
           )}
 
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-6 border-b border-slate-800/60 pb-3">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
+            <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 border-b border-[var(--glass-border)] pb-3">
               Active Surgical Coverage Planner
             </h2>
 
@@ -844,22 +844,22 @@ export default function OperatingTheatreScheduler() {
             )}
 
             {isLoading ? (
-              <p className="text-sm text-slate-500 text-center py-10">Loading scheduler cases...</p>
+              <p className="text-sm text-[var(--foreground)] opacity-60 text-center py-10">Loading scheduler cases...</p>
             ) : cases.length === 0 ? (
-              <div className="py-20 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              <div className="py-20 text-center text-[var(--foreground)] opacity-60 border border-dashed border-[var(--glass-border)] rounded-xl">
                 No surgical cases requested on the calendar.
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* Grid 1: Active Procedures */}
-                <div className="bg-slate-900/30 border border-slate-800 rounded-xl p-4 space-y-4 md:col-span-2">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-4 space-y-4 md:col-span-2">
                   <h3 className="text-sm font-bold text-emerald-400 flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
                     Active Procedures ({activeCases.length})
                   </h3>
                   {activeCases.length === 0 ? (
-                    <p className="text-xs text-slate-500 italic py-4 text-center">No active surgical cases.</p>
+                    <p className="text-xs text-[var(--foreground)] opacity-60 italic py-4 text-center">No active surgical cases.</p>
                   ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                       {activeCases.map((req) => renderCaseCard(req))}
@@ -868,13 +868,13 @@ export default function OperatingTheatreScheduler() {
                 </div>
 
                 {/* Grid 2: Delayed Procedures */}
-                <div className="bg-slate-900/30 border border-slate-800 rounded-xl p-4 space-y-4 md:col-span-2">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-4 space-y-4 md:col-span-2">
                   <h3 className="text-sm font-bold text-rose-400 flex items-center gap-2 animate-pulse">
                     <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
                     Delayed Cases ({delayedCases.length})
                   </h3>
                   {delayedCases.length === 0 ? (
-                    <p className="text-xs text-slate-500 italic py-4 text-center">No delayed surgical cases.</p>
+                    <p className="text-xs text-[var(--foreground)] opacity-60 italic py-4 text-center">No delayed surgical cases.</p>
                   ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                       {delayedCases.map((req) => renderCaseCard(req))}
@@ -883,13 +883,13 @@ export default function OperatingTheatreScheduler() {
                 </div>
 
                 {/* Grid 3: Upcoming Procedures */}
-                <div className="bg-slate-900/30 border border-slate-800 rounded-xl p-4 space-y-4 md:col-span-2">
-                  <h3 className="text-sm font-bold text-indigo-400 flex items-center gap-2">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-4 space-y-4 md:col-span-2">
+                  <h3 className="text-sm font-bold text-hospital-blue flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-indigo-500" />
                     Upcoming Cases ({upcomingCases.length})
                   </h3>
                   {upcomingCases.length === 0 ? (
-                    <p className="text-xs text-slate-500 italic py-4 text-center">No upcoming scheduled cases.</p>
+                    <p className="text-xs text-[var(--foreground)] opacity-60 italic py-4 text-center">No upcoming scheduled cases.</p>
                   ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                       {upcomingCases.map((req) => renderCaseCard(req))}
@@ -898,13 +898,13 @@ export default function OperatingTheatreScheduler() {
                 </div>
 
                 {/* Grid 4: C-Arm Requirements */}
-                <div className="bg-slate-900/30 border border-slate-800 rounded-xl p-4 space-y-4 md:col-span-2">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-4 space-y-4 md:col-span-2">
                   <h3 className="text-sm font-bold text-amber-400 flex items-center gap-2">
                     <span className="h-2 w-2 rounded-full bg-amber-500" />
                     C-Arm Requirements ({activeCArmRequests.length})
                   </h3>
                   {activeCArmRequests.length === 0 ? (
-                    <p className="text-xs text-slate-500 italic py-4 text-center">No active C-Arm machine requests.</p>
+                    <p className="text-xs text-[var(--foreground)] opacity-60 italic py-4 text-center">No active C-Arm machine requests.</p>
                   ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                       {activeCArmRequests.map((cArm) => {
@@ -932,12 +932,12 @@ export default function OperatingTheatreScheduler() {
                         }
 
                         return (
-                          <div key={cArm.id} className="bg-slate-950/80 border border-slate-850 rounded-xl p-4 flex flex-col justify-between gap-3">
+                          <div key={cArm.id} className="rf-bg-950 border border-slate-850 rounded-xl p-4 flex flex-col justify-between gap-3">
                             <div className="space-y-1.5 flex-1">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div>
-                                  <h4 className="text-xs font-bold text-white uppercase">Surgical C-Arm Setup</h4>
-                                  <p className="text-[10px] text-slate-400">Parent Surgery: <strong className="text-slate-200">{cArm.parentCase?.procedureName}</strong></p>
+                                  <h4 className="text-xs font-bold text-[var(--foreground)] uppercase">Surgical C-Arm Setup</h4>
+                                  <p className="text-[10px] text-[var(--foreground)] opacity-70">Parent Surgery: <strong className="text-[var(--foreground)] opacity-90">{cArm.parentCase?.procedureName}</strong></p>
                                 </div>
                                 <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md ${
                                   cArm.equipmentStatus === 'Deployed'
@@ -952,19 +952,19 @@ export default function OperatingTheatreScheduler() {
 
                               <div className="space-y-1">
                                 <div className="flex justify-between items-center text-[10px]">
-                                  <span className="text-slate-400">Incision Room: <strong className="text-white">{cArm.theatreRoomId}</strong></span>
-                                  <span className={`font-mono font-bold ${isCWithin30m && cArm.equipmentStatus !== 'Deployed' ? 'text-amber-400 animate-pulse' : 'text-slate-300'}`}>
+                                  <span className="text-[var(--foreground)] opacity-70">Incision Room: <strong className="text-[var(--foreground)]">{cArm.theatreRoomId}</strong></span>
+                                  <span className={`font-mono font-bold ${isCWithin30m && cArm.equipmentStatus !== 'Deployed' ? 'text-amber-400 animate-pulse' : 'text-[var(--foreground)] opacity-80'}`}>
                                     {statusText}
                                   </span>
                                 </div>
-                                <div className="h-2 w-full bg-slate-900 rounded-full overflow-hidden border border-slate-800/40">
+                                <div className="h-2 w-full rf-bg-900 rounded-full overflow-hidden border border-[var(--glass-border)]">
                                   <div className={`h-full rounded-full transition-all duration-500 ${barColor}`} style={{ width: barWidth }} />
                                 </div>
                               </div>
                             </div>
 
-                            <div className="flex items-center justify-between border-t border-slate-800/60 pt-2.5">
-                              <span className="text-[9px] text-slate-400">
+                            <div className="flex items-center justify-between border-t border-[var(--glass-border)] pt-2.5">
+                              <span className="text-[9px] text-[var(--foreground)] opacity-70">
                                 {cArm.qualificationLock ? '🔒 Certified Required' : '🔓 Open Modality'}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -979,7 +979,7 @@ export default function OperatingTheatreScheduler() {
                                 {cArm.equipmentStatus !== 'Maintenance' && (
                                   <button
                                     onClick={() => handleUpdateCArmStatus(cArm.id, 'Maintenance')}
-                                    className="px-2.5 py-1.5 bg-slate-850 hover:bg-rose-950/40 hover:text-rose-200 border border-slate-800 hover:border-rose-500/30 text-slate-300 text-[10px] font-medium rounded-md transition-colors cursor-pointer"
+                                    className="px-2.5 py-1.5 bg-slate-850 hover:bg-rose-950/40 hover:text-rose-200 border border-[var(--glass-border)] hover:border-rose-500/30 text-[var(--foreground)] opacity-80 text-[10px] font-medium rounded-md transition-colors cursor-pointer"
                                   >
                                     Offline
                                   </button>
@@ -987,7 +987,7 @@ export default function OperatingTheatreScheduler() {
                                 {(cArm.equipmentStatus === 'Deployed' || cArm.equipmentStatus === 'Maintenance') && (
                                   <button
                                     onClick={() => handleUpdateCArmStatus(cArm.id, 'Pending')}
-                                    className="px-2.5 py-1.5 bg-slate-850 hover:bg-slate-800 border border-slate-800 text-slate-300 text-[10px] font-medium rounded-md transition-colors cursor-pointer"
+                                    className="px-2.5 py-1.5 bg-slate-850 hover:bg-hospital-blue/10 border border-[var(--glass-border)] text-[var(--foreground)] opacity-80 text-[10px] font-medium rounded-md transition-colors cursor-pointer"
                                   >
                                     Reset
                                   </button>
@@ -1010,7 +1010,7 @@ export default function OperatingTheatreScheduler() {
 
       {/* Override Dialog Modal */}
       {overrideModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md px-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center rf-bg-950 backdrop-blur-md px-4 animate-fade-in">
           <div className="w-full max-w-md clay-card p-6 shadow-2xl border border-[var(--glass-border)]">
             <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Manual Routing Override</h3>
             
@@ -1064,7 +1064,7 @@ export default function OperatingTheatreScheduler() {
 
       {/* C-Arm Coverage Request Dialog Modal */}
       {cArmModal.isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md px-4 animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center rf-bg-950 backdrop-blur-md px-4 animate-fade-in">
           <div className="w-full max-w-md clay-card p-6 shadow-2xl border border-[var(--glass-border)]">
             <h3 className="text-lg font-bold text-[var(--foreground)] mb-4">Request C-Arm Machine Coverage</h3>
             

@@ -242,7 +242,7 @@ export default function AnalyticsDashboard() {
 
     if (isZero) {
       return (
-        <span className="text-[10px] text-slate-500 font-bold ml-1.5 inline-flex items-center">
+        <span className="text-[10px] text-[var(--foreground)] opacity-60 font-bold ml-1.5 inline-flex items-center">
           ── 0%
         </span>
       );
@@ -258,18 +258,18 @@ export default function AnalyticsDashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full text-slate-100 font-sans">
+    <div className="flex flex-col gap-6 w-full text-[var(--foreground)] font-sans">
       
       {/* 1. Header and Controls */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-slate-900/40 p-6 rounded-2xl border border-slate-800/60 backdrop-blur-md">
+      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 rf-bg-900 p-6 rounded-2xl border border-[var(--glass-border)] backdrop-blur-md">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
             <svg className="h-6 w-6 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 012 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z" />
             </svg>
             Clinical Observability & Analytics Matrix
           </h1>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-[var(--foreground)] opacity-70 text-xs mt-1">
             Real-time telemetry and resource capacity monitoring. WebSocket connected.
           </p>
         </div>
@@ -339,13 +339,13 @@ export default function AnalyticsDashboard() {
 
           {/* Compare Toggle */}
           <div className="flex flex-col gap-1">
-            <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Historical Delta</span>
+            <span className="text-[10px] uppercase font-bold text-[var(--foreground)] opacity-60 tracking-wider">Historical Delta</span>
             <button
               onClick={() => handleFilterChange('compare', !filters.compare)}
               className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all ${
                 filters.compare
                   ? 'bg-hospital-blue/15 border-hospital-blue text-hospital-blue'
-                  : 'bg-slate-950 border-slate-800 text-slate-400'
+                  : 'rf-bg-950 border-[var(--glass-border)] text-[var(--foreground)] opacity-70'
               }`}
             >
               {filters.compare ? 'Comparison Active' : 'Delta Hidden'}
@@ -371,7 +371,7 @@ export default function AnalyticsDashboard() {
       <ExportConsole />
 
       {/* 3. Observability Viewport Tabs */}
-      <div className="flex flex-wrap border-b border-slate-800 gap-1 select-none">
+      <div className="flex flex-wrap border-b border-[var(--glass-border)] gap-1 select-none">
         {[
           { id: 'executive', name: 'Executive', allowed: allowedTabs.executive },
           { id: 'supervisor', name: 'Supervisor', allowed: allowedTabs.supervisor },
@@ -391,15 +391,15 @@ export default function AnalyticsDashboard() {
               disabled={!tab.allowed}
               className={`flex items-center gap-1.5 px-4 py-3 text-xs font-bold transition-all relative border-b-2 ${
                 !tab.allowed
-                  ? 'text-slate-600 border-transparent cursor-not-allowed opacity-55'
+                  ? 'text-[var(--foreground)] opacity-60 border-transparent cursor-not-allowed opacity-55'
                   : isSelected
-                  ? 'border-hospital-blue text-white bg-slate-900/20'
-                  : 'border-transparent text-slate-400 hover:text-white'
+                  ? 'border-hospital-blue text-[var(--foreground)] rf-bg-900'
+                  : 'border-transparent text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
               }`}
             >
               {tab.name}
               {!tab.allowed && (
-                <span className="text-[10px] inline-block bg-slate-800 px-1 py-0.5 rounded leading-none text-slate-500 font-mono">
+                <span className="text-[10px] inline-block rf-bg-800 px-1 py-0.5 rounded leading-none text-[var(--foreground)] opacity-60 font-mono">
                   🔒 LOCK
                 </span>
               )}
@@ -411,13 +411,13 @@ export default function AnalyticsDashboard() {
       {/* 4. Tab Views rendering */}
       <div className="min-h-[450px]">
         {isKpiLoading && !kpiData ? (
-          <div className="flex h-96 items-center justify-center bg-slate-900/20 border border-slate-800/40 rounded-2xl">
+          <div className="flex h-96 items-center justify-center rf-bg-900 border border-[var(--glass-border)] rounded-2xl">
             <div className="flex flex-col items-center gap-2">
               <svg className="animate-spin h-8 w-8 text-hospital-blue" fill="none" viewBox="0 0 24 24">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              <span className="text-xs text-slate-400 font-bold">Synchronizing Aggregates...</span>
+              <span className="text-xs text-[var(--foreground)] opacity-70 font-bold">Synchronizing Aggregates...</span>
             </div>
           </div>
         ) : (
@@ -428,52 +428,52 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 {/* Metrics Cards */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 relative overflow-hidden">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 relative overflow-hidden">
                   <div className="absolute top-0 right-0 h-16 w-16 bg-hospital-blue/5 rounded-full blur-xl" />
-                  <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">Active Staff Count</span>
-                  <div className="text-3xl font-extrabold text-white mt-1 flex items-baseline">
+                  <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider">Active Staff Count</span>
+                  <div className="text-3xl font-extrabold text-[var(--foreground)] mt-1 flex items-baseline">
                     {kpiData.workforce.activeStaff.current}
                     {renderDelta(kpiData.workforce.activeStaff)}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">Currently checked-in & on duty</p>
+                  <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-2">Currently checked-in & on duty</p>
                 </div>
 
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 relative overflow-hidden">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 relative overflow-hidden">
                   <div className="absolute top-0 right-0 h-16 w-16 bg-teal-500/5 rounded-full blur-xl" />
-                  <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">Current Assignments</span>
-                  <div className="text-3xl font-extrabold text-white mt-1 flex items-baseline">
+                  <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider">Current Assignments</span>
+                  <div className="text-3xl font-extrabold text-[var(--foreground)] mt-1 flex items-baseline">
                     {kpiData.assignment.assignmentsCreated.current}
                     {renderDelta(kpiData.assignment.assignmentsCreated)}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">Clinical tasks created in period</p>
+                  <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-2">Clinical tasks created in period</p>
                 </div>
 
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 relative overflow-hidden">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 relative overflow-hidden">
                   <div className="absolute top-0 right-0 h-16 w-16 bg-rose-500/5 rounded-full blur-xl" />
-                  <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">Live Trauma Cases</span>
-                  <div className="text-3xl font-extrabold text-white mt-1 flex items-baseline">
+                  <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider">Live Trauma Cases</span>
+                  <div className="text-3xl font-extrabold text-[var(--foreground)] mt-1 flex items-baseline">
                     {kpiData.emergency.emergencyTotalCount.current}
                     {renderDelta(kpiData.emergency.emergencyTotalCount)}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">Active Emergency Department scans</p>
+                  <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-2">Active Emergency Department scans</p>
                 </div>
 
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 relative overflow-hidden">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 relative overflow-hidden">
                   <div className="absolute top-0 right-0 h-16 w-16 bg-amber-500/5 rounded-full blur-xl" />
-                  <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider">Theatre Case Bookings</span>
-                  <div className="text-3xl font-extrabold text-white mt-1 flex items-baseline">
+                  <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider">Theatre Case Bookings</span>
+                  <div className="text-3xl font-extrabold text-[var(--foreground)] mt-1 flex items-baseline">
                     {kpiData.theatre.theatreCasesScheduled.current}
                     {renderDelta(kpiData.theatre.theatreCasesScheduled)}
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">Operating rooms currently scheduled</p>
+                  <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-2">Operating rooms currently scheduled</p>
                 </div>
 
                 {/* Monthly Trend Curves */}
-                <div className="col-span-1 md:col-span-2 lg:col-span-4 bg-slate-900/20 border border-slate-800/60 rounded-2xl p-6">
+                <div className="col-span-1 md:col-span-2 lg:col-span-4 rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
                   <div className="flex justify-between items-center mb-4">
                     <div>
-                      <h3 className="text-sm font-bold text-white uppercase tracking-wider">Monthly Modality Trend Curves</h3>
-                      <p className="text-[10px] text-slate-400">Total scan volumes completed per modality over historical presets</p>
+                      <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider">Monthly Modality Trend Curves</h3>
+                      <p className="text-[10px] text-[var(--foreground)] opacity-70">Total scan volumes completed per modality over historical presets</p>
                     </div>
                     <div className="flex gap-4 text-[10px] font-bold">
                       <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-hospital-blue" /> CT</span>
@@ -514,7 +514,7 @@ export default function AnalyticsDashboard() {
                       <path d="M 0 190 C 200 160, 400 140, 600 130 C 800 120, 900 100, 1000 85" fill="none" stroke="#6366f1" strokeWidth="2" strokeDasharray="2,2" />
                     </svg>
                     
-                    <div className="flex justify-between text-[9px] font-bold text-slate-500 px-2 mt-2 uppercase">
+                    <div className="flex justify-between text-[9px] font-bold text-[var(--foreground)] opacity-60 px-2 mt-2 uppercase">
                       <span>Week 1</span>
                       <span>Week 2</span>
                       <span>Week 3</span>
@@ -531,56 +531,56 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 {/* Available Roster / Tallies */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Live Available Staff Tallies</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Live Available Staff Tallies</h3>
                   <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Total Checked-In</span>
-                      <span className="text-xl font-bold text-white">{kpiData.workforce.totalStaff.current}</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Total Checked-In</span>
+                      <span className="text-xl font-bold text-[var(--foreground)]">{kpiData.workforce.totalStaff.current}</span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Active Duty</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Active Duty</span>
                       <span className="text-xl font-bold text-emerald-400">{kpiData.workforce.activeStaff.current}</span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Currently On Leave</span>
-                      <span className="text-xl font-bold text-slate-400">{kpiData.workforce.onLeaveStaff.current}</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Currently On Leave</span>
+                      <span className="text-xl font-bold text-[var(--foreground)] opacity-70">{kpiData.workforce.onLeaveStaff.current}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Escalated Tasks & Response clock */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Response Time Telemetry</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Response Time Telemetry</h3>
                   <div className="flex flex-col gap-4">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Mean Trauma Response</span>
-                      <span className="text-xl font-bold text-white">
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Mean Trauma Response</span>
+                      <span className="text-xl font-bold text-[var(--foreground)]">
                         {kpiData.emergency.emergencyAvgResponseTime.current}s
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Active Escalation Rate</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Active Escalation Rate</span>
                       <span className="text-xl font-bold text-amber-400">
                         {kpiData.emergency.emergencyEscalationRate.current}%
                       </span>
                     </div>
                     {performanceData && (
-                      <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                        <span className="text-xs text-slate-400">Acceptance Lead Time</span>
-                        <span className="text-xl font-bold text-white">{performanceData.assignmentAcceptanceTime}s</span>
+                      <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                        <span className="text-xs text-[var(--foreground)] opacity-70">Acceptance Lead Time</span>
+                        <span className="text-xl font-bold text-[var(--foreground)]">{performanceData.assignmentAcceptanceTime}s</span>
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Shift templates roster list */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">On-Shift Active Roster</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">On-Shift Active Roster</h3>
                   <div className="max-h-[220px] overflow-y-auto pr-1 flex flex-col gap-2">
                     {workforceData.filter(t => t.status === 'Active').slice(0, 4).map((tech) => (
-                      <div key={tech.technologistId} className="flex justify-between items-center p-2.5 bg-slate-950/60 border border-slate-800/30 rounded-lg text-xs">
-                        <span className="font-semibold text-white">{tech.name}</span>
+                      <div key={tech.technologistId} className="flex justify-between items-center p-2.5 rf-bg-950 border border-[var(--glass-border)] rounded-lg text-xs">
+                        <span className="font-semibold text-[var(--foreground)]">{tech.name}</span>
                         <span className={`px-2 py-0.5 rounded-[4px] text-[10px] font-black uppercase ${
                           tech.availability === 'Available' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'
                         }`}>
@@ -588,7 +588,7 @@ export default function AnalyticsDashboard() {
                         </span>
                       </div>
                     ))}
-                    {!workforceData.length && <p className="text-[10px] text-slate-500 text-center py-4">No active roster metrics found.</p>}
+                    {!workforceData.length && <p className="text-[10px] text-[var(--foreground)] opacity-60 text-center py-4">No active roster metrics found.</p>}
                   </div>
                 </div>
 
@@ -600,10 +600,10 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 {/* Staff Utilization Ratios Table */}
-                <div className="lg:col-span-2 bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
+                <div className="lg:col-span-2 rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
                   <div className="flex justify-between items-center mb-4">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">Technologist Shift Utilization Ratios</h3>
-                    <span className="text-[10px] text-slate-400 font-bold bg-slate-800/40 px-2 py-1 rounded">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Technologist Shift Utilization Ratios</h3>
+                    <span className="text-[10px] text-[var(--foreground)] opacity-70 font-bold rf-bg-800 px-2 py-1 rounded">
                       Average: {processedWorkforceStats.avgUtilization}%
                     </span>
                   </div>
@@ -611,7 +611,7 @@ export default function AnalyticsDashboard() {
                   <div className={`overflow-x-auto max-h-[300px] overflow-y-auto transition-opacity duration-200 ${isDetailLoading ? 'opacity-50 pointer-events-none' : ''}`}>
                     <table className="w-full text-left text-xs border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-800 text-slate-500 uppercase font-black text-[9px] tracking-wider">
+                        <tr className="border-b border-[var(--glass-border)] text-[var(--foreground)] opacity-60 uppercase font-black text-[9px] tracking-wider">
                           <th className="py-2.5">Name</th>
                           <th className="py-2.5">Status</th>
                           <th className="py-2.5 text-center font-bold">Shift Mins</th>
@@ -621,20 +621,20 @@ export default function AnalyticsDashboard() {
                       </thead>
                       <tbody>
                         {sortedWorkforceData.map((tech) => (
-                          <tr key={tech.technologistId} className="border-b border-slate-800/40 hover:bg-slate-900/20">
-                            <td className="py-3 font-semibold text-white">{tech.name}</td>
+                          <tr key={tech.technologistId} className="border-b border-[var(--glass-border)] hover:bg-hospital-blue/10">
+                            <td className="py-3 font-semibold text-[var(--foreground)]">{tech.name}</td>
                             <td className="py-3">
                               <span className={`px-2 py-0.5 rounded-[4px] text-[9px] font-bold ${
-                                tech.availability === 'Available' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                                tech.availability === 'Available' ? 'bg-emerald-500/10 text-emerald-400' : 'rf-bg-800 text-[var(--foreground)] opacity-70'
                               }`}>
                                 {tech.availability}
                               </span>
                             </td>
-                            <td className="py-3 text-center text-slate-300 font-mono">{tech.shiftMinutes}m</td>
-                            <td className="py-3 text-center text-slate-300 font-mono">{tech.procedureMinutes}m</td>
-                            <td className="py-3 text-right font-black text-white font-mono">
+                            <td className="py-3 text-center text-[var(--foreground)] opacity-80 font-mono">{tech.shiftMinutes}m</td>
+                            <td className="py-3 text-center text-[var(--foreground)] opacity-80 font-mono">{tech.procedureMinutes}m</td>
+                            <td className="py-3 text-right font-black text-[var(--foreground)] font-mono">
                               {tech.utilizationRate}%
-                              <div className="w-16 bg-slate-800 h-1 rounded-full overflow-hidden mt-1 ml-auto">
+                              <div className="w-16 rf-bg-800 h-1 rounded-full overflow-hidden mt-1 ml-auto">
                                 <div 
                                   className={`h-full ${tech.utilizationRate > 80 ? 'bg-rose-500' : tech.utilizationRate > 40 ? 'bg-emerald-400' : 'bg-hospital-blue'}`}
                                   style={{ width: `${Math.min(tech.utilizationRate, 100)}%` }} 
@@ -652,36 +652,36 @@ export default function AnalyticsDashboard() {
                 <div className="flex flex-col gap-6">
                   
                   {/* Coverage indicators map */}
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-3">Shift Coverage Modality Map</h3>
-                    <p className="text-[10px] text-slate-400 mb-4">Operational safety balance per core diagnostic imaging modality</p>
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-3">Shift Coverage Modality Map</h3>
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 mb-4">Operational safety balance per core diagnostic imaging modality</p>
                     <div className="flex flex-col gap-3">
-                      <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">CT MODALITY</span>
+                      <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--foreground)]">CT MODALITY</span>
                         <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-black uppercase bg-emerald-500/10 text-emerald-400">Optimum Coverage</span>
                       </div>
-                      <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">MRI MODALITY</span>
+                      <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--foreground)]">MRI MODALITY</span>
                         <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-black uppercase bg-amber-500/10 text-amber-400">Medium Demand</span>
                       </div>
-                      <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg flex items-center justify-between">
-                        <span className="text-xs font-bold text-white">X-RAY SUITE</span>
+                      <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg flex items-center justify-between">
+                        <span className="text-xs font-bold text-[var(--foreground)]">X-RAY SUITE</span>
                         <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-black uppercase bg-emerald-500/10 text-emerald-400">Optimum Coverage</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Workload balance coefficient */}
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-2">Workload Balance Coefficient</h3>
-                    <p className="text-[10px] text-slate-400 mb-4">Gini coefficient metric evaluating workload distribution equity</p>
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-2">Workload Balance Coefficient</h3>
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 mb-4">Gini coefficient metric evaluating workload distribution equity</p>
                     <div className="flex items-center gap-3">
-                      <div className="h-16 w-16 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 flex items-center justify-center text-sm font-extrabold text-white">
+                      <div className="h-16 w-16 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 flex items-center justify-center text-sm font-extrabold text-[var(--foreground)]">
                         0.88
                       </div>
                       <div>
-                        <span className="text-[11px] font-bold text-white block">Optimal Equilibrium</span>
-                        <span className="text-[10px] text-slate-400 block">Workload is dynamically distributed without hotspot burnout risks.</span>
+                        <span className="text-[11px] font-bold text-[var(--foreground)] block">Optimal Equilibrium</span>
+                        <span className="text-[10px] text-[var(--foreground)] opacity-70 block">Workload is dynamically distributed without hotspot burnout risks.</span>
                       </div>
                     </div>
                   </div>
@@ -696,76 +696,76 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 {/* Triage counts */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Triage Priority Counts</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Triage Priority Counts</h3>
                   <div className="flex flex-col gap-3">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400 flex items-center gap-1.5">
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70 flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full bg-rose-600 animate-ping" /> Critical Trauma
                       </span>
                       <span className="text-sm font-bold text-rose-500">
                         {kpiData.emergency.emergencyTotalCount.current} Cases
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">High Priority</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">High Priority</span>
                       <span className="text-sm font-bold text-amber-500">3 Cases</span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Medium / Low</span>
-                      <span className="text-sm font-bold text-slate-400">5 Cases</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Medium / Low</span>
+                      <span className="text-sm font-bold text-[var(--foreground)] opacity-70">5 Cases</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Unacknowledged counts */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Un-Acknowledged Trauma Queue</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Un-Acknowledged Trauma Queue</h3>
                   <div className="flex flex-col items-center justify-center py-6">
                     <div className="text-5xl font-black text-rose-500 mb-2">0</div>
                     <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wide bg-emerald-500/10 px-2 py-0.5 rounded">
                       Queue Cleared
                     </span>
-                    <p className="text-[10px] text-slate-400 mt-3 text-center max-w-[200px]">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-3 text-center max-w-[200px]">
                       No critical cases pending initial dispatch acknowledgment timers.
                     </p>
                   </div>
                 </div>
 
                 {/* Clock parameter actual vs target */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Average Response clock parameters</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Average Response clock parameters</h3>
                   <div className="flex flex-col gap-4">
                     <div>
-                      <div className="flex justify-between text-xs text-slate-400 mb-1">
+                      <div className="flex justify-between text-xs text-[var(--foreground)] opacity-70 mb-1">
                         <span>Trauma Dispatches Avg Response</span>
-                        <span className="font-bold text-white">
+                        <span className="font-bold text-[var(--foreground)]">
                           {kpiData.emergency.emergencyAvgResponseTime.current}s
                         </span>
                       </div>
-                      <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full rf-bg-800 h-1.5 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-hospital-blue"
                           style={{ width: `${Math.min((kpiData.emergency.emergencyAvgResponseTime.current / 300) * 100, 100)}%` }} 
                         />
                       </div>
-                      <span className="text-[9px] text-slate-500 font-medium mt-1 block">Target Threshold: 300s (5m)</span>
+                      <span className="text-[9px] text-[var(--foreground)] opacity-60 font-medium mt-1 block">Target Threshold: 300s (5m)</span>
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-xs text-slate-400 mb-1">
+                      <div className="flex justify-between text-xs text-[var(--foreground)] opacity-70 mb-1">
                         <span>Escalation Resolution duration</span>
-                        <span className="font-bold text-white">
+                        <span className="font-bold text-[var(--foreground)]">
                           {kpiData.emergency.emergencyAvgCompletionTime.current}m
                         </span>
                       </div>
-                      <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full rf-bg-800 h-1.5 rounded-full overflow-hidden">
                         <div 
                           className="h-full bg-teal"
                           style={{ width: `${Math.min((kpiData.emergency.emergencyAvgCompletionTime.current / 60) * 100, 100)}%` }} 
                         />
                       </div>
-                      <span className="text-[9px] text-slate-500 font-medium mt-1 block">Target Threshold: 60m</span>
+                      <span className="text-[9px] text-[var(--foreground)] opacity-60 font-medium mt-1 block">Target Threshold: 60m</span>
                     </div>
                   </div>
                 </div>
@@ -778,18 +778,18 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 {/* Scheduled slots */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Upcoming Scheduled Procedures</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Upcoming Scheduled Procedures</h3>
                   <div className="flex flex-col gap-3">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Upcoming Total</span>
-                      <span className="text-lg font-bold text-white">
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Upcoming Total</span>
+                      <span className="text-lg font-bold text-[var(--foreground)]">
                         {kpiData.theatre.theatreCasesScheduled.current} Cases
                       </span>
                     </div>
                     {performanceData && (
-                      <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                        <span className="text-xs text-slate-400">Theatre Utilization Rate</span>
+                      <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                        <span className="text-xs text-[var(--foreground)] opacity-70">Theatre Utilization Rate</span>
                         <span className="text-lg font-bold text-emerald-400">{performanceData.theatreUtilization}%</span>
                       </div>
                     )}
@@ -797,31 +797,31 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Active scans */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Active Operating Room Scans</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Active Operating Room Scans</h3>
                   <div className="flex flex-col items-center justify-center py-6">
                     <div className="text-5xl font-black text-hospital-blue mb-2">1</div>
                     <span className="text-[10px] text-hospital-blue font-bold uppercase tracking-wide bg-hospital-blue/10 px-2.5 py-0.5 rounded">
                       Scan In Progress
                     </span>
-                    <p className="text-[10px] text-slate-400 mt-3 text-center max-w-[200px]">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-3 text-center max-w-[200px]">
                       Procedural scan actively processing inside Room Theatre-B.
                     </p>
                   </div>
                 </div>
 
                 {/* Delayed slots */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Delayed Surgical Slots</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Delayed Surgical Slots</h3>
                   <div className="flex flex-col gap-3">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Delayed Procedures</span>
-                      <span className={`text-lg font-bold ${kpiData.theatre.theatreDelayedProcedures.current > 0 ? 'text-amber-400' : 'text-slate-300'}`}>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Delayed Procedures</span>
+                      <span className={`text-lg font-bold ${kpiData.theatre.theatreDelayedProcedures.current > 0 ? 'text-amber-400' : 'text-[var(--foreground)] opacity-80'}`}>
                         {kpiData.theatre.theatreDelayedProcedures.current} Slots
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Cancelled Procedures</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Cancelled Procedures</span>
                       <span className="text-lg font-bold text-rose-500">
                         {kpiData.theatre.theatreCancelledProcedures.current} Slots
                       </span>
@@ -837,17 +837,17 @@ export default function AnalyticsDashboard() {
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 
                 {/* Active Scans & Requests */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">C-Arm Deployment Status</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">C-Arm Deployment Status</h3>
                   <div className="flex flex-col gap-3">
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Equipment Utilization</span>
-                      <span className="text-lg font-bold text-white">
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Equipment Utilization</span>
+                      <span className="text-lg font-bold text-[var(--foreground)]">
                         {kpiData.theatre.carmUtilizationPercentage.current}%
                       </span>
                     </div>
-                    <div className="flex justify-between items-center p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                      <span className="text-xs text-slate-400">Active Locked Requests</span>
+                    <div className="flex justify-between items-center p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Active Locked Requests</span>
                       <span className="text-lg font-bold text-amber-400">
                         {kpiData.theatre.theatreDelayedProcedures.current} Slots
                       </span>
@@ -856,28 +856,28 @@ export default function AnalyticsDashboard() {
                 </div>
 
                 {/* Hardware compliance */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Hardware Reminder Compliance</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Hardware Reminder Compliance</h3>
                   <div className="flex flex-col items-center justify-center py-4">
                     <div className="text-4xl font-extrabold text-emerald-400 mb-1">98.5%</div>
                     <span className="text-[9px] text-emerald-400 font-bold uppercase tracking-wide bg-emerald-500/10 px-2 py-0.5 rounded">
                       High Compliance
                     </span>
-                    <p className="text-[10px] text-slate-400 mt-3 text-center max-w-[200px]">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-3 text-center max-w-[200px]">
                       Compliance metric evaluating procedural start timing logs vs reminder warnings.
                     </p>
                   </div>
                 </div>
 
                 {/* Qualification locks */}
-                <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">C-Arm Qualification Shield Locks</h3>
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">C-Arm Qualification Shield Locks</h3>
                   <div className="flex flex-col gap-3">
-                    <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg flex items-center justify-between">
-                      <span className="text-xs text-slate-400">Modality Lock Validation</span>
+                    <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg flex items-center justify-between">
+                      <span className="text-xs text-[var(--foreground)] opacity-70">Modality Lock Validation</span>
                       <span className="text-xs font-extrabold text-emerald-400 uppercase">100% Secure</span>
                     </div>
-                    <p className="text-[9px] text-slate-500 leading-normal">
+                    <p className="text-[9px] text-[var(--foreground)] opacity-60 leading-normal">
                       C-Arm hardware deployments are programmatically locked to certified technologists, checking active modality credentials.
                     </p>
                   </div>
@@ -893,18 +893,18 @@ export default function AnalyticsDashboard() {
                 {/* Server Status Indicators */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 flex items-center justify-between">
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider block">API Gateway</span>
-                      <span className="text-sm font-bold text-white mt-1 block">V1 REST Engine</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider block">API Gateway</span>
+                      <span className="text-sm font-bold text-[var(--foreground)] mt-1 block">V1 REST Engine</span>
                     </div>
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-md shadow-emerald-400/20" />
                   </div>
 
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 flex items-center justify-between">
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider block">Database Core</span>
-                      <span className="text-sm font-bold text-white mt-1 block">PostgreSQL</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider block">Database Core</span>
+                      <span className="text-sm font-bold text-[var(--foreground)] mt-1 block">PostgreSQL</span>
                     </div>
                     <span className={`h-2.5 w-2.5 rounded-full shadow-md ${
                       healthData?.database === 'healthy'
@@ -913,10 +913,10 @@ export default function AnalyticsDashboard() {
                     }`} />
                   </div>
 
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 flex items-center justify-between">
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider block">Redis Ring</span>
-                      <span className="text-sm font-bold text-white mt-1 block">Throttler & PubSub</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider block">Redis Ring</span>
+                      <span className="text-sm font-bold text-[var(--foreground)] mt-1 block">Throttler & PubSub</span>
                     </div>
                     <span className={`h-2.5 w-2.5 rounded-full shadow-md ${
                       healthData?.redis === 'healthy'
@@ -925,10 +925,10 @@ export default function AnalyticsDashboard() {
                     }`} />
                   </div>
 
-                  <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 flex items-center justify-between">
+                  <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-slate-500 uppercase font-black tracking-wider block">Outbound Queue</span>
-                      <span className="text-sm font-bold text-white mt-1 block">BullMQ Dispatches</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-black tracking-wider block">Outbound Queue</span>
+                      <span className="text-sm font-bold text-[var(--foreground)] mt-1 block">BullMQ Dispatches</span>
                     </div>
                     <span className={`h-2.5 w-2.5 rounded-full shadow-md ${
                       healthData?.notifications === 'healthy'
@@ -944,29 +944,29 @@ export default function AnalyticsDashboard() {
                   
                   {/* Queue Size & SLAs */}
                   {healthData && (
-                    <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5 lg:col-span-2">
-                      <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">Outbound Notification Channels & SLAs</h3>
+                    <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5 lg:col-span-2">
+                      <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">Outbound Notification Channels & SLAs</h3>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                        <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                          <span className="text-[10px] text-slate-400 block uppercase">Queue Size</span>
-                          <span className="text-xl font-bold text-white">{healthData.notificationInfrastructure.internalQueueSize} Jobs</span>
+                        <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                          <span className="text-[10px] text-[var(--foreground)] opacity-70 block uppercase">Queue Size</span>
+                          <span className="text-xl font-bold text-[var(--foreground)]">{healthData.notificationInfrastructure.internalQueueSize} Jobs</span>
                         </div>
-                        <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                          <span className="text-[10px] text-slate-400 block uppercase">Standard SLA (10s)</span>
-                          <span className="text-xl font-bold text-white">
+                        <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                          <span className="text-[10px] text-[var(--foreground)] opacity-70 block uppercase">Standard SLA (10s)</span>
+                          <span className="text-xl font-bold text-[var(--foreground)]">
                             {healthData.notificationInfrastructure.slas.standard.averageSeconds}s
                           </span>
                         </div>
-                        <div className="p-3 bg-slate-950/40 border border-slate-800/40 rounded-lg">
-                          <span className="text-[10px] text-slate-400 block uppercase">Emergency SLA (5s)</span>
+                        <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                          <span className="text-[10px] text-[var(--foreground)] opacity-70 block uppercase">Emergency SLA (5s)</span>
                           <span className="text-xl font-bold text-rose-400">
                             {healthData.notificationInfrastructure.slas.emergency.averageSeconds}s
                           </span>
                         </div>
                       </div>
 
-                      <div className="p-3 bg-slate-950/30 border border-slate-800/30 rounded-lg text-xs text-slate-400">
-                        <span className="text-white font-bold block mb-1">WebSocket Gateway Status</span>
+                      <div className="p-3 rf-bg-950 border border-[var(--glass-border)] rounded-lg text-xs text-[var(--foreground)] opacity-70">
+                        <span className="text-[var(--foreground)] font-bold block mb-1">WebSocket Gateway Status</span>
                         Gateway status: <strong className="text-emerald-400">Online</strong>. Live WebSocket connections are broadcasting to client viewport rooms.
                       </div>
                     </div>
@@ -974,26 +974,26 @@ export default function AnalyticsDashboard() {
 
                   {/* System Metrics Details */}
                   {metricsData && (
-                    <div className="bg-slate-900/30 border border-slate-800/80 rounded-xl p-5">
-                      <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-4">System Telemetry & Platform</h3>
+                    <div className="rf-bg-900 border border-[var(--glass-border)] rounded-xl p-5">
+                      <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-4">System Telemetry & Platform</h3>
                       <div className="flex flex-col gap-3 text-xs">
-                        <div className="flex justify-between py-1.5 border-b border-slate-800/40">
-                          <span className="text-slate-400">Node Version</span>
-                          <span className="font-mono text-white">{metricsData.platform.nodeVersion}</span>
+                        <div className="flex justify-between py-1.5 border-b border-[var(--glass-border)]">
+                          <span className="text-[var(--foreground)] opacity-70">Node Version</span>
+                          <span className="font-mono text-[var(--foreground)]">{metricsData.platform.nodeVersion}</span>
                         </div>
-                        <div className="flex justify-between py-1.5 border-b border-slate-800/40">
-                          <span className="text-slate-400">Uptime</span>
-                          <span className="font-mono text-white">{Math.round(metricsData.system.uptimeSeconds)}s</span>
+                        <div className="flex justify-between py-1.5 border-b border-[var(--glass-border)]">
+                          <span className="text-[var(--foreground)] opacity-70">Uptime</span>
+                          <span className="font-mono text-[var(--foreground)]">{Math.round(metricsData.system.uptimeSeconds)}s</span>
                         </div>
-                        <div className="flex justify-between py-1.5 border-b border-slate-800/40">
-                          <span className="text-slate-400">Heap Memory Used</span>
-                          <span className="font-mono text-white">
+                        <div className="flex justify-between py-1.5 border-b border-[var(--glass-border)]">
+                          <span className="text-[var(--foreground)] opacity-70">Heap Memory Used</span>
+                          <span className="font-mono text-[var(--foreground)]">
                             {Math.round(metricsData.system.memoryUsage.heapUsed / (1024 * 1024))} MB
                           </span>
                         </div>
                         <div className="flex justify-between py-1.5">
-                          <span className="text-slate-400">Total System Users</span>
-                          <span className="font-semibold text-white">{metricsData.thresholds.totalUsers}</span>
+                          <span className="text-[var(--foreground)] opacity-70">Total System Users</span>
+                          <span className="font-semibold text-[var(--foreground)]">{metricsData.thresholds.totalUsers}</span>
                         </div>
                       </div>
                     </div>

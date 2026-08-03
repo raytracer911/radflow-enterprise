@@ -31,7 +31,7 @@ export default function Select({
         {...props}
       >
         {options.map((opt) => (
-          <option key={opt.value} value={opt.value} className="bg-slate-900 text-white">
+          <option key={opt.value} value={opt.value} className="rf-bg-900 text-[var(--foreground)]">
             {opt.label}
           </option>
         ))}

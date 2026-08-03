@@ -223,11 +223,11 @@ export default function GoLiveConsolePage() {
     <AdminLayout>
       <div className="space-y-8">
         {/* Page Header */}
-        <div className="flex flex-col gap-2 border-b border-slate-800 pb-5">
-          <h2 className="text-2xl font-bold tracking-tight text-white">
+        <div className="flex flex-col gap-2 border-b border-[var(--glass-border)] pb-5">
+          <h2 className="text-2xl font-bold tracking-tight text-[var(--foreground)]">
             Go-Live Release Console & Hypercare Center
           </h2>
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-[var(--foreground)] opacity-70">
             Orchestrate production environment deployment checklists, trigger un-bypassable cutover workflows, and track post-launch Hypercare operations.
           </p>
         </div>
@@ -236,11 +236,11 @@ export default function GoLiveConsolePage() {
           {/* Left / Middle: Checklist & Cutover Runner */}
           <div className="lg:col-span-2 space-y-8">
             {/* 1. INTERACTIVE GO-LIVE READINESS CHECKLIST */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 backdrop-blur-sm">
+            <div className="rounded-xl border border-[var(--glass-border)] rf-bg-900 p-6 backdrop-blur-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-lg font-semibold text-white">Interactive Go-Live Readiness</h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <h3 className="text-lg font-semibold text-[var(--foreground)]">Interactive Go-Live Readiness</h3>
+                  <p className="text-xs text-[var(--foreground)] opacity-70 mt-1">
                     Assert state compliance across all 8 required readiness parameters.
                   </p>
                 </div>
@@ -272,26 +272,26 @@ export default function GoLiveConsolePage() {
                       className={`flex items-center justify-between p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
                         value 
                           ? 'border-emerald-500/30 bg-emerald-500/5 hover:bg-emerald-500/10' 
-                          : 'border-slate-800 bg-slate-950/40 hover:bg-slate-900/60'
+                          : 'border-[var(--glass-border)] rf-bg-950 hover:bg-hospital-blue/10'
                       }`}
                     >
                       <div className="flex flex-col">
-                        <span className={`text-sm font-medium ${value ? 'text-emerald-300' : 'text-slate-300'}`}>
+                        <span className={`text-sm font-medium ${value ? 'text-emerald-300' : 'text-[var(--foreground)] opacity-80'}`}>
                           {formatParamName(key)}
                         </span>
-                        <span className="text-[10px] text-slate-500 mt-0.5">
+                        <span className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">
                           Click to toggle parameter override
                         </span>
                       </div>
                       <div className={`h-6 w-6 rounded-full flex items-center justify-center ${
-                        value ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'
+                        value ? 'bg-emerald-500/20 text-emerald-400' : 'rf-bg-800 text-[var(--foreground)] opacity-60'
                       }`}>
                         {value ? '✓' : '✗'}
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="col-span-2 text-center text-xs text-slate-500 py-6">
+                  <div className="col-span-2 text-center text-xs text-[var(--foreground)] opacity-60 py-6">
                     No parameters found. Ensure the backend Go-Live module is initialized.
                   </div>
                 )}
@@ -299,14 +299,14 @@ export default function GoLiveConsolePage() {
             </div>
 
             {/* 2. THE 5-STAGE PRODUCTION GO-LIVE WORKFLOW ENGINE */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 backdrop-blur-sm">
-              <h3 className="text-lg font-semibold text-white mb-2">5-Stage Production Cutover Workflow</h3>
-              <p className="text-xs text-slate-400 mb-6">
+            <div className="rounded-xl border border-[var(--glass-border)] rf-bg-900 p-6 backdrop-blur-sm">
+              <h3 className="text-lg font-semibold text-[var(--foreground)] mb-2">5-Stage Production Cutover Workflow</h3>
+              <p className="text-xs text-[var(--foreground)] opacity-70 mb-6">
                 Executes the sequential launch cutover sequence. This sequence cannot be bypassed or partialized.
               </p>
 
               {/* Workflow Stepper */}
-              <div className="relative space-y-6 before:absolute before:inset-0 before:left-[15px] before:top-2 before:bottom-2 before:w-[2px] before:bg-slate-800">
+              <div className="relative space-y-6 before:absolute before:inset-0 before:left-[15px] before:top-2 before:bottom-2 before:w-[2px] rf-bg-800">
                 {[
                   { id: 1, name: 'Final Backup', desc: 'Runs weekly AES-256 encrypted snapshot' },
                   { id: 2, name: 'Deploy container', desc: 'Spawns container assets in production node' },
@@ -324,17 +324,17 @@ export default function GoLiveConsolePage() {
                           ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/50' 
                           : isCurrent 
                             ? 'bg-sky-500 text-slate-950 animate-pulse border border-sky-400'
-                            : 'bg-slate-950 text-slate-500 border border-slate-800'
+                            : 'rf-bg-950 text-[var(--foreground)] opacity-60 border border-[var(--glass-border)]'
                       }`}>
                         {isComplete ? '✓' : stage.id}
                       </div>
                       <div className="flex flex-col">
-                        <span className={`text-sm font-semibold ${isCurrent ? 'text-sky-400' : 'text-slate-200'}`}>
+                        <span className={`text-sm font-semibold ${isCurrent ? 'text-sky-400' : 'text-[var(--foreground)] opacity-90'}`}>
                           {stage.name}
                         </span>
-                        <span className="text-xs text-slate-400 mt-0.5">{stage.desc}</span>
+                        <span className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">{stage.desc}</span>
                         {workflowResult?.stages?.[stage.id - 1] && (
-                          <div className="mt-2 text-[10px] font-mono text-emerald-400 bg-slate-950/60 rounded px-2.5 py-1 border border-emerald-500/10">
+                          <div className="mt-2 text-[10px] font-mono text-emerald-400 rf-bg-950 rounded px-2.5 py-1 border border-emerald-500/10">
                             Status: Completed ({workflowResult.stages[stage.id - 1].durationMs}ms) | {workflowResult.stages[stage.id - 1].log}
                           </div>
                         )}
@@ -363,9 +363,9 @@ export default function GoLiveConsolePage() {
                   className={`inline-flex items-center gap-2 font-semibold rounded-lg px-5 py-3 text-sm transition-all duration-200 ${
                     Object.values(checklist).every(Boolean)
                       ? isExecuting
-                        ? 'bg-sky-700/50 text-slate-400 cursor-not-allowed'
+                        ? 'bg-sky-700/50 text-[var(--foreground)] opacity-70 cursor-not-allowed'
                         : 'bg-sky-500 hover:bg-sky-400 text-slate-950 shadow-lg shadow-sky-500/10'
-                      : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-750'
+                      : 'rf-bg-800 text-[var(--foreground)] opacity-60 cursor-not-allowed border border-slate-750'
                   }`}
                 >
                   {isExecuting ? 'Executing Cutover Stages...' : 'Execute Production Cutover'}
@@ -377,19 +377,19 @@ export default function GoLiveConsolePage() {
           {/* Right: Pilot Status & Hypercare Tracker */}
           <div className="space-y-8">
             {/* A. PILOT DURATION TRACKER */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 backdrop-blur-sm">
-              <h3 className="text-base font-semibold text-white mb-4">Pilot Duration Tracker</h3>
+            <div className="rounded-xl border border-[var(--glass-border)] rf-bg-900 p-6 backdrop-blur-sm">
+              <h3 className="text-base font-semibold text-[var(--foreground)] mb-4">Pilot Duration Tracker</h3>
               {pilotLoading ? (
-                <div className="text-xs text-slate-500 animate-pulse">Loading pilot duration...</div>
+                <div className="text-xs text-[var(--foreground)] opacity-60 animate-pulse">Loading pilot duration...</div>
               ) : pilotStatus ? (
                 <div className="space-y-4">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Active Pilot Run:</span>
-                    <span className="font-mono text-white font-semibold">{pilotStatus.durationDaysFormatted} / 28 Days</span>
+                    <span className="text-[var(--foreground)] opacity-70">Active Pilot Run:</span>
+                    <span className="font-mono text-[var(--foreground)] font-semibold">{pilotStatus.durationDaysFormatted} / 28 Days</span>
                   </div>
 
                   {/* Progress bar */}
-                  <div className="h-2 w-full bg-slate-950 rounded-full overflow-hidden">
+                  <div className="h-2 w-full rf-bg-950 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${
                         pilotStatus.clearanceGranted ? 'bg-emerald-500' : 'bg-amber-500'
@@ -398,16 +398,16 @@ export default function GoLiveConsolePage() {
                     />
                   </div>
 
-                  <div className="text-[11px] leading-relaxed text-slate-400 bg-slate-950/40 rounded-lg p-3 border border-slate-850">
+                  <div className="text-[11px] leading-relaxed text-[var(--foreground)] opacity-70 rf-bg-950 rounded-lg p-3 border border-slate-850">
                     <div className="flex justify-between mb-1">
                       <span>Start Date:</span>
-                      <span className="font-mono text-slate-300">{new Date(pilotStatus.startDate).toLocaleDateString()}</span>
+                      <span className="font-mono text-[var(--foreground)] opacity-80">{new Date(pilotStatus.startDate).toLocaleDateString()}</span>
                     </div>
                     <div className="flex justify-between mb-2">
                       <span>Clearance Bounds:</span>
-                      <span className="text-slate-300">14 to 28 Days</span>
+                      <span className="text-[var(--foreground)] opacity-80">14 to 28 Days</span>
                     </div>
-                    <div className="border-t border-slate-800/60 pt-2 flex justify-between items-center">
+                    <div className="border-t border-[var(--glass-border)] pt-2 flex justify-between items-center">
                       <span>Launch Clearance:</span>
                       <span className={`font-semibold ${pilotStatus.clearanceGranted ? 'text-emerald-400' : 'text-amber-400'}`}>
                         {pilotStatus.clearanceGranted ? 'GRANTED' : 'BLOCKED'}
@@ -416,21 +416,21 @@ export default function GoLiveConsolePage() {
                   </div>
                 </div>
               ) : (
-                <div className="text-xs text-slate-500">Pilot tracker offline.</div>
+                <div className="text-xs text-[var(--foreground)] opacity-60">Pilot tracker offline.</div>
               )}
             </div>
 
             {/* B. HYPERCARE 30-DAY METRICS TRACKER */}
-            <div className="rounded-xl border border-slate-800 bg-slate-900/40 p-6 backdrop-blur-sm">
-              <h3 className="text-base font-semibold text-white mb-4">Hypercare Metrics Monitoring</h3>
+            <div className="rounded-xl border border-[var(--glass-border)] rf-bg-900 p-6 backdrop-blur-sm">
+              <h3 className="text-base font-semibold text-[var(--foreground)] mb-4">Hypercare Metrics Monitoring</h3>
               {hypercareLoading ? (
-                <div className="text-xs text-slate-500 animate-pulse">Fetching Hypercare metrics...</div>
+                <div className="text-xs text-[var(--foreground)] opacity-60 animate-pulse">Fetching Hypercare metrics...</div>
               ) : hypercareStatus ? (
                 <div className="space-y-5">
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-400">Hypercare Status:</span>
+                    <span className="text-[var(--foreground)] opacity-70">Hypercare Status:</span>
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold ${
-                      hypercareStatus.active ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-500'
+                      hypercareStatus.active ? 'bg-emerald-500/10 text-emerald-400' : 'rf-bg-800 text-[var(--foreground)] opacity-60'
                     }`}>
                       {hypercareStatus.active ? 'ACTIVE' : 'INACTIVE'}
                     </span>
@@ -439,12 +439,12 @@ export default function GoLiveConsolePage() {
                   {/* Errors Vector */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Vector 1: System Errors (24h)</span>
-                      <span className={`font-mono font-semibold ${hypercareStatus.metrics.errors.criticalCount > 0 ? 'text-rose-400' : 'text-slate-300'}`}>
+                      <span className="text-[var(--foreground)] opacity-70">Vector 1: System Errors (24h)</span>
+                      <span className={`font-mono font-semibold ${hypercareStatus.metrics.errors.criticalCount > 0 ? 'text-rose-400' : 'text-[var(--foreground)] opacity-80'}`}>
                         {hypercareStatus.metrics.errors.criticalCount} Critical
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full rf-bg-950 rounded-full overflow-hidden">
                       <div
                         className={`h-full ${hypercareStatus.metrics.errors.criticalCount > 5 ? 'bg-rose-500' : 'bg-emerald-500'}`}
                         style={{ width: `${Math.min((hypercareStatus.metrics.errors.criticalCount / 10) * 100, 100)}%` }}
@@ -455,12 +455,12 @@ export default function GoLiveConsolePage() {
                   {/* Performance Vector */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Vector 2: Average Query Latency</span>
-                      <span className="font-mono text-slate-300 font-semibold">
+                      <span className="text-[var(--foreground)] opacity-70">Vector 2: Average Query Latency</span>
+                      <span className="font-mono text-[var(--foreground)] opacity-80 font-semibold">
                         {hypercareStatus.metrics.performance.averageQueryLatencyMs.toFixed(1)} ms
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full rf-bg-950 rounded-full overflow-hidden">
                       <div
                         className={`h-full ${hypercareStatus.metrics.performance.averageQueryLatencyMs > 200 ? 'bg-rose-500' : 'bg-emerald-500'}`}
                         style={{ width: `${Math.min((hypercareStatus.metrics.performance.averageQueryLatencyMs / 300) * 100, 100)}%` }}
@@ -471,12 +471,12 @@ export default function GoLiveConsolePage() {
                   {/* Notifications Vector */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Vector 3: Dispatch Failure Rate</span>
-                      <span className="font-mono text-slate-300 font-semibold">
+                      <span className="text-[var(--foreground)] opacity-70">Vector 3: Dispatch Failure Rate</span>
+                      <span className="font-mono text-[var(--foreground)] opacity-80 font-semibold">
                         {hypercareStatus.metrics.notifications.failureRate.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full rf-bg-950 rounded-full overflow-hidden">
                       <div
                         className={`h-full ${hypercareStatus.metrics.notifications.failureRate > 10 ? 'bg-rose-500' : 'bg-emerald-500'}`}
                         style={{ width: `${Math.min(hypercareStatus.metrics.notifications.failureRate * 5, 100)}%` }}
@@ -487,12 +487,12 @@ export default function GoLiveConsolePage() {
                   {/* Feedback Vector */}
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
-                      <span className="text-slate-400">Vector 4: Neg. User Feedback</span>
-                      <span className="font-mono text-slate-300 font-semibold">
+                      <span className="text-[var(--foreground)] opacity-70">Vector 4: Neg. User Feedback</span>
+                      <span className="font-mono text-[var(--foreground)] opacity-80 font-semibold">
                         {hypercareStatus.metrics.feedback.negativeFeedbackRatio.toFixed(1)}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full bg-slate-950 rounded-full overflow-hidden">
+                    <div className="h-1.5 w-full rf-bg-950 rounded-full overflow-hidden">
                       <div
                         className={`h-full ${hypercareStatus.metrics.feedback.negativeFeedbackRatio > 15 ? 'bg-rose-500' : 'bg-emerald-500'}`}
                         style={{ width: `${Math.min(hypercareStatus.metrics.feedback.negativeFeedbackRatio * 4, 100)}%` }}
@@ -507,7 +507,7 @@ export default function GoLiveConsolePage() {
                   )}
                 </div>
               ) : (
-                <div className="text-xs text-slate-500">Hypercare tracker offline.</div>
+                <div className="text-xs text-[var(--foreground)] opacity-60">Hypercare tracker offline.</div>
               )}
             </div>
           </div>

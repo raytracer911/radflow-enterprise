@@ -15,7 +15,7 @@ interface AuthenticatedLayoutProps {
 export default function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, logout, initializeAuth } = useAuthStore();
+  const { user, logout, initializeAuth, accessToken } = useAuthStore();
   
   // Call useWebSockets hook to listen to real-time events
   useWebSockets();
@@ -29,6 +29,9 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [staffResults, setStaffResults] = useState<any[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const { toggleTheme, theme } = useTheme();
 
   // ESC key listener for search modal dismissal
@@ -41,6 +44,50 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isSearchOpen]);
+
+  // Reset search state whenever the palette closes
+  useEffect(() => {
+    if (!isSearchOpen) {
+      setSearchQuery('');
+      setStaffResults([]);
+      setSearchLoading(false);
+    }
+  }, [isSearchOpen]);
+
+  // Live staff search (debounced) for users who can view staff
+  useEffect(() => {
+    const q = searchQuery.trim();
+    const canSearchStaff = !!user?.permissions?.includes('staff.view');
+    if (!isSearchOpen || !canSearchStaff || q.length < 2) {
+      setStaffResults([]);
+      setSearchLoading(false);
+      return;
+    }
+    setSearchLoading(true);
+    const handle = setTimeout(async () => {
+      try {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+        const res = await fetch(`${API_URL}/staff?search=${encodeURIComponent(q)}`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (!res.ok) throw new Error('Staff search request failed');
+        const raw = await res.json();
+        const list = Array.isArray(raw) ? raw : (raw?.data ?? []);
+        setStaffResults(Array.isArray(list) ? list.slice(0, 8) : []);
+      } catch {
+        setStaffResults([]);
+      } finally {
+        setSearchLoading(false);
+      }
+    }, 250);
+    return () => clearTimeout(handle);
+  }, [searchQuery, isSearchOpen, user, accessToken]);
+
+  // Navigate helpers for search results
+  const goToResult = (path: string) => {
+    setIsSearchOpen(false);
+    router.push(path);
+  };
 
   // Authenticate user on load
   useEffect(() => {
@@ -91,7 +138,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
   if (!user) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-white font-sans">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--background)] text-[var(--foreground)] font-sans">
         <div className="flex flex-col items-center gap-3">
           <svg className="animate-spin h-8 w-8 text-hospital-blue" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
@@ -199,6 +246,20 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
   const bottomNavLinks = navLinks.slice(0, 5);
   const isAllowed = isRouteAllowed(pathname);
 
+  // Command-palette search: filter accessible pages by the query
+  const paletteQuery = searchQuery.trim().toLowerCase();
+  const filteredPages = paletteQuery
+    ? navLinks.filter((l) => l.name.toLowerCase().includes(paletteQuery))
+    : navLinks;
+
+  const handleSearchEnter = () => {
+    if (staffResults.length > 0) {
+      goToResult('/staff');
+    } else if (filteredPages.length > 0) {
+      goToResult(filteredPages[0].path);
+    }
+  };
+
   return (
     <div className="flex h-screen bg-[var(--background)] text-[var(--foreground)] font-sans overflow-hidden transition-colors duration-300">
       {/* Sidebar Navigation */}
@@ -206,7 +267,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
         {/* Brand Block */}
         <div className="flex h-16 items-center gap-3 px-6 border-b border-[var(--glass-border)] select-none">
           <div className="h-8 w-8 rounded-lg bg-hospital-blue flex items-center justify-center shadow-lg shadow-hospital-blue/20">
-            <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-4 w-4 text-[var(--foreground)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
           </div>
@@ -228,7 +289,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
                 }`}
               >
                 <svg
-                  className={`h-5 w-5 shrink-0 ${isActive ? 'text-white' : 'text-[var(--foreground)] opacity-70'}`}
+                  className={`h-5 w-5 shrink-0 ${isActive ? 'text-[var(--foreground)]' : 'text-[var(--foreground)] opacity-70'}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -311,7 +372,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
             {/* Notifications Alert Bell */}
             <button
               onClick={() => setIsNotifOpen(true)}
-              className="relative p-2 text-[var(--foreground)] opacity-70 hover:text-white rounded-lg hover:bg-slate-800/50 transition-all duration-200 cursor-pointer"
+              className="relative p-2 text-[var(--foreground)] opacity-70 hover:text-white rounded-lg hover:bg-hospital-blue/10 transition-all duration-200 cursor-pointer"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -400,7 +461,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
       {isSearchOpen && (
         <div 
           onClick={() => setIsSearchOpen(false)}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-slate-950/60 backdrop-blur-md animate-fade-in transition-opacity duration-200"
+          className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 rf-bg-950 backdrop-blur-md animate-fade-in transition-opacity duration-200"
         >
           <div 
             onClick={(e) => e.stopPropagation()}
@@ -410,21 +471,88 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
               <svg className="h-6 w-6 text-hospital-blue shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
-              <input 
-                type="text" 
-                placeholder="Search staff, patients, procedures, shifts..." 
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter') handleSearchEnter(); }}
+                placeholder="Search pages and staff..."
                 className="flex-1 bg-transparent text-[var(--foreground)] text-lg placeholder:text-[var(--foreground)]/40 focus:outline-none"
                 autoFocus
               />
-              <button 
-                onClick={() => setIsSearchOpen(false)} 
-                className="text-[var(--foreground)] opacity-60 hover:opacity-100 font-extrabold px-2.5 py-1 text-xs border border-[var(--glass-border)] rounded-lg hover:bg-[var(--glass-border)] transition-colors cursor-pointer"
+              {searchLoading && (
+                <svg className="h-5 w-5 shrink-0 animate-spin text-hospital-blue" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              )}
+              <button
+                onClick={() => setIsSearchOpen(false)}
+                aria-label="Close search"
+                className="shrink-0 text-[var(--foreground)] opacity-60 hover:opacity-100 p-1.5 rounded-lg hover:bg-[var(--glass-border)] transition-colors cursor-pointer"
               >
-                ESC
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
               </button>
             </div>
-            <div className="py-10 text-center text-[var(--foreground)] opacity-50 text-sm font-medium">
-              Type to search clinical cases, staff records, or shift allocations...
+
+            <div className="max-h-[60vh] overflow-y-auto mt-2 -mx-1 px-1">
+              {/* Pages / navigation */}
+              {filteredPages.length > 0 && (
+                <div className="py-2">
+                  <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--foreground)] opacity-40">
+                    Pages
+                  </div>
+                  {filteredPages.map((link) => (
+                    <button
+                      key={link.path}
+                      onClick={() => goToResult(link.path)}
+                      className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-[var(--foreground)] opacity-85 hover:opacity-100 hover:bg-hospital-blue/10 hover:text-hospital-blue transition-colors cursor-pointer text-left"
+                    >
+                      <svg className="h-4 w-4 shrink-0 opacity-70" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={link.icon} />
+                      </svg>
+                      <span className="truncate">{link.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Staff results */}
+              {staffResults.length > 0 && (
+                <div className="py-2 border-t border-[var(--glass-border)]">
+                  <div className="px-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-[var(--foreground)] opacity-40">
+                    Staff
+                  </div>
+                  {staffResults.map((s) => (
+                    <button
+                      key={s.id}
+                      onClick={() => goToResult('/staff')}
+                      className="w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-[var(--foreground)] opacity-85 hover:opacity-100 hover:bg-hospital-blue/10 hover:text-hospital-blue transition-colors cursor-pointer text-left"
+                    >
+                      <span className="h-6 w-6 shrink-0 rounded-full bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30 flex items-center justify-center text-[10px] font-black">
+                        {(s.firstName?.charAt(0) || '?').toUpperCase()}
+                      </span>
+                      <span className="flex-1 min-w-0 truncate font-medium">
+                        {[s.firstName, s.lastName].filter(Boolean).join(' ') || 'Unknown'}
+                      </span>
+                      <span className="shrink-0 text-[10px] font-mono opacity-50">
+                        {s.employeeNumber}{s.department?.name ? ` · ${s.department.name}` : ''}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {/* Empty state */}
+              {filteredPages.length === 0 && staffResults.length === 0 && !searchLoading && (
+                <div className="py-10 text-center text-[var(--foreground)] opacity-50 text-sm font-medium">
+                  {paletteQuery
+                    ? `No pages or staff match "${searchQuery.trim()}".`
+                    : 'Type to search pages and staff records...'}
+                </div>
+              )}
             </div>
           </div>
         </div>

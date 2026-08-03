@@ -82,9 +82,9 @@ export default function CArmModule() {
   const getStatusColor = (status: string) => {
     switch(status) {
       case 'Available': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
-      case 'Deployed': return 'bg-indigo-500/20 text-indigo-400 border-indigo-500/30';
+      case 'Deployed': return 'bg-indigo-500/20 text-hospital-blue border-indigo-500/30';
       case 'Maintenance': return 'bg-rose-500/20 text-rose-400 border-rose-500/30';
-      default: return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+      default: return 'bg-slate-500/20 text-[var(--foreground)] opacity-70 border-slate-500/30';
     }
   };
 
@@ -167,10 +167,10 @@ export default function CArmModule() {
                   ) : (
                     <div className="mt-4 pt-4 border-t border-[var(--glass-border)] flex justify-between items-center bg-indigo-500/10 p-3 rounded-lg border border-indigo-500/20">
                       <div>
-                        <p className="text-[10px] text-indigo-600 dark:text-indigo-400 uppercase font-bold">Assigned Asset</p>
-                        <p className="text-sm font-black text-indigo-700 dark:text-indigo-300">{req.assignedAssetId}</p>
+                        <p className="text-[10px] text-indigo-600 dark:text-hospital-blue uppercase font-bold">Assigned Asset</p>
+                        <p className="text-sm font-black text-indigo-700 dark:text-hospital-blue">{req.assignedAssetId}</p>
                       </div>
-                      <span className="px-2 py-1 text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/20 rounded uppercase border border-indigo-500/30">
+                      <span className="px-2 py-1 text-[10px] font-bold text-indigo-600 dark:text-hospital-blue bg-indigo-500/20 rounded uppercase border border-indigo-500/30">
                         In Progress
                       </span>
                     </div>
@@ -219,7 +219,7 @@ export default function CArmModule() {
                   </div>
                   
                   {asset.status === 'Deployed' && (
-                    <div className="text-indigo-600 dark:text-indigo-400 font-bold">
+                    <div className="text-indigo-600 dark:text-hospital-blue font-bold">
                       @ {asset.currentLocation}
                     </div>
                   )}

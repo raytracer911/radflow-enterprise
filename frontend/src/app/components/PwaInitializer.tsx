@@ -106,7 +106,7 @@ export default function PwaInitializer() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-2xl backdrop-blur-md">
+    <div className="fixed bottom-4 right-4 z-50 max-w-sm w-full rf-bg-900 border border-[var(--glass-border)] rounded-xl p-4 shadow-2xl backdrop-blur-md">
       <div className="flex items-center gap-3">
         {!isOnline ? (
           <>
@@ -115,8 +115,8 @@ export default function PwaInitializer() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500"></span>
             </span>
             <div className="flex-1">
-              <p className="text-xs font-bold text-white">Offline Mode Active</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-xs font-bold text-[var(--foreground)]">Offline Mode Active</p>
+              <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-0.5">
                 Saved {queuedCount} procedure modifications to IndexedDB local cache.
               </p>
             </div>
@@ -128,8 +128,8 @@ export default function PwaInitializer() {
               <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
             </span>
             <div className="flex-1">
-              <p className="text-xs font-bold text-white">Network RESTORED</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">
+              <p className="text-xs font-bold text-[var(--foreground)]">Network RESTORED</p>
+              <p className="text-[10px] text-[var(--foreground)] opacity-70 mt-0.5">
                 {syncStatus || `Syncing ${queuedCount} stashed procedures...`}
               </p>
             </div>

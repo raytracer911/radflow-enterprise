@@ -72,6 +72,16 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease, font-size 0.3s ease;
 }
 
+/* Theme-aware surface helpers (light-mode contrast compatibility).
+   Light mode uses clinical light surfaces; dark mode keeps the original
+   slate values so the existing dark theme is unchanged. */
+.rf-bg-950 { background-color: #f1f5f9; }
+.rf-bg-900 { background-color: #ffffff; }
+.rf-bg-800 { background-color: #e2e8f0; }
+[data-theme='dark'] .rf-bg-950 { background-color: #020617; }
+[data-theme='dark'] .rf-bg-900 { background-color: #0f172a; }
+[data-theme='dark'] .rf-bg-800 { background-color: #1e293b; }
+
 /* Claymorphic Card Classes */
 .clay-card {
   background: var(--clay-bg);

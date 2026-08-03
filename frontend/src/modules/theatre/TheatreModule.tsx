@@ -49,7 +49,7 @@ export default function TheatreModule() {
       case 'Available': return 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30';
       case 'In Use': return 'bg-rose-500/20 text-rose-400 border-rose-500/30 animate-pulse';
       case 'Cleaning': return 'bg-amber-500/20 text-amber-400 border-amber-500/30';
-      default: return 'bg-slate-500/20 text-slate-400 border-slate-500/30';
+      default: return 'bg-slate-500/20 text-[var(--foreground)] opacity-70 border-slate-500/30';
     }
   };
 
@@ -57,14 +57,14 @@ export default function TheatreModule() {
     <div className="space-y-6">
       <div className="flex justify-between items-end mb-8">
         <div>
-          <h1 className="text-3xl font-black text-white tracking-tight uppercase flex items-center gap-3">
+          <h1 className="text-3xl font-black text-[var(--foreground)] tracking-tight uppercase flex items-center gap-3">
             <span className="relative flex h-4 w-4">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-4 w-4 bg-violet-500"></span>
             </span>
             Theatre Logistics Board
           </h1>
-          <p className="text-slate-400 text-sm mt-1">Live Operating Room Coordination</p>
+          <p className="text-[var(--foreground)] opacity-70 text-sm mt-1">Live Operating Room Coordination</p>
         </div>
         <div className="text-xs font-bold uppercase tracking-widest text-violet-400 bg-violet-950/30 border border-violet-900/50 px-4 py-2 rounded-xl backdrop-blur-md">
           {theatres.filter(t => t.status === 'In Use').length} Active Theatres
@@ -73,35 +73,35 @@ export default function TheatreModule() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {theatres.map(theatre => (
-          <div key={theatre.id} className="p-6 rounded-2xl bg-slate-900/40 border border-slate-800 backdrop-blur-sm transition-all hover:border-slate-700 shadow-xl flex flex-col justify-between">
+          <div key={theatre.id} className="p-6 rounded-2xl rf-bg-900 border border-[var(--glass-border)] backdrop-blur-sm transition-all hover:border-[var(--glass-border)] shadow-xl flex flex-col justify-between">
             <div>
               <div className="flex justify-between items-start mb-4">
-                <h2 className="text-xl font-black text-white">{theatre.name}</h2>
+                <h2 className="text-xl font-black text-[var(--foreground)]">{theatre.name}</h2>
                 <span className={`px-2.5 py-1 text-[10px] font-black uppercase rounded border ${getStatusColor(theatre.status)}`}>
                   {theatre.status}
                 </span>
               </div>
               
               {theatre.status === 'In Use' ? (
-                <div className="space-y-2 mb-6 bg-slate-950/50 p-4 rounded-xl border border-slate-800">
+                <div className="space-y-2 mb-6 rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)]">
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold">Procedure</p>
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-bold">Procedure</p>
                     <p className="text-sm font-bold text-violet-300">{theatre.currentProcedure}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-slate-500 uppercase font-bold">Surgeon</p>
-                    <p className="text-sm font-semibold text-slate-300">{theatre.surgeon}</p>
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 uppercase font-bold">Surgeon</p>
+                    <p className="text-sm font-semibold text-[var(--foreground)] opacity-80">{theatre.surgeon}</p>
                   </div>
                 </div>
               ) : (
-                <div className="py-8 text-center text-slate-600 font-medium italic">
+                <div className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium italic">
                   {theatre.status === 'Available' ? 'Ready for next patient' : 'Currently being sanitized'}
                 </div>
               )}
             </div>
 
             {theatre.status === 'In Use' && (
-              <div className="mt-4 pt-4 border-t border-slate-800/50">
+              <div className="mt-4 pt-4 border-t border-[var(--glass-border)]">
                 {theatre.requiresImaging && theatre.imagingStatus !== 'None' ? (
                   <div className={`p-3 rounded-xl border flex items-center justify-between ${
                     theatre.imagingStatus === 'Requested' ? 'bg-amber-500/10 border-amber-500/30 text-amber-400 animate-pulse' :
@@ -131,7 +131,7 @@ export default function TheatreModule() {
         ))}
 
         {theatres.length === 0 && (
-          <div className="col-span-full py-12 text-center text-slate-500 border-2 border-dashed border-slate-800 rounded-2xl">
+          <div className="col-span-full py-12 text-center text-[var(--foreground)] opacity-60 border-2 border-dashed border-[var(--glass-border)] rounded-2xl">
             No active theatre rooms configured in database.
           </div>
         )}

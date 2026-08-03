@@ -250,10 +250,10 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       const hrs = Math.floor(uptimeSeconds / 3600);
       const mins = Math.floor((uptimeSeconds % 3600) / 60);
       return (
-        <div className="space-y-1 text-slate-400">
-          <p>Uptime: <span className="text-white font-medium">{hrs}h {mins}m</span></p>
-          <p>Memory: <span className="text-white font-medium">{heapUsedMb} MB</span></p>
-          <p>Recent Reqs (15m): <span className="text-white font-medium">{recentRequestsCount}</span></p>
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
+          <p>Uptime: <span className="text-[var(--foreground)] font-medium">{hrs}h {mins}m</span></p>
+          <p>Memory: <span className="text-[var(--foreground)] font-medium">{heapUsedMb} MB</span></p>
+          <p>Recent Reqs (15m): <span className="text-[var(--foreground)] font-medium">{recentRequestsCount}</span></p>
         </div>
       );
     }
@@ -261,9 +261,9 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       const responseTimeMs = (details.responseTimeMs as number) || 0;
       const connectionPoolSaturation = (details.connectionPoolSaturation as number) || 0;
       return (
-        <div className="space-y-1 text-slate-400">
-          <p>Latency: <span className="text-white font-medium">{responseTimeMs} ms</span></p>
-          <p>Saturation: <span className="text-white font-medium">{Math.round(connectionPoolSaturation * 100)}%</span></p>
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
+          <p>Latency: <span className="text-[var(--foreground)] font-medium">{responseTimeMs} ms</span></p>
+          <p>Saturation: <span className="text-[var(--foreground)] font-medium">{Math.round(connectionPoolSaturation * 100)}%</span></p>
           <p>Readiness: <span className="text-emerald-400 font-medium">BI Views Active</span></p>
         </div>
       );
@@ -272,10 +272,10 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       const isConnected = details.isConnected as boolean;
       const rateLimiterQueueLength = (details.rateLimiterQueueLength as number) || 0;
       return (
-        <div className="space-y-1 text-slate-400">
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
           <p>Status: <span className="text-emerald-400 font-medium">{isConnected ? 'Connected' : 'Offline'}</span></p>
-          <p>Queue Length: <span className="text-white font-medium">{rateLimiterQueueLength}</span></p>
-          <p>Bypasses: <span className="text-white font-medium">0 active</span></p>
+          <p>Queue Length: <span className="text-[var(--foreground)] font-medium">{rateLimiterQueueLength}</span></p>
+          <p>Bypasses: <span className="text-[var(--foreground)] font-medium">0 active</span></p>
         </div>
       );
     }
@@ -284,9 +284,9 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       const failedCount = (details.failedCount as number) || 0;
       const totalCount = (details.totalCount as number) || 0;
       return (
-        <div className="space-y-1 text-slate-400">
-          <p>Error Ratio: <span className="text-white font-medium">{failedDispatchRatio}%</span></p>
-          <p>Fails/Total: <span className="text-white font-medium">{failedCount} / {totalCount}</span></p>
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
+          <p>Error Ratio: <span className="text-[var(--foreground)] font-medium">{failedDispatchRatio}%</span></p>
+          <p>Fails/Total: <span className="text-[var(--foreground)] font-medium">{failedCount} / {totalCount}</span></p>
           <p>BullMQ Channels: <span className="text-emerald-400 font-medium">6 active</span></p>
         </div>
       );
@@ -294,10 +294,10 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
     if (dim === 'Storage Status') {
       const percentageRemaining = (details.percentageRemaining as number) || 0;
       return (
-        <div className="space-y-1 text-slate-400">
-          <p>Free Capacity: <span className="text-white font-medium">{percentageRemaining}%</span></p>
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
+          <p>Free Capacity: <span className="text-[var(--foreground)] font-medium">{percentageRemaining}%</span></p>
           <p>Write Verified: <span className="text-emerald-400 font-medium">Yes</span></p>
-          <p>Partition: <span className="text-white font-medium">./stored_reports</span></p>
+          <p>Partition: <span className="text-[var(--foreground)] font-medium">./stored_reports</span></p>
         </div>
       );
     }
@@ -306,14 +306,14 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       const lastBackupSize = (details.lastBackupSize as string) || '0';
       const lastBackupStatus = (details.lastBackupStatus as string) || 'None';
       return (
-        <div className="space-y-1 text-slate-400">
-          <p>Age: <span className="text-white font-medium">{hoursSinceLastBackup} hrs ago</span></p>
-          <p>Last Size: <span className="text-white font-medium">{lastBackupSize} B</span></p>
+        <div className="space-y-1 text-[var(--foreground)] opacity-70">
+          <p>Age: <span className="text-[var(--foreground)] font-medium">{hoursSinceLastBackup} hrs ago</span></p>
+          <p>Last Size: <span className="text-[var(--foreground)] font-medium">{lastBackupSize} B</span></p>
           <p>Job State: <span className="text-emerald-400 font-medium">{lastBackupStatus}</span></p>
         </div>
       );
     }
-    return <pre className="text-[10px] text-slate-500 overflow-auto max-h-20">{JSON.stringify(details, null, 2)}</pre>;
+    return <pre className="text-[10px] text-[var(--foreground)] opacity-60 overflow-auto max-h-20">{JSON.stringify(details, null, 2)}</pre>;
   };
 
   const getBadgeClass = (status: string) => {
@@ -326,7 +326,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       case 'Offline':
         return 'bg-rose-500/10 text-rose-400 border border-rose-500/20';
       default:
-        return 'bg-slate-500/10 text-slate-400 border border-slate-500/20';
+        return 'bg-slate-500/10 text-[var(--foreground)] opacity-70 border border-slate-500/20';
     }
   };
 
@@ -338,21 +338,21 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
     <div className="space-y-8 p-1">
       {/* 1. HEALTH DIAGNOSTIC VIEWPORT */}
       {isAdmin && (
-        <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
+        <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
           <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-teal-500/10 blur-3xl" />
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-extrabold text-white uppercase tracking-wider">
+              <h2 className="text-xl font-extrabold text-[var(--foreground)] uppercase tracking-wider">
                 System Infrastructure Health Console
               </h2>
-              <p className="text-slate-400 text-xs mt-1">
+              <p className="text-[var(--foreground)] opacity-70 text-xs mt-1">
                 Real-time connection, throughput, and scheduler diagnostic metrics.
               </p>
             </div>
             <button
               onClick={fetchSystemHealth}
               disabled={isLoadingHealth}
-              className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 disabled:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-700/80 cursor-pointer"
+              className="px-3 py-1.5 rf-bg-800 hover:bg-slate-700 disabled:bg-hospital-blue/10 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all border border-[var(--glass-border)] cursor-pointer"
             >
               {isLoadingHealth ? (
                 <span className="h-3 w-3 border-2 border-t-transparent border-white rounded-full animate-spin" />
@@ -372,7 +372,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
           {isLoadingHealth && systemReport.length === 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 animate-pulse">
               {[...Array(6)].map((_, i) => (
-                <div key={i} className="h-32 bg-slate-800/20 border border-slate-800 rounded-xl" />
+                <div key={i} className="h-32 rf-bg-800 border border-[var(--glass-border)] rounded-xl" />
               ))}
             </div>
           ) : (
@@ -380,10 +380,10 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
               {systemReport.map((item) => (
                 <div
                   key={item.dimension}
-                  className="p-4 bg-slate-950/40 rounded-xl border border-slate-800/60 hover:border-slate-700/80 transition-all flex flex-col justify-between"
+                  className="p-4 rf-bg-950 rounded-xl border border-[var(--glass-border)] hover:border-[var(--glass-border)] transition-all flex flex-col justify-between"
                 >
                   <div className="flex items-start justify-between mb-2">
-                    <span className="text-xs font-semibold text-slate-300 truncate max-w-[100px]">
+                    <span className="text-xs font-semibold text-[var(--foreground)] opacity-80 truncate max-w-[100px]">
                       {item.dimension}
                     </span>
                     <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${getBadgeClass(item.status)}`}>
@@ -403,15 +403,15 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       {/* 2. MAIN LAYOUT GRID */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left 2 Columns: Stored Reports Library */}
-        <div className="lg:col-span-2 bg-slate-900/40 border border-slate-800 rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
+        <div className="lg:col-span-2 rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
           <div className="absolute top-0 left-0 -z-10 h-32 w-32 rounded-full bg-hospital-blue/10 blur-3xl" />
           
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-lg font-extrabold text-white uppercase tracking-wider">
+              <h2 className="text-lg font-extrabold text-[var(--foreground)] uppercase tracking-wider">
                 Stored Reports Library
               </h2>
-              <p className="text-slate-400 text-xs mt-0.5">
+              <p className="text-[var(--foreground)] opacity-70 text-xs mt-0.5">
                 On-Demand snapshot summaries and automated nightly archives.
               </p>
             </div>
@@ -424,7 +424,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
                   setPage(1);
                 }}
                 placeholder="Search summaries..."
-                className="px-3 py-1.5 bg-slate-950 border border-slate-800 text-white placeholder-slate-500 rounded-lg text-xs outline-none focus:border-slate-700 w-full sm:w-48 transition-all"
+                className="px-3 py-1.5 rf-bg-950 border border-[var(--glass-border)] text-[var(--foreground)] placeholder-slate-500 rounded-lg text-xs outline-none focus:border-[var(--glass-border)] w-full sm:w-48 transition-all"
               />
             </div>
           </div>
@@ -438,18 +438,18 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
           {isLoadingReports ? (
             <div className="space-y-3 animate-pulse">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="h-12 bg-slate-800/20 border border-slate-800 rounded-xl" />
+                <div key={i} className="h-12 rf-bg-800 border border-[var(--glass-border)] rounded-xl" />
               ))}
             </div>
           ) : reports.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 text-xs">
+            <div className="text-center py-12 text-[var(--foreground)] opacity-60 text-xs">
               No compiled reports found matching criteria.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider text-[10px] font-bold">
+                  <tr className="border-b border-[var(--glass-border)] text-[var(--foreground)] opacity-70 uppercase tracking-wider text-[10px] font-bold">
                     <th className="pb-3 pr-2">Report Info</th>
                     <th className="pb-3 px-2">Interval/Type</th>
                     <th className="pb-3 px-2">Generated On</th>
@@ -458,21 +458,21 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
                 </thead>
                 <tbody className="divide-y divide-slate-800/40">
                   {reports.map((report) => (
-                    <tr key={report.id} className="hover:bg-slate-800/10 transition-colors">
+                    <tr key={report.id} className="hover:bg-hospital-blue/10 transition-colors">
                       <td className="py-3 pr-2">
-                        <div className="font-bold text-white max-w-[200px] truncate">
+                        <div className="font-bold text-[var(--foreground)] max-w-[200px] truncate">
                           {report.name || report.reportName}
                         </div>
-                        <div className="text-[10px] text-slate-500 truncate max-w-[200px]">
+                        <div className="text-[10px] text-[var(--foreground)] opacity-60 truncate max-w-[200px]">
                           {report.filePath || 'Internal payload snapshot'}
                         </div>
                       </td>
-                      <td className="py-3 px-2 text-slate-300">
-                        <span className="px-2 py-0.5 bg-slate-800 text-slate-300 rounded font-semibold text-[10px]">
+                      <td className="py-3 px-2 text-[var(--foreground)] opacity-80">
+                        <span className="px-2 py-0.5 rf-bg-800 text-[var(--foreground)] opacity-80 rounded font-semibold text-[10px]">
                           {report.reportType}
                         </span>
                       </td>
-                      <td className="py-3 px-2 text-slate-400">
+                      <td className="py-3 px-2 text-[var(--foreground)] opacity-70">
                         {new Date(report.createdAt).toLocaleString()}
                       </td>
                       <td className="py-3 pl-2 text-right space-x-1 whitespace-nowrap">
@@ -512,22 +512,22 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
 
           {/* Pagination Footer */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between mt-6 pt-4 border-t border-slate-800">
-              <span className="text-slate-400 text-xs">
-                Page <span className="text-white font-semibold">{page}</span> of <span className="text-white font-semibold">{totalPages}</span>
+            <div className="flex items-center justify-between mt-6 pt-4 border-t border-[var(--glass-border)]">
+              <span className="text-[var(--foreground)] opacity-70 text-xs">
+                Page <span className="text-[var(--foreground)] font-semibold">{page}</span> of <span className="text-[var(--foreground)] font-semibold">{totalPages}</span>
               </span>
               <div className="flex items-center gap-2">
                 <button
                   disabled={page <= 1 || isLoadingReports}
                   onClick={() => setPage(p => p - 1)}
-                  className="px-3 py-1 bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 border border-slate-700 disabled:border-slate-800 rounded text-xs text-white font-semibold transition-all cursor-pointer"
+                  className="px-3 py-1 rf-bg-800 hover:bg-slate-700 disabled:bg-hospital-blue/10 disabled:text-[var(--foreground)] disabled:opacity-60 border border-[var(--glass-border)] disabled:border-[var(--glass-border)] rounded text-xs text-white font-semibold transition-all cursor-pointer"
                 >
                   Prev
                 </button>
                 <button
                   disabled={page >= totalPages || isLoadingReports}
                   onClick={() => setPage(p => p + 1)}
-                  className="px-3 py-1 bg-slate-800 hover:bg-slate-700 disabled:bg-slate-900 disabled:text-slate-600 border border-slate-700 disabled:border-slate-800 rounded text-xs text-white font-semibold transition-all cursor-pointer"
+                  className="px-3 py-1 rf-bg-800 hover:bg-slate-700 disabled:bg-hospital-blue/10 disabled:text-[var(--foreground)] disabled:opacity-60 border border-[var(--glass-border)] disabled:border-[var(--glass-border)] rounded text-xs text-white font-semibold transition-all cursor-pointer"
                 >
                   Next
                 </button>
@@ -539,17 +539,17 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
         {/* Right 1 Column: Manual Triggers Panel */}
         <div className="space-y-6">
           {/* Section: On-Demand Compilation */}
-          <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
-            <h2 className="text-md font-extrabold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
+            <h2 className="text-md font-extrabold text-[var(--foreground)] uppercase tracking-wider mb-4 flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-sky-400" />
               On-Demand Compiler
             </h2>
-            <p className="text-slate-400 text-xs mb-4 leading-relaxed">
+            <p className="text-[var(--foreground)] opacity-70 text-xs mb-4 leading-relaxed">
               Instantly compile current shifts, emergency dispatches, and operating scheduling datasets into a JSON snapshot.
             </p>
             <form onSubmit={handleCompileOnDemand} className="space-y-4">
               <div>
-                <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">
+                <label className="block text-[10px] text-[var(--foreground)] opacity-60 font-bold uppercase tracking-wider mb-1">
                   Report Custom Title
                 </label>
                 <input
@@ -557,7 +557,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
                   value={customName}
                   onChange={(e) => setCustomName(e.target.value)}
                   placeholder="e.g. Q2 Trauma Review Summary"
-                  className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white outline-none focus:border-slate-700 transition-all placeholder-slate-600"
+                  className="w-full px-3 py-2 rf-bg-950 border border-[var(--glass-border)] rounded-lg text-xs text-[var(--foreground)] outline-none focus:border-[var(--glass-border)] transition-all placeholder-slate-600"
                 />
               </div>
               <button
@@ -575,24 +575,24 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
 
           {/* Section: Scheduled cron triggers (Administrator Only) */}
           {isAdmin && (
-            <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
-              <h2 className="text-md font-extrabold text-white uppercase tracking-wider mb-4 flex items-center gap-1.5">
+            <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 relative overflow-hidden backdrop-blur-md">
+              <h2 className="text-md font-extrabold text-[var(--foreground)] uppercase tracking-wider mb-4 flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-teal-400" />
                 Trigger Scheduled Report
               </h2>
-              <p className="text-slate-400 text-xs mb-4 leading-relaxed">
+              <p className="text-[var(--foreground)] opacity-70 text-xs mb-4 leading-relaxed">
                 Manually dispatch the background cron worker to compile period-bounded statistics (Daily/Weekly/Monthly) in PDF, Excel, or CSV files.
               </p>
               <form onSubmit={handleTriggerScheduled} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-60 font-bold uppercase tracking-wider mb-1">
                       Cron Interval
                     </label>
                     <select
                       value={scheduledType}
                       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setScheduledType(e.target.value as 'Daily' | 'Weekly' | 'Monthly')}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white outline-none focus:border-slate-700 transition-all"
+                      className="w-full px-3 py-2 rf-bg-950 border border-[var(--glass-border)] rounded-lg text-xs text-[var(--foreground)] outline-none focus:border-[var(--glass-border)] transition-all"
                     >
                       <option value="Daily">Daily Summary</option>
                       <option value="Weekly">Weekly Summary</option>
@@ -600,13 +600,13 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-500 font-bold uppercase tracking-wider mb-1">
+                    <label className="block text-[10px] text-[var(--foreground)] opacity-60 font-bold uppercase tracking-wider mb-1">
                       Export Format
                     </label>
                     <select
                       value={scheduledFormat}
                       onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setScheduledFormat(e.target.value as 'pdf' | 'xlsx' | 'csv')}
-                      className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white outline-none focus:border-slate-700 transition-all"
+                      className="w-full px-3 py-2 rf-bg-950 border border-[var(--glass-border)] rounded-lg text-xs text-[var(--foreground)] outline-none focus:border-[var(--glass-border)] transition-all"
                     >
                       <option value="pdf">PDF Layout</option>
                       <option value="xlsx">Excel Sheet</option>

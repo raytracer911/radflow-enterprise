@@ -144,14 +144,14 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
   return (
     <div className="space-y-6">
       {/* Filters band */}
-      <div className="flex flex-wrap justify-between items-center gap-4 bg-slate-900/30 border border-slate-800 p-4 rounded-2xl backdrop-blur-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.02)]">
+      <div className="flex flex-wrap justify-between items-center gap-4 rf-bg-900 border border-[var(--glass-border)] p-4 rounded-2xl backdrop-blur-md shadow-[inset_0_2px_4px_rgba(255,255,255,0.02)]">
         <div className="flex gap-2">
           <button
             onClick={() => setFilterStatus('all')}
             className={`px-4 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all ${
               filterStatus === 'all'
                 ? 'bg-hospital-blue text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.3),0_4px_12px_rgba(14,165,233,0.3)]'
-                : 'bg-slate-950/40 text-slate-400 border border-slate-800/80 hover:bg-slate-900/60'
+                : 'rf-bg-950 text-[var(--foreground)] opacity-70 border border-[var(--glass-border)] hover:bg-hospital-blue/10'
             }`}
           >
             Active Dispatches
@@ -161,7 +161,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
             className={`px-4 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all ${
               filterStatus === 'Sent'
                 ? 'bg-indigo-600 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.3),0_4px_12px_rgba(79,70,229,0.3)]'
-                : 'bg-slate-950/40 text-slate-400 border border-slate-800/80 hover:bg-slate-900/60'
+                : 'rf-bg-950 text-[var(--foreground)] opacity-70 border border-[var(--glass-border)] hover:bg-hospital-blue/10'
             }`}
           >
             Pending Action
@@ -170,8 +170,8 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
             onClick={() => setFilterStatus('history')}
             className={`px-4 py-1.5 rounded-xl text-xs font-extrabold tracking-wide transition-all ${
               filterStatus === 'history'
-                ? 'bg-slate-800 text-white shadow-[inset_0_2px_4px_rgba(255,255,255,0.2)]'
-                : 'bg-slate-950/40 text-slate-400 border border-slate-800/80 hover:bg-slate-900/60'
+                ? 'rf-bg-800 text-[var(--foreground)] shadow-[inset_0_2px_4px_rgba(255,255,255,0.2)]'
+                : 'rf-bg-950 text-[var(--foreground)] opacity-70 border border-[var(--glass-border)] hover:bg-hospital-blue/10'
             }`}
           >
             Historical Completed
@@ -179,7 +179,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[10px] uppercase font-black tracking-wider text-slate-500">Network:</span>
+          <span className="text-[10px] uppercase font-black tracking-wider text-[var(--foreground)] opacity-60">Network:</span>
           <span
             className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
               onlineStatus
@@ -195,9 +195,9 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
 
       {/* Grid List */}
       {isLoading ? (
-        <div className="text-center py-20 text-slate-500 font-semibold">Syncing assignments database...</div>
+        <div className="text-center py-20 text-[var(--foreground)] opacity-60 font-semibold">Syncing assignments database...</div>
       ) : activeAssignments.length === 0 ? (
-        <div className="py-16 text-center text-slate-500 border border-dashed border-slate-800/80 rounded-2xl bg-slate-950/20">
+        <div className="py-16 text-center text-[var(--foreground)] opacity-60 border border-dashed border-[var(--glass-border)] rounded-2xl rf-bg-950">
           No dispatch tasks matching filter selection found.
         </div>
       ) : (
@@ -216,7 +216,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
             const isOfflineDisabled = isCritical && !onlineStatus && isPendingState;
 
             // Clay style border pairs based on state
-            let borderStyle = 'border-slate-800 bg-slate-900/20 shadow-[inset_0_2px_4px_rgba(255,255,255,0.02)]';
+            let borderStyle = 'border-[var(--glass-border)] rf-bg-900 shadow-[inset_0_2px_4px_rgba(255,255,255,0.02)]';
             if (isPendingState) {
               borderStyle = isCritical
                 ? 'bg-rose-500/5 border-rose-500/20 shadow-[inset_0_2px_4px_rgba(255,255,255,0.05),0_8px_16px_rgba(244,63,94,0.05)] ring-1 ring-rose-500/10'
@@ -239,35 +239,35 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
                         className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-md border ${
                           isCritical
                             ? 'bg-rose-500/10 border-rose-500/20 text-rose-400'
-                            : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400'
+                            : 'bg-indigo-500/10 border-indigo-500/20 text-hospital-blue'
                         }`}
                       >
                         {priority}
                       </span>
-                      <span className="text-[10px] text-slate-500 font-mono">ID: {a.id.substring(0, 8)}</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono">ID: {a.id.substring(0, 8)}</span>
                     </div>
 
                     <span
                       className={`text-[10px] font-extrabold px-2 py-0.5 rounded-lg border ${
                         isPendingState
-                          ? 'bg-indigo-950/30 text-indigo-400 border-indigo-900/30 animate-pulse'
+                          ? 'bg-indigo-950/30 text-hospital-blue border-indigo-900/30 animate-pulse'
                           : isAcceptedState
                           ? 'bg-sky-950/30 text-sky-400 border-sky-900/30'
                           : isInProgressState
                           ? 'bg-emerald-950/30 text-emerald-400 border-emerald-900/30'
-                          : 'bg-slate-950/50 text-slate-500 border-slate-900/50'
+                          : 'rf-bg-950 text-[var(--foreground)] opacity-60 border-[var(--glass-border)]'
                       }`}
                     >
                       {a.status}
                     </span>
                   </div>
 
-                  <h3 className="text-sm font-bold text-white mb-1">
+                  <h3 className="text-sm font-bold text-[var(--foreground)] mb-1">
                     {a.clinicalRequestTitle || `Imaging Modality Case: ${a.modalityName || 'CT Scan'}`}
                   </h3>
 
-                  <p className="text-xs text-slate-400 leading-relaxed mb-4">
-                    Assigned Clinician: <strong className="text-slate-300">{a.assignedStaffName || 'Matched Clinician'}</strong>
+                  <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed mb-4">
+                    Assigned Clinician: <strong className="text-[var(--foreground)] opacity-80">{a.assignedStaffName || 'Matched Clinician'}</strong>
                     {a.manualOverride && (
                       <span className="block mt-1 text-[10px] text-amber-500 font-semibold italic">
                         * Supervisor Overridden: {a.overrideReason}
@@ -277,7 +277,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
                 </div>
 
                 {/* Workflow Buttons */}
-                <div className="pt-3 border-t border-slate-800/60 flex flex-col gap-2">
+                <div className="pt-3 border-t border-[var(--glass-border)] flex flex-col gap-2">
                   {isPendingState && (
                     <>
                       {isOfflineDisabled && (
@@ -326,7 +326,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
                   )}
 
                   {(isCompletedState || statusUpper === 'CANCELLED' || statusUpper === 'CLOSED') && (
-                    <div className="text-[10px] text-slate-500 font-mono text-center pt-1.5 uppercase">
+                    <div className="text-[10px] text-[var(--foreground)] opacity-60 font-mono text-center pt-1.5 uppercase">
                       Timeline closed on: {new Date(a.updatedAt || a.createdAt).toLocaleDateString()}
                     </div>
                   )}

@@ -224,28 +224,28 @@ export default function LeaveModule() {
     ];
 
     return (
-      <div className="bg-slate-950/60 rounded-2xl border border-slate-800 p-6">
+      <div className="rf-bg-950 rounded-2xl border border-[var(--glass-border)] p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-white uppercase tracking-wider">
+          <h3 className="text-lg font-bold text-[var(--foreground)] uppercase tracking-wider">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </h3>
           <div className="flex gap-2">
             <button
               onClick={handlePrevMonth}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition text-xs font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg rf-bg-900 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition text-xs font-semibold cursor-pointer"
             >
               Previous
             </button>
             <button
               onClick={handleNextMonth}
-              className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white transition text-xs font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg rf-bg-900 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] transition text-xs font-semibold cursor-pointer"
             >
               Next
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-slate-500 uppercase tracking-widest">
+        <div className="grid grid-cols-7 gap-2 mb-2 text-center text-xs font-bold text-[var(--foreground)] opacity-60 uppercase tracking-widest">
           <div>Sun</div>
           <div>Mon</div>
           <div>Tue</div>
@@ -258,7 +258,7 @@ export default function LeaveModule() {
         <div className="grid grid-cols-7 gap-2">
           {calendarCells.map((day, idx) => {
             if (day === null) {
-              return <div key={`blank-${idx}`} className="h-28 bg-slate-900/10 border border-slate-900/20 rounded-xl" />;
+              return <div key={`blank-${idx}`} className="h-28 rf-bg-900 border border-[var(--glass-border)] rounded-xl" />;
             }
 
             const cellDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
@@ -277,9 +277,9 @@ export default function LeaveModule() {
             return (
               <div
                 key={`day-${day}`}
-                className="h-28 bg-slate-900/40 border border-slate-800/60 rounded-xl p-2 flex flex-col justify-between overflow-hidden relative group hover:border-slate-700 transition"
+                className="h-28 rf-bg-900 border border-[var(--glass-border)] rounded-xl p-2 flex flex-col justify-between overflow-hidden relative group hover:border-[var(--glass-border)] transition"
               >
-                <span className="text-xs font-bold text-slate-400 group-hover:text-white transition">
+                <span className="text-xs font-bold text-[var(--foreground)] opacity-70 group-hover:text-[var(--foreground)] transition">
                   {day}
                 </span>
                 <div className="flex flex-col gap-1 overflow-y-auto max-h-[80px] no-scrollbar">
@@ -302,25 +302,25 @@ export default function LeaveModule() {
   };
 
   return (
-    <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-8 relative overflow-hidden backdrop-blur-md">
+    <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-8 relative overflow-hidden backdrop-blur-md">
       <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-hospital-blue/15 blur-3xl" />
       
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h2 className="text-xl font-extrabold text-white uppercase tracking-wider">
+          <h2 className="text-xl font-extrabold text-[var(--foreground)] uppercase tracking-wider">
             Leave & Time-Off Roster
           </h2>
-          <p className="text-slate-400 text-xs mt-1">
+          <p className="text-[var(--foreground)] opacity-70 text-xs mt-1">
             Submit clinical leave requests, review pending supervisor ledger actions, and analyze approved time-off schedules.
           </p>
         </div>
 
         {/* Tab Controls */}
-        <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+        <div className="flex rounded-lg rf-bg-950 p-1 border border-[var(--glass-border)]">
           <button
             onClick={() => setActiveTab('list')}
             className={`px-4 py-1.5 rounded-md text-xs font-bold transition cursor-pointer ${
-              activeTab === 'list' ? 'bg-hospital-blue text-white shadow' : 'text-slate-400 hover:text-white'
+              activeTab === 'list' ? 'bg-hospital-blue text-white shadow' : 'text-[var(--foreground)] opacity-70 hover:text-white'
             }`}
           >
             Requests List
@@ -328,7 +328,7 @@ export default function LeaveModule() {
           <button
             onClick={() => setActiveTab('calendar')}
             className={`px-4 py-1.5 rounded-md text-xs font-bold transition cursor-pointer ${
-              activeTab === 'calendar' ? 'bg-hospital-blue text-white shadow' : 'text-slate-400 hover:text-white'
+              activeTab === 'calendar' ? 'bg-hospital-blue text-white shadow' : 'text-[var(--foreground)] opacity-70 hover:text-white'
             }`}
           >
             Calendar View
@@ -336,7 +336,7 @@ export default function LeaveModule() {
           <button
             onClick={() => setActiveTab('request')}
             className={`px-4 py-1.5 rounded-md text-xs font-bold transition cursor-pointer ${
-              activeTab === 'request' ? 'bg-hospital-blue text-white shadow' : 'text-slate-400 hover:text-white'
+              activeTab === 'request' ? 'bg-hospital-blue text-white shadow' : 'text-[var(--foreground)] opacity-70 hover:text-white'
             }`}
           >
             New Request
@@ -494,7 +494,7 @@ export default function LeaveModule() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="E.g. annual vacation plan..."
-              className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-hospital-blue transition resize-none"
+              className="w-full rf-bg-900 border border-[var(--glass-border)] rounded-lg p-2.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition resize-none"
             />
           </div>
 

@@ -221,10 +221,10 @@ export default function LiveAssignmentsTrackerPage() {
   return (
     <AuthenticatedLayout>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-white uppercase">Live Dispatches</h1>
+        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase">Live Dispatches</h1>
         <button
           onClick={fetchData}
-          className="inline-flex items-center gap-2 border border-slate-800 hover:border-slate-700 bg-slate-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:text-white transition-all duration-200"
+          className="inline-flex items-center gap-2 border border-[var(--glass-border)] hover:border-[var(--glass-border)] rf-bg-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:text-[var(--foreground)] transition-all duration-200"
         >
           <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89H18" />
@@ -236,9 +236,9 @@ export default function LiveAssignmentsTrackerPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Column: Pending Requests */}
         <div className="lg:col-span-1 space-y-6">
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <div className="flex justify-between items-center mb-6 border-b border-slate-800/60 pb-3">
-              <h2 className="text-lg font-bold text-white flex items-center gap-2">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
+            <div className="flex justify-between items-center mb-6 border-b border-[var(--glass-border)] pb-3">
+              <h2 className="text-lg font-bold text-[var(--foreground)] flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-rose-500 animate-ping" />
                 Requests Queue
               </h2>
@@ -255,18 +255,18 @@ export default function LiveAssignmentsTrackerPage() {
 
             {/* Emergency Requests Section */}
             <div className="space-y-4 mb-6">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Emergency (ER) Queue</h3>
+              <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-2">Emergency (ER) Queue</h3>
               {pendingEmergency.length === 0 ? (
-                <p className="text-xs text-slate-500 italic py-2">No pending emergency procedures</p>
+                <p className="text-xs text-[var(--foreground)] opacity-60 italic py-2">No pending emergency procedures</p>
               ) : (
                 pendingEmergency.map((r) => (
                   <div key={r.id} className="p-4 bg-rose-950/10 border border-rose-900/30 rounded-xl flex flex-col gap-3">
                     <div className="flex justify-between items-start">
                       <div>
                         <span className="text-xs font-bold bg-rose-500/20 text-rose-300 px-2 py-0.5 rounded">ER</span>
-                        <span className="ml-2 text-xs font-semibold text-white">Modality: {r.modality}</span>
+                        <span className="ml-2 text-xs font-semibold text-[var(--foreground)]">Modality: {r.modality}</span>
                       </div>
-                      <span className="text-xs font-mono text-slate-500">Dur: {r.durationMinutes}m</span>
+                      <span className="text-xs font-mono text-[var(--foreground)] opacity-60">Dur: {r.durationMinutes}m</span>
                     </div>
 
                     {user?.roles.some(role => ['Administrator', 'Supervisor'].includes(role)) && (
@@ -279,7 +279,7 @@ export default function LiveAssignmentsTrackerPage() {
                         </button>
                         <button
                           onClick={() => handleOpenOverride(r.id, 'emergency')}
-                          className="border border-slate-700 hover:border-slate-600 text-slate-300 font-semibold text-xs px-3 py-2 rounded-lg transition-all duration-200"
+                          className="border border-[var(--glass-border)] hover:border-slate-600 text-[var(--foreground)] opacity-80 font-semibold text-xs px-3 py-2 rounded-lg transition-all duration-200"
                         >
                           Override
                         </button>
@@ -292,20 +292,20 @@ export default function LiveAssignmentsTrackerPage() {
 
             {/* Theatre Requests Section */}
             <div className="space-y-4">
-              <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Theatre (OR) Queue</h3>
+              <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-2">Theatre (OR) Queue</h3>
               {pendingTheatre.length === 0 ? (
-                <p className="text-xs text-slate-500 italic py-2">No pending theatre procedures</p>
+                <p className="text-xs text-[var(--foreground)] opacity-60 italic py-2">No pending theatre procedures</p>
               ) : (
                 pendingTheatre.map((r) => (
-                  <div key={r.id} className="p-4 bg-slate-900/40 border border-slate-800/80 rounded-xl flex flex-col gap-3">
+                  <div key={r.id} className="p-4 rf-bg-900 border border-[var(--glass-border)] rounded-xl flex flex-col gap-3">
                     <div className="flex justify-between items-start">
                       <div>
-                        <span className="text-xs font-bold bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">OR</span>
-                        <span className="ml-2 text-xs font-semibold text-white">Modality: {r.modality}</span>
+                        <span className="text-xs font-bold bg-indigo-500/20 text-hospital-blue px-2 py-0.5 rounded">OR</span>
+                        <span className="ml-2 text-xs font-semibold text-[var(--foreground)]">Modality: {r.modality}</span>
                       </div>
-                      <span className="text-xs font-mono text-slate-500">Dur: {r.durationMinutes}m</span>
+                      <span className="text-xs font-mono text-[var(--foreground)] opacity-60">Dur: {r.durationMinutes}m</span>
                     </div>
-                    <p className="text-[10px] text-slate-400 font-mono">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-70 font-mono">
                       Scheduled: {new Date(r.scheduledTime).toLocaleString()}
                     </p>
 
@@ -319,7 +319,7 @@ export default function LiveAssignmentsTrackerPage() {
                         </button>
                         <button
                           onClick={() => handleOpenOverride(r.id, 'theatre')}
-                          className="border border-slate-700 hover:border-slate-600 text-slate-300 font-semibold text-xs px-3 py-2 rounded-lg transition-all duration-200"
+                          className="border border-[var(--glass-border)] hover:border-slate-600 text-[var(--foreground)] opacity-80 font-semibold text-xs px-3 py-2 rounded-lg transition-all duration-200"
                         >
                           Override
                         </button>
@@ -335,18 +335,18 @@ export default function LiveAssignmentsTrackerPage() {
 
         {/* Right 2 Columns: Live Assignment Log & Breakdown */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-            <h2 className="text-lg font-bold text-white mb-6 border-b border-slate-800/60 pb-3 flex items-center gap-2">
-              <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
+            <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 border-b border-[var(--glass-border)] pb-3 flex items-center gap-2">
+              <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
               </svg>
               Live Routing Ledger
             </h2>
 
             {isLoading ? (
-              <p className="text-sm text-slate-500 text-center py-10">Loading assignments...</p>
+              <p className="text-sm text-[var(--foreground)] opacity-60 text-center py-10">Loading assignments...</p>
             ) : assignments.length === 0 ? (
-              <div className="py-20 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+              <div className="py-20 text-center text-[var(--foreground)] opacity-60 border border-dashed border-[var(--glass-border)] rounded-xl">
                 No procedures routed yet.
               </div>
             ) : (
@@ -370,14 +370,14 @@ export default function LiveAssignmentsTrackerPage() {
                       className={`p-5 rounded-xl border space-y-4 transition-all duration-200 ${
                         isEscalated
                           ? 'bg-rose-950/30 border-rose-500 shadow-lg shadow-rose-500/20 animate-pulse'
-                          : 'bg-slate-900/40 border-slate-800/80 hover:border-indigo-500/20'
+                          : 'rf-bg-900 border-[var(--glass-border)] hover:border-indigo-500/20'
                       }`}
                     >
                       {/* Top Row: Request and Staff */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800/60 pb-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--glass-border)] pb-3">
                         <div className="flex items-center gap-3">
                           <span className={`text-xs font-bold px-2 py-0.5 rounded ${
-                            isEmergency ? 'bg-rose-500/20 text-rose-300' : 'bg-indigo-500/20 text-indigo-300'
+                            isEmergency ? 'bg-rose-500/20 text-rose-300' : 'bg-indigo-500/20 text-hospital-blue'
                           }`}>
                             {isEmergency ? 'Emergency' : 'Theatre'}
                           </span>
@@ -386,13 +386,13 @@ export default function LiveAssignmentsTrackerPage() {
                               Escalation Indicator
                             </span>
                           )}
-                          <span className="text-sm font-semibold text-white">
+                          <span className="text-sm font-semibold text-[var(--foreground)]">
                             Modality: {activeRequest?.modality} ({activeRequest?.durationMinutes}m)
                           </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-slate-400">Assigned To:</span>
-                          <span className="text-sm font-bold text-indigo-400">
+                          <span className="text-xs text-[var(--foreground)] opacity-70">Assigned To:</span>
+                          <span className="text-sm font-bold text-hospital-blue">
                             {assignment.staff.firstName} {assignment.staff.lastName}
                           </span>
                         </div>
@@ -401,20 +401,20 @@ export default function LiveAssignmentsTrackerPage() {
                       {/* Middle Row: Score parameters */}
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                          <p className="text-[10px] text-slate-500 font-mono">
+                          <p className="text-[10px] text-[var(--foreground)] opacity-60 font-mono">
                             Assignment ID: {assignment.id}
                           </p>
-                          <p className="text-[10px] text-slate-500 font-mono mt-0.5">
+                          <p className="text-[10px] text-[var(--foreground)] opacity-60 font-mono mt-0.5">
                             Timestamp: {new Date(assignment.createdAt).toLocaleString()}
                           </p>
                         </div>
                         <div className="flex items-center gap-3">
-                          <span className="text-xs text-slate-400">Fairness Match:</span>
+                          <span className="text-xs text-[var(--foreground)] opacity-70">Fairness Match:</span>
                           <div className={`h-10 w-10 rounded-full flex items-center justify-center font-bold text-xs border ${
                             assignment.score >= 80
                               ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                               : assignment.score >= 50
-                              ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20'
+                              ? 'bg-indigo-500/10 text-hospital-blue border-indigo-500/20'
                               : 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                           }`}>
                             {assignment.score.toFixed(0)}
@@ -502,7 +502,7 @@ export default function LiveAssignmentsTrackerPage() {
                 <button
                   type="button"
                   onClick={() => setOverrideModal({ ...overrideModal, isOpen: false })}
-                  className="border border-slate-800 hover:bg-slate-800 text-slate-400 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200"
+                  className="border border-[var(--glass-border)] hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-70 hover:text-white px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200"
                 >
                   Cancel
                 </button>

@@ -235,13 +235,13 @@ export default function RadiographerDashboard() {
   return (
     <AuthenticatedLayout>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-white uppercase">Radiographer Operations Console</h1>
+        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase">Radiographer Operations Console</h1>
         <div className="flex items-center gap-3">
-          <span className="text-xs text-slate-500 font-semibold uppercase">Active Profile:</span>
+          <span className="text-xs text-[var(--foreground)] opacity-60 font-semibold uppercase">Active Profile:</span>
           <select
             value={selectedStaffId}
             onChange={(e) => setSelectedStaffId(e.target.value)}
-            className="bg-slate-900 border border-slate-800 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-indigo-500 text-white font-medium"
+            className="clay-input text-xs px-2.5 py-1.5 text-[var(--foreground)] font-medium"
           >
             {staffList.map((s) => (
               <option key={s.id} value={s.id}>
@@ -256,14 +256,14 @@ export default function RadiographerDashboard() {
         {queuedCount > 0 && (
           <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-bold text-amber-400 flex items-center gap-2">
+              <p className="text-sm font-bold text-amber-600 flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-amber-500 animate-ping" />
                 Offline Caching Active
               </p>
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-[var(--foreground)] opacity-70 mt-1">
                 You have {queuedCount} pending operational logs stored in local IndexedDB. They will sync automatically when online.
               </p>
-              {syncMessage && <p className="text-[10px] font-mono text-slate-400 mt-1">{syncMessage}</p>}
+              {syncMessage && <p className="text-[10px] font-mono text-[var(--foreground)] opacity-70 mt-1">{syncMessage}</p>}
             </div>
             {navigator.onLine && (
               <button
@@ -277,38 +277,38 @@ export default function RadiographerDashboard() {
         )}
 
         {errorMsg && (
-          <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-200 text-sm">
+          <div className="p-4 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-500 text-sm font-medium">
             {errorMsg}
           </div>
         )}
 
         {isLoading ? (
-          <div className="text-center py-20 text-slate-500">Loading personal queue...</div>
+          <div className="text-center py-20 text-[var(--foreground)] opacity-60">Loading personal queue...</div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
+
             {/* Left Column: Profile Card & Availability Control */}
             <div className="lg:col-span-1 space-y-6">
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4">Profile Availability</h3>
-                
+              <div className="clay-card p-6">
+                <h3 className="text-xs font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wider mb-4">Profile Availability</h3>
+
                 {activeProfile ? (
                   <div className="space-y-4">
                     <div>
-                      <h4 className="text-lg font-bold text-white">{activeProfile.firstName} {activeProfile.lastName}</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Status: {activeProfile.status}</p>
+                      <h4 className="text-lg font-bold text-[var(--foreground)]">{activeProfile.firstName} {activeProfile.lastName}</h4>
+                      <p className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">Status: {activeProfile.status}</p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-800 space-y-3">
-                      <p className="text-xs text-slate-400">Current availability: <strong className="text-indigo-400">{activeProfile.availability}</strong></p>
-                      
+                    <div className="pt-2 border-t border-[var(--glass-border)] space-y-3">
+                      <p className="text-xs text-[var(--foreground)] opacity-70">Current availability: <strong className="text-hospital-blue opacity-100">{activeProfile.availability}</strong></p>
+
                       <div className="grid grid-cols-3 gap-2">
                         <button
                           onClick={() => handleUpdateStatus('Available')}
                           className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                             activeProfile.availability === 'Available'
                               ? 'bg-emerald-600 text-white border-emerald-500'
-                              : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
+                              : 'bg-transparent text-[var(--foreground)] opacity-70 border-[var(--glass-border)] hover:bg-hospital-blue/10 hover:opacity-100'
                           }`}
                         >
                           Available
@@ -318,7 +318,7 @@ export default function RadiographerDashboard() {
                           className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                             activeProfile.availability === 'Break'
                               ? 'bg-amber-600 text-white border-amber-500'
-                              : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
+                              : 'bg-transparent text-[var(--foreground)] opacity-70 border-[var(--glass-border)] hover:bg-hospital-blue/10 hover:opacity-100'
                           }`}
                         >
                           Break
@@ -327,8 +327,8 @@ export default function RadiographerDashboard() {
                           onClick={() => handleUpdateStatus('Off Duty')}
                           className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
                             activeProfile.availability === 'Off Duty'
-                              ? 'bg-slate-700 text-white border-slate-600'
-                              : 'bg-slate-950 text-slate-400 border-slate-800 hover:bg-slate-900'
+                              ? 'bg-slate-600 text-white border-slate-500'
+                              : 'bg-transparent text-[var(--foreground)] opacity-70 border-[var(--glass-border)] hover:bg-hospital-blue/10 hover:opacity-100'
                           }`}
                         >
                           Off Duty
@@ -336,44 +336,44 @@ export default function RadiographerDashboard() {
                       </div>
                     </div>
 
-                    <div className="pt-4 border-t border-slate-800 flex justify-between items-center text-xs">
-                      <span className="text-slate-400">Procedures Completed:</span>
-                      <span className="font-bold text-indigo-400 text-sm">{completedCount}</span>
+                    <div className="pt-4 border-t border-[var(--glass-border)] flex justify-between items-center text-xs">
+                      <span className="text-[var(--foreground)] opacity-70">Procedures Completed:</span>
+                      <span className="font-bold text-hospital-blue text-sm">{completedCount}</span>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 italic">No matching technologist profile found.</p>
+                  <p className="text-xs text-[var(--foreground)] opacity-50 italic">No matching technologist profile found.</p>
                 )}
               </div>
             </div>
 
             {/* Right 2 Columns: Assigned Task Queue */}
             <div className="lg:col-span-2 space-y-6">
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-                <h2 className="text-lg font-bold text-white mb-6 border-b border-slate-800/60 pb-3 flex items-center justify-between">
+              <div className="clay-card p-6">
+                <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 border-b border-[var(--glass-border)] pb-3 flex items-center justify-between">
                   <span>Your Operational Task Queue</span>
-                  <span className="text-xs bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2.5 py-0.5 rounded-md font-semibold">
+                  <span className="text-xs bg-hospital-blue/10 text-hospital-blue border border-hospital-blue/20 px-2.5 py-0.5 rounded-md font-semibold">
                     {myEmergencies.length + myTheatres.length} Active Procedures
                   </span>
                 </h2>
 
                 {myEmergencies.length === 0 && myTheatres.length === 0 ? (
-                  <div className="py-20 text-center text-slate-500 border border-dashed border-slate-800 rounded-xl">
+                  <div className="py-20 text-center text-[var(--foreground)] opacity-60 border border-dashed border-[var(--glass-border)] rounded-xl">
                     You have no active procedures assigned. Keep availability status at &quot;Available&quot; to receive routes.
                   </div>
                 ) : (
                   <div className="space-y-4">
                     {/* Emergencies */}
                     {myEmergencies.map((req) => (
-                      <div key={req.id} className="p-4 bg-rose-950/10 border border-rose-900/30 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div key={req.id} className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-[10px] font-black uppercase bg-rose-600 text-white px-2 py-0.5 rounded-md">
                               Emergency
                             </span>
-                            <span className="text-xs font-semibold text-slate-400">Patient ID: {req.patientId}</span>
+                            <span className="text-xs font-semibold text-[var(--foreground)] opacity-70">Patient ID: {req.patientId}</span>
                           </div>
-                          <p className="text-sm font-bold text-white">
+                          <p className="text-sm font-bold text-[var(--foreground)]">
                             Modality: {req.modality} @ {req.location}
                           </p>
                         </div>
@@ -381,7 +381,7 @@ export default function RadiographerDashboard() {
                           {!req.isAcknowledged ? (
                             <button
                               onClick={() => handleAcknowledge(req.id)}
-                              className="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow"
+                              className="bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow"
                             >
                               Acknowledge
                             </button>
@@ -399,22 +399,22 @@ export default function RadiographerDashboard() {
 
                     {/* Theatres */}
                     {myTheatres.map((req) => (
-                      <div key={req.id} className="p-4 bg-slate-900/40 border border-slate-800 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+                      <div key={req.id} className="p-4 bg-hospital-blue/5 border border-[var(--glass-border)] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-[10px] font-black uppercase bg-indigo-600 text-white px-2 py-0.5 rounded-md">
+                            <span className="text-[10px] font-black uppercase bg-hospital-blue text-white px-2 py-0.5 rounded-md">
                               Theatre Request
                             </span>
-                            <span className="text-xs font-semibold text-slate-400">Patient ID: {req.patientId}</span>
+                            <span className="text-xs font-semibold text-[var(--foreground)] opacity-70">Patient ID: {req.patientId}</span>
                           </div>
-                          <p className="text-sm font-bold text-white">
+                          <p className="text-sm font-bold text-[var(--foreground)]">
                             Modality: {req.modality} @ {req.location}
                           </p>
-                          <p className="text-[10px] text-slate-500 font-mono">
+                          <p className="text-[10px] text-[var(--foreground)] opacity-50 font-mono">
                             Scheduled: {new Date(req.scheduledTime).toLocaleString()}
                           </p>
                         </div>
-                        <div className="text-xs text-indigo-400 font-bold bg-indigo-950/20 border border-indigo-900/20 px-3 py-1.5 rounded-lg">
+                        <div className="text-xs text-hospital-blue font-bold bg-hospital-blue/10 border border-hospital-blue/20 px-3 py-1.5 rounded-lg">
                           Coverage Scheduled
                         </div>
                       </div>

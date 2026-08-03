@@ -32,7 +32,7 @@ export default function Calendar({
   return (
     <div className={`clay-card p-6 ${className}`}>
       <div className="flex items-center justify-between mb-6">
-        <h3 className="text-base font-extrabold text-white tracking-wide">
+        <h3 className="text-base font-extrabold text-[var(--foreground)] tracking-wide">
           {monthNames[month]} {year}
         </h3>
       </div>
@@ -61,7 +61,7 @@ export default function Calendar({
               onClick={() => onDateClick?.(dateStr)}
               className="h-16 clay-card p-2 flex flex-col justify-between cursor-pointer hover:scale-[1.03] transition-all"
             >
-              <span className="text-xs font-bold text-white/90">{day}</span>
+              <span className="text-xs font-bold text-[var(--foreground)]/90">{day}</span>
               <div className="flex flex-col gap-0.5 mt-1 overflow-hidden">
                 {dayEvents.slice(0, 2).map((ev, i) => (
                   <span
@@ -72,7 +72,7 @@ export default function Calendar({
                   </span>
                 ))}
                 {dayEvents.length > 2 && (
-                  <span className="text-[7px] font-medium text-slate-500">
+                  <span className="text-[7px] font-medium text-[var(--foreground)] opacity-60">
                     +{dayEvents.length - 2} more
                   </span>
                 )}

@@ -799,7 +799,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
         };
       case 'Disconnected':
         return {
-          container: 'bg-slate-800 text-slate-400 border border-slate-700',
+          container: 'rf-bg-800 text-[var(--foreground)] opacity-70 border border-[var(--glass-border)]',
           dot: 'bg-slate-500',
           desc: 'Real-time sync channel is offline. Reconnect loop in progress...',
         };
@@ -837,13 +837,13 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
   const lastBackupVerification = latestBackup ? latestBackup.status : 'None';
 
   return (
-    <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-8 relative overflow-hidden backdrop-blur-md max-w-4xl mx-auto shadow-xl">
+    <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-8 relative overflow-hidden backdrop-blur-md max-w-4xl mx-auto shadow-xl">
       <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-hospital-blue/15 blur-3xl" />
       
-      <h2 className="text-xl font-extrabold text-white mb-2 uppercase tracking-wider">
+      <h2 className="text-xl font-extrabold text-[var(--foreground)] mb-2 uppercase tracking-wider">
         {getViewTitle()}
       </h2>
-      <p className="text-slate-400 text-sm mb-6 max-w-2xl">
+      <p className="text-[var(--foreground)] opacity-70 text-sm mb-6 max-w-2xl">
         {getViewDesc()}
       </p>
 
@@ -851,7 +851,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       {subView === 'config' && (
         <div className="space-y-6">
           {loading ? (
-            <div className="text-center py-12 text-slate-500 font-medium animate-pulse">
+            <div className="text-center py-12 text-[var(--foreground)] opacity-60 font-medium animate-pulse">
               Loading configuration data...
             </div>
           ) : (
@@ -866,33 +866,33 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                     <span>Integration toggle controls are restricted to Administrator accounts.</span>
                   </div>
                 )}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-950/60 p-6 rounded-xl border border-slate-800/60">
-                  <div className="flex items-center justify-between p-4 bg-slate-900/40 rounded-lg border border-slate-800/50">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)]">
+                  <div className="flex items-center justify-between p-4 rf-bg-900 rounded-lg border border-[var(--glass-border)]">
                     <div>
-                      <span className="text-xs font-bold text-white block">RIS Synchronization</span>
-                      <span className="text-[10px] text-slate-500">Toggle live RIS integration broker</span>
+                      <span className="text-xs font-bold text-[var(--foreground)] block">RIS Synchronization</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60">Toggle live RIS integration broker</span>
                     </div>
                     <button
                       onClick={() => handleToggleIntegration('ris', risEnabled)}
                       disabled={savingKey !== null || !isAdmin}
                       className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        !isAdmin ? 'opacity-40 cursor-not-allowed bg-slate-800' : 'cursor-pointer'
+                        !isAdmin ? 'opacity-40 cursor-not-allowed rf-bg-800' : 'cursor-pointer'
                       } ${risEnabled ? 'bg-hospital-blue' : 'bg-slate-700'}`}
                     >
                       <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${risEnabled ? 'translate-x-4' : 'translate-x-0'}`} />
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between p-4 bg-slate-900/40 rounded-lg border border-slate-800/50">
+                  <div className="flex items-center justify-between p-4 rf-bg-900 rounded-lg border border-[var(--glass-border)]">
                     <div>
-                      <span className="text-xs font-bold text-white block">HL7 Protocol Sync</span>
-                      <span className="text-[10px] text-slate-500">Enable active HL7 background feeds</span>
+                      <span className="text-xs font-bold text-[var(--foreground)] block">HL7 Protocol Sync</span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-60">Enable active HL7 background feeds</span>
                     </div>
                     <button
                       onClick={() => handleToggleIntegration('hl7', hl7Enabled)}
                       disabled={savingKey !== null || !isAdmin}
                       className={`relative inline-flex h-5 w-9 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                        !isAdmin ? 'opacity-40 cursor-not-allowed bg-slate-800' : 'cursor-pointer'
+                        !isAdmin ? 'opacity-40 cursor-not-allowed rf-bg-800' : 'cursor-pointer'
                       } ${hl7Enabled ? 'bg-hospital-blue' : 'bg-slate-700'}`}
                     >
                       <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${hl7Enabled ? 'translate-x-4' : 'translate-x-0'}`} />
@@ -902,15 +902,15 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               </div>
 
               {/* Threshold Forms */}
-              <div className="bg-slate-950/40 p-6 rounded-xl border border-slate-800/60 space-y-5">
-                <h3 className="text-xs font-bold text-white uppercase tracking-wider mb-2">
+              <div className="rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)] space-y-5">
+                <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider mb-2">
                   System Limits & SLA Thresholds
                 </h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* NOTIFICATION_RETRY_COUNT */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-400 block">
+                    <label className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">
                       Notification Retry Count
                     </label>
                     <div className="flex gap-2">
@@ -920,7 +920,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                         max="10"
                         value={retryCount}
                         onChange={(e) => setRetryCount(e.target.value)}
-                        className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white w-20 focus:outline-none focus:border-hospital-blue transition-colors"
+                        className="rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] w-20 focus:outline-none focus:border-hospital-blue transition-colors"
                       />
                       <button
                         onClick={() => handleUpdateKey('NOTIFICATION_RETRY_COUNT', retryCount)}
@@ -934,7 +934,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
                   {/* REMINDER_INTERVAL */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-400 block">
+                    <label className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">
                       Reminder Delay (Minutes)
                     </label>
                     <div className="flex gap-2">
@@ -944,7 +944,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                         max="60"
                         value={reminderInterval}
                         onChange={(e) => setReminderInterval(e.target.value)}
-                        className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white w-20 focus:outline-none focus:border-hospital-blue transition-colors"
+                        className="rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] w-20 focus:outline-none focus:border-hospital-blue transition-colors"
                       />
                       <button
                         onClick={() => handleUpdateKey('REMINDER_INTERVAL', reminderInterval)}
@@ -958,7 +958,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
                   {/* ESCALATION_INTERVAL */}
                   <div className="space-y-2">
-                    <label className="text-xs font-semibold text-slate-400 block">
+                    <label className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">
                       Escalation SLA (Minutes)
                     </label>
                     <div className="flex gap-2">
@@ -968,7 +968,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                         max="120"
                         value={escalationInterval}
                         onChange={(e) => setEscalationInterval(e.target.value)}
-                        className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white w-20 focus:outline-none focus:border-hospital-blue transition-colors"
+                        className="rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] w-20 focus:outline-none focus:border-hospital-blue transition-colors"
                       />
                       <button
                         onClick={() => handleUpdateKey('ESCALATION_INTERVAL', escalationInterval)}
@@ -989,13 +989,13 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               </div>
 
               {/* Integration Health Console */}
-              <div className="bg-slate-950/40 p-6 rounded-xl border border-slate-800/60 space-y-6">
+              <div className="rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)] space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">
                       Integration Health & Telemetry Console
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">
                       Monitor live MLLP/TCP pipeline throughput and error diagnostics.
                     </p>
                   </div>
@@ -1005,36 +1005,36 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-400 leading-relaxed italic border-l-2 border-slate-800 pl-3">
+                <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed italic border-l-2 border-[var(--glass-border)] pl-3">
                   {healthBadge.desc}
                 </p>
 
                 {/* Telemetry Grid */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Connection Status</span>
-                    <span className={`text-md font-extrabold mt-2 ${wsConnected ? 'text-emerald-400' : 'text-slate-400'}`}>
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Connection Status</span>
+                    <span className={`text-md font-extrabold mt-2 ${wsConnected ? 'text-emerald-400' : 'text-[var(--foreground)] opacity-70'}`}>
                       {wsConnected ? 'ACTIVE' : 'OFFLINE'}
                     </span>
                   </div>
 
-                  <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Messages Received</span>
-                    <span className="text-md font-extrabold text-white mt-2 font-mono">
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Messages Received</span>
+                    <span className="text-md font-extrabold text-[var(--foreground)] mt-2 font-mono">
                       {telemetry.messagesReceived}
                     </span>
                   </div>
 
-                  <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Messages Processed</span>
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Messages Processed</span>
                     <span className="text-md font-extrabold text-emerald-400 mt-2 font-mono">
                       {telemetry.messagesProcessed}
                     </span>
                   </div>
 
-                  <div className="bg-slate-900/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Error Count</span>
-                    <span className={`text-md font-extrabold mt-2 font-mono ${telemetry.failedMessages > 0 ? 'text-rose-400 animate-pulse' : 'text-slate-400'}`}>
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Error Count</span>
+                    <span className={`text-md font-extrabold mt-2 font-mono ${telemetry.failedMessages > 0 ? 'text-rose-400 animate-pulse' : 'text-[var(--foreground)] opacity-70'}`}>
                       {telemetry.failedMessages}
                     </span>
                   </div>
@@ -1043,13 +1043,13 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
               {/* Error Queue Inspector Table */}
               {isAdmin && (
-                <div className="bg-slate-950/40 p-6 rounded-xl border border-slate-800/60 space-y-4">
+                <div className="rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)] space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                      <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">
                         Integration Error Queue Inspector
                       </h3>
-                      <p className="text-[10px] text-slate-500 mt-0.5">
+                      <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">
                         Inspect parser schema mismatches, duplicate Order IDs, or database failures.
                       </p>
                     </div>
@@ -1065,7 +1065,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-850 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
+                        <tr className="border-b border-slate-850 text-[var(--foreground)] opacity-60 text-[10px] font-bold uppercase tracking-wider">
                           <th className="py-2.5 px-3">Timestamp</th>
                           <th className="py-2.5 px-3">Status</th>
                           <th className="py-2.5 px-3">Attempts</th>
@@ -1076,14 +1076,14 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                       <tbody className="divide-y divide-slate-900/50 text-[11px]">
                         {errorQueue.length === 0 ? (
                           <tr>
-                            <td colSpan={5} className="py-8 text-center text-slate-500 font-medium">
+                            <td colSpan={5} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium">
                               No integration failures recorded in log queue.
                             </td>
                           </tr>
                         ) : (
                           errorQueue.map((err) => (
-                            <tr key={err.id} className="hover:bg-slate-900/20 transition-colors">
-                              <td className="py-3 px-3 text-slate-400 font-mono whitespace-nowrap">
+                            <tr key={err.id} className="hover:bg-hospital-blue/10 transition-colors">
+                              <td className="py-3 px-3 text-[var(--foreground)] opacity-70 font-mono whitespace-nowrap">
                                 {new Date(err.timestamp).toLocaleString()}
                               </td>
                               <td className="py-3 px-3">
@@ -1097,7 +1097,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                                   {err.status}
                                 </span>
                               </td>
-                              <td className="py-3 px-3 text-slate-300 font-bold">
+                              <td className="py-3 px-3 text-[var(--foreground)] opacity-80 font-bold">
                                 {err.retryAttempts}
                               </td>
                               <td className="py-3 px-3 text-rose-300/95 font-mono max-w-xs truncate" title={err.errorReason}>
@@ -1109,7 +1109,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                                     setSelectedError(err);
                                     setIsReviewOpen(true);
                                   }}
-                                  className="text-slate-400 hover:text-white font-bold bg-slate-900 border border-slate-800 hover:border-slate-700 px-2 py-1 rounded text-[10px] cursor-pointer transition-colors"
+                                  className="text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] font-bold rf-bg-900 border border-[var(--glass-border)] hover:border-[var(--glass-border)] px-2 py-1 rounded text-[10px] cursor-pointer transition-colors"
                                 >
                                   Review
                                 </button>
@@ -1152,35 +1152,35 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
             <>
               {/* Telemetry Stats */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Last Backup Run</span>
-                  <span className="text-xs font-bold text-white mt-2 truncate">
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Last Backup Run</span>
+                  <span className="text-xs font-bold text-[var(--foreground)] mt-2 truncate">
                     {lastBackupTime}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Backup Status</span>
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Backup Status</span>
                   <span className={`text-xs font-extrabold mt-2 ${
                     lastBackupStatus === 'Verified' ? 'text-emerald-400' : 
-                    lastBackupStatus === 'Failed' ? 'text-rose-400 animate-pulse' : 'text-slate-400'
+                    lastBackupStatus === 'Failed' ? 'text-rose-400 animate-pulse' : 'text-[var(--foreground)] opacity-70'
                   }`}>
                     {lastBackupStatus}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Last Backup Size</span>
-                  <span className="text-xs font-bold text-white mt-2 font-mono">
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Last Backup Size</span>
+                  <span className="text-xs font-bold text-[var(--foreground)] mt-2 font-mono">
                     {lastBackupSize}
                   </span>
                 </div>
 
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Verification Status</span>
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Verification Status</span>
                   <span className={`text-xs font-extrabold mt-2 ${
                     lastBackupVerification === 'Verified' ? 'text-emerald-400 animate-pulse' : 
-                    lastBackupVerification === 'Failed' ? 'text-rose-400' : 'text-slate-400'
+                    lastBackupVerification === 'Failed' ? 'text-rose-400' : 'text-[var(--foreground)] opacity-70'
                   }`}>
                     {lastBackupVerification}
                   </span>
@@ -1188,13 +1188,13 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               </div>
 
               {/* Backup Archives Grid */}
-              <div className="bg-slate-950/40 p-6 rounded-xl border border-slate-800/60 space-y-4">
+              <div className="rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)] space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">
                       Disaster Recovery & Encrypted Snapshot Archives
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">
                       Roll back database tables, configurations, and static reports using AES-256 decrypted snapshots.
                     </p>
                   </div>
@@ -1220,7 +1220,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
-                      <tr className="border-b border-slate-850 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
+                      <tr className="border-b border-slate-850 text-[var(--foreground)] opacity-60 text-[10px] font-bold uppercase tracking-wider">
                         <th className="py-2.5 px-3">Archive Filename</th>
                         <th className="py-2.5 px-3">Type</th>
                         <th className="py-2.5 px-3">File Size</th>
@@ -1232,29 +1232,29 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                     <tbody className="divide-y divide-slate-900/50 text-[11px]">
                       {backupsLoading ? (
                         <tr>
-                          <td colSpan={6} className="py-8 text-center text-slate-500 font-medium animate-pulse">
+                          <td colSpan={6} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium animate-pulse">
                             Loading backup records...
                           </td>
                         </tr>
                       ) : backups.length === 0 ? (
                         <tr>
-                          <td colSpan={6} className="py-8 text-center text-slate-500 font-medium">
+                          <td colSpan={6} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium">
                             No backup archives recorded in catalog database logs.
                           </td>
                         </tr>
                       ) : (
                         backups.map((log) => (
-                          <tr key={log.id} className="hover:bg-slate-900/20 transition-colors">
-                            <td className="py-3 px-3 text-slate-300 font-mono max-w-xs truncate" title={log.filename}>
+                          <tr key={log.id} className="hover:bg-hospital-blue/10 transition-colors">
+                            <td className="py-3 px-3 text-[var(--foreground)] opacity-80 font-mono max-w-xs truncate" title={log.filename}>
                               {log.filename}
                             </td>
-                            <td className="py-3 px-3 text-slate-400 font-medium">
+                            <td className="py-3 px-3 text-[var(--foreground)] opacity-70 font-medium">
                               {log.backupType}
                             </td>
-                            <td className="py-3 px-3 text-slate-300 font-mono">
+                            <td className="py-3 px-3 text-[var(--foreground)] opacity-80 font-mono">
                               {formatBytes(log.backupSize)}
                             </td>
-                            <td className="py-3 px-3 text-slate-400">
+                            <td className="py-3 px-3 text-[var(--foreground)] opacity-70">
                               {new Date(log.createdAt).toLocaleString()}
                             </td>
                             <td className="py-3 px-3">
@@ -1276,7 +1276,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                                 className={`font-bold border px-3 py-1.5 rounded text-[10px] cursor-pointer transition-colors ${
                                   log.status === 'Verified'
                                     ? 'bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20 hover:border-rose-500/30'
-                                    : 'bg-slate-800 border-slate-700 text-slate-500 cursor-not-allowed opacity-50'
+                                    : 'rf-bg-800 border-[var(--glass-border)] text-[var(--foreground)] opacity-60 cursor-not-allowed opacity-50'
                                 }`}
                               >
                                 Restore
@@ -1313,15 +1313,15 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
             <>
               {/* Telemetry/Version Stats Card */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Current System Version</span>
-                  <span className="text-lg font-extrabold text-white mt-2 font-mono">{currentVersion}</span>
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Current System Version</span>
+                  <span className="text-lg font-extrabold text-[var(--foreground)] mt-2 font-mono">{currentVersion}</span>
                 </div>
 
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Global Maintenance Mode</span>
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Global Maintenance Mode</span>
                   <div className="flex items-center justify-between mt-2">
-                    <span className={`text-xs font-extrabold ${maintenanceMode ? 'text-rose-400 animate-pulse' : 'text-slate-400'}`}>
+                    <span className={`text-xs font-extrabold ${maintenanceMode ? 'text-rose-400 animate-pulse' : 'text-[var(--foreground)] opacity-70'}`}>
                       {maintenanceMode ? 'ACTIVE (WRITE LOCK)' : 'INACTIVE (LIVE)'}
                     </span>
                     <button
@@ -1337,8 +1337,8 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   </div>
                 </div>
 
-                <div className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Migration Registry Status</span>
+                <div className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
+                  <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Migration Registry Status</span>
                   <span className="text-xs font-bold text-emerald-400 mt-2 font-mono">
                     {migrationHistory.length} Record(s) Logged
                   </span>
@@ -1361,23 +1361,23 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               )}
 
               {/* Upgrade Stepper Console */}
-              <div className="bg-slate-950/40 p-6 rounded-xl border border-slate-800/60 space-y-6">
+              <div className="rf-bg-950 p-6 rounded-xl border border-[var(--glass-border)] space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-855 pb-4">
                   <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">
                       Migration Gates & Upgrade Wizard
                     </h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">
                       Verify environment safety boundaries, export state snapshots, and apply database migrations.
                     </p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Target Version:</label>
+                    <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider">Target Version:</label>
                     <select
                       value={selectedMigrationVersion}
                       onChange={(e) => setSelectedMigrationVersion(e.target.value)}
                       disabled={upgrading || preChecking || exporting}
-                      className="bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-hospital-blue transition-colors"
+                      className="rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-1.5 text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors"
                     >
                       <option value="v1.5">v1.5 (Recommended schema & index upgrade)</option>
                       <option value="v2.0">v2.0 (Major release - breaking updates)</option>
@@ -1388,48 +1388,48 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Workflow Stepper Grid */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* Step 1: Pre-Upgrade Checks */}
-                  <div className="bg-slate-900/30 p-4 rounded-xl border border-slate-800/50 space-y-4 flex flex-col justify-between">
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] space-y-4 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex justify-between items-start">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Phase 1: Environment</span>
+                        <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">Phase 1: Environment</span>
                         <span className={`inline-flex px-1.5 py-0.5 rounded text-[8px] font-bold border ${
                           preCheckResult?.canUpgrade
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
                             : preCheckResult
                             ? 'bg-rose-500/10 text-rose-400 border-rose-500/20'
-                            : 'bg-slate-800 text-slate-500 border-slate-700'
+                            : 'rf-bg-800 text-[var(--foreground)] opacity-60 border-[var(--glass-border)]'
                         }`}>
                           {preCheckResult?.canUpgrade ? 'PASSED' : preCheckResult ? 'FAILED' : 'PENDING'}
                         </span>
                       </div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">Pre-Upgrade Safety Checks</h4>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">
+                      <h4 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Pre-Upgrade Safety Checks</h4>
+                      <p className="text-[10px] text-[var(--foreground)] opacity-60 leading-relaxed">
                         Verifies database latency ping, storage capacity, and whether a backup was completed in the last 60 minutes.
                       </p>
 
                       {preCheckResult && (
                         <div className="space-y-1.5 pt-2 text-[10px] font-mono border-t border-slate-850">
                           <div className="flex justify-between">
-                            <span className="text-slate-500">DB Ping Status:</span>
+                            <span className="text-[var(--foreground)] opacity-60">DB Ping Status:</span>
                             <span className={preCheckResult.databaseHealth.status === 'Success' ? 'text-emerald-400' : 'text-rose-455'}>
                               {preCheckResult.databaseHealth.status} ({preCheckResult.databaseHealth.latencyMs}ms)
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">Storage capacity:</span>
+                            <span className="text-[var(--foreground)] opacity-60">Storage capacity:</span>
                             <span className={preCheckResult.storage.status === 'Success' ? 'text-emerald-400' : 'text-rose-455'}>
                               {preCheckResult.storage.freeSpaceGb} GB Free ({preCheckResult.storage.status})
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">Backup age:</span>
+                            <span className="text-[var(--foreground)] opacity-60">Backup age:</span>
                             <span className={preCheckResult.lastBackup.status === 'Success' ? 'text-emerald-400' : 'text-rose-455'}>
                               {preCheckResult.lastBackup.status === 'Success' ? `${preCheckResult.lastBackup.ageMinutes} min old` : 'Expired/None'}
                             </span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="text-slate-500">Active sessions:</span>
-                            <span className="text-white">{preCheckResult.activeSessions.count} Active</span>
+                            <span className="text-[var(--foreground)] opacity-60">Active sessions:</span>
+                            <span className="text-[var(--foreground)]">{preCheckResult.activeSessions.count} Active</span>
                           </div>
                         </div>
                       )}
@@ -1444,20 +1444,20 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   </div>
 
                   {/* Step 2: System Export */}
-                  <div className="bg-slate-900/30 p-4 rounded-xl border border-slate-800/50 space-y-4 flex flex-col justify-between">
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] space-y-4 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex justify-between items-start">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Phase 2: Data Preservation</span>
+                        <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">Phase 2: Data Preservation</span>
                         <span className={`inline-flex px-1.5 py-0.5 rounded text-[8px] font-bold border ${
                           upgradeLogs.some(log => log.includes('offline data backup exported') || log.includes('Preserving') || log.includes('exports'))
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                            : 'bg-slate-800 text-slate-500 border-slate-700'
+                            : 'rf-bg-800 text-[var(--foreground)] opacity-60 border-[var(--glass-border)]'
                         }`}>
                           {upgradeLogs.some(log => log.includes('offline data backup exported')) ? 'COMPLETED' : 'PENDING'}
                         </span>
                       </div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">Preservation Export Dumps</h4>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">
+                      <h4 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Preservation Export Dumps</h4>
+                      <p className="text-[10px] text-[var(--foreground)] opacity-60 leading-relaxed">
                         Serialize dynamic system database configurations, client accounts, and security audit tables into physical offline JSON states.
                       </p>
                     </div>
@@ -1471,20 +1471,20 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   </div>
 
                   {/* Step 3: Run Upgrade */}
-                  <div className="bg-slate-900/30 p-4 rounded-xl border border-slate-800/50 space-y-4 flex flex-col justify-between">
+                  <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] space-y-4 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex justify-between items-start">
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Phase 3: Schema Upgrade</span>
+                        <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">Phase 3: Schema Upgrade</span>
                         <span className={`inline-flex px-1.5 py-0.5 rounded text-[8px] font-bold border ${
                           currentVersion === selectedMigrationVersion
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
-                            : 'bg-slate-800 text-slate-500 border-slate-700'
+                            : 'rf-bg-800 text-[var(--foreground)] opacity-60 border-[var(--glass-border)]'
                         }`}>
                           {currentVersion === selectedMigrationVersion ? 'UP-TO-DATE' : 'OUTDATED'}
                         </span>
                       </div>
-                      <h4 className="text-xs font-bold text-white uppercase tracking-wider">Execute Upgrade Runner</h4>
-                      <p className="text-[10px] text-slate-500 leading-relaxed">
+                      <h4 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Execute Upgrade Runner</h4>
+                      <p className="text-[10px] text-[var(--foreground)] opacity-60 leading-relaxed">
                         Run schema alters, index rebuilds, integrity validations, and automated rollbacks on any constraint errors.
                       </p>
                     </div>
@@ -1495,7 +1495,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                       className={`w-full font-bold text-[10px] py-2 rounded-lg transition-colors cursor-pointer ${
                         maintenanceMode && preCheckResult?.canUpgrade
                           ? 'bg-rose-600 hover:bg-rose-500 text-white'
-                          : 'bg-slate-800 text-slate-500 border border-slate-750 cursor-not-allowed'
+                          : 'rf-bg-800 text-[var(--foreground)] opacity-60 border border-slate-750 cursor-not-allowed'
                       }`}
                     >
                       {upgrading ? 'Upgrading System...' : 'Execute Upgrade Run'}
@@ -1506,17 +1506,17 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Upgrade Console Logs Terminal */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Live Migration Log Console Stream</span>
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider">Live Migration Log Console Stream</span>
                     <button
                       onClick={() => setUpgradeLogs([])}
-                      className="text-[9px] text-slate-500 hover:text-white transition-colors uppercase font-bold"
+                      className="text-[9px] text-[var(--foreground)] opacity-60 hover:text-[var(--foreground)] transition-colors uppercase font-bold"
                     >
                       Clear Terminal Output
                     </button>
                   </div>
-                  <div className="bg-slate-950 border border-slate-850 rounded-xl p-4 font-mono text-[10px] text-slate-300 leading-relaxed max-h-48 overflow-y-auto space-y-1.5 select-text">
+                  <div className="rf-bg-950 border border-slate-850 rounded-xl p-4 font-mono text-[10px] text-[var(--foreground)] opacity-80 leading-relaxed max-h-48 overflow-y-auto space-y-1.5 select-text">
                     {upgradeLogs.length === 0 ? (
-                      <span className="text-slate-600 italic">Terminal awaiting script executions...</span>
+                      <span className="text-[var(--foreground)] opacity-60 italic">Terminal awaiting script executions...</span>
                     ) : (
                       upgradeLogs.map((log, index) => (
                         <div
@@ -1528,7 +1528,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                               ? 'text-emerald-400'
                               : log.includes('Stage')
                               ? 'text-hospital-blue font-bold'
-                              : 'text-slate-300'
+                              : 'text-[var(--foreground)] opacity-80'
                           }`}
                         >
                           {log}
@@ -1541,14 +1541,14 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Historic Upgrades Table */}
                 <div className="space-y-3 pt-2">
                   <div>
-                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Historic Migrations Execution Ledger</h4>
-                    <p className="text-[9px] text-slate-600">Chronological history of successful runs, database validation passes, or rollback actions.</p>
+                    <h4 className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider">Historic Migrations Execution Ledger</h4>
+                    <p className="text-[9px] text-[var(--foreground)] opacity-60">Chronological history of successful runs, database validation passes, or rollback actions.</p>
                   </div>
 
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-850 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
+                        <tr className="border-b border-slate-850 text-[var(--foreground)] opacity-60 text-[10px] font-bold uppercase tracking-wider">
                           <th className="py-2 px-3">Target Version</th>
                           <th className="py-2 px-3">Execution Status</th>
                           <th className="py-2 px-3">Applied At</th>
@@ -1560,20 +1560,20 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                       <tbody className="divide-y divide-slate-900/50 text-[10px]">
                         {migrationHistoryLoading ? (
                           <tr>
-                            <td colSpan={6} className="py-8 text-center text-slate-500 font-medium animate-pulse">
+                            <td colSpan={6} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium animate-pulse">
                               Loading migration execution logs...
                             </td>
                           </tr>
                         ) : migrationHistory.length === 0 ? (
                           <tr>
-                            <td colSpan={6} className="py-8 text-center text-slate-500 font-medium italic">
+                            <td colSpan={6} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium italic">
                               No upgrade/migration runs recorded in history table.
                             </td>
                           </tr>
                         ) : (
                           migrationHistory.map((item) => (
-                            <tr key={item.id} className="hover:bg-slate-900/20 transition-colors">
-                              <td className="py-2.5 px-3 text-slate-300 font-mono font-bold">{item.version}</td>
+                            <tr key={item.id} className="hover:bg-hospital-blue/10 transition-colors">
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-80 font-mono font-bold">{item.version}</td>
                               <td className="py-2.5 px-3">
                                 <span className={`inline-flex px-2 py-0.5 rounded text-[8px] font-bold border ${
                                   item.status === 'Success'
@@ -1583,16 +1583,16 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                                   {item.status}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-slate-400 whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-70 whitespace-nowrap">
                                 {new Date(item.createdAt).toLocaleString()}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-500 font-mono select-all truncate max-w-[120px]" title={item.upgradeScript}>
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-60 font-mono select-all truncate max-w-[120px]" title={item.upgradeScript}>
                                 {item.upgradeScript}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-500 font-mono select-all truncate max-w-[120px]" title={item.validateScript}>
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-60 font-mono select-all truncate max-w-[120px]" title={item.validateScript}>
                                 {item.validateScript}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-500 font-mono select-all truncate max-w-[120px]" title={item.rollbackScript}>
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-60 font-mono select-all truncate max-w-[120px]" title={item.rollbackScript}>
                                 {item.rollbackScript}
                               </td>
                             </tr>
@@ -1628,8 +1628,8 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   { name: 'Notification Health', status: healthData?.notification || 'healthy' },
                   { name: 'Integration Health', status: healthData?.integration || 'healthy' },
                 ].map((dim, idx) => (
-                  <div key={idx} className="bg-slate-950/50 p-4 rounded-xl border border-slate-800/50 flex flex-col justify-between items-center text-center">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wide">{dim.name}</span>
+                  <div key={idx} className="rf-bg-950 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between items-center text-center">
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">{dim.name}</span>
                     <span className={`inline-flex items-center gap-1.5 px-3 py-1 mt-2 rounded-full text-[9px] font-bold border uppercase tracking-wider ${
                       dim.status === 'healthy' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' :
                       dim.status === 'warning' ? 'bg-amber-500/10 text-amber-400 border-amber-500/20' :
@@ -1645,23 +1645,23 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               {/* Live Footprints Grid: Canvas Chart & Circles */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Canvas chart: Left 2 columns */}
-                <div className="lg:col-span-2 bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 space-y-4">
+                <div className="lg:col-span-2 rf-bg-950 border border-[var(--glass-border)] rounded-xl p-5 space-y-4">
                   <div className="flex justify-between items-center">
                     <div>
-                      <h3 className="text-xs font-bold text-white uppercase tracking-wider">Live System Resource Streams</h3>
-                      <p className="text-[9px] text-slate-500">Real-time CPU and Heap memory footprint fluctuations.</p>
+                      <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Live System Resource Streams</h3>
+                      <p className="text-[9px] text-[var(--foreground)] opacity-60">Real-time CPU and Heap memory footprint fluctuations.</p>
                     </div>
                     <div className="flex gap-4 text-[9px] font-bold uppercase">
                       <span className="flex items-center gap-1.5 text-teal-400">
                         <span className="h-2 w-2 rounded-full bg-teal-400" /> CPU
                       </span>
-                      <span className="flex items-center gap-1.5 text-indigo-400">
+                      <span className="flex items-center gap-1.5 text-hospital-blue">
                         <span className="h-2 w-2 rounded-full bg-indigo-400" /> Memory
                       </span>
                     </div>
                   </div>
 
-                  <div className="bg-slate-950/80 rounded-lg p-2 border border-slate-900/60 relative">
+                  <div className="rf-bg-950 rounded-lg p-2 border border-[var(--glass-border)] relative">
                     <canvas
                       ref={canvasRef}
                       width={500}
@@ -1672,8 +1672,8 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 </div>
 
                 {/* CSS Circles and quick numbers: Right 1 column */}
-                <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-5 flex flex-col justify-between space-y-4">
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider">Footprint Gauges</h3>
+                <div className="rf-bg-950 border border-[var(--glass-border)] rounded-xl p-5 flex flex-col justify-between space-y-4">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Footprint Gauges</h3>
                   
                   <div className="flex justify-around items-center py-2">
                     {/* CPU circle */}
@@ -1684,11 +1684,11 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                           <circle cx="40" cy="40" r="32" className="stroke-teal-500 transition-all duration-500" strokeWidth="5" fill="transparent"
                                   strokeDasharray={201} strokeDashoffset={201 - (201 * (healthData?.metrics?.cpu || 0)) / 100} />
                         </svg>
-                        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white font-mono">
+                        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-[var(--foreground)] font-mono">
                           {healthData?.metrics?.cpu ? `${healthData.metrics.cpu}%` : '...'}
                         </div>
                       </div>
-                      <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wide mt-2">CPU LOAD</span>
+                      <span className="text-[9px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide mt-2">CPU LOAD</span>
                     </div>
 
                     {/* Memory circle */}
@@ -1699,42 +1699,42 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                           <circle cx="40" cy="40" r="32" className="stroke-indigo-500 transition-all duration-500" strokeWidth="5" fill="transparent"
                                   strokeDasharray={201} strokeDashoffset={201 - (201 * (healthData?.metrics?.memoryPercentage || 0)) / 100} />
                         </svg>
-                        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white font-mono">
+                        <div className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-[var(--foreground)] font-mono">
                           {healthData?.metrics?.memoryPercentage ? `${healthData.metrics.memoryPercentage}%` : '...'}
                         </div>
                       </div>
-                      <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wide mt-2">HEAP MEMORY</span>
+                      <span className="text-[9px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide mt-2">HEAP MEMORY</span>
                     </div>
                   </div>
 
-                  <div className="border-t border-slate-900 pt-3 space-y-2 text-[10px] font-mono text-slate-400">
+                  <div className="border-t border-[var(--glass-border)] pt-3 space-y-2 text-[10px] font-mono text-[var(--foreground)] opacity-70">
                     <div className="flex justify-between">
                       <span>Disk Write I/O:</span>
-                      <span className="text-white">{healthData?.metrics?.diskIo ? `${healthData.metrics.diskIo} MB/s` : '0.12 MB/s'}</span>
+                      <span className="text-[var(--foreground)]">{healthData?.metrics?.diskIo ? `${healthData.metrics.diskIo} MB/s` : '0.12 MB/s'}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Network Throughput:</span>
-                      <span className="text-white">{healthData?.metrics?.network ? `${healthData.metrics.network} KB/s` : '124 KB/s'}</span>
+                      <span className="text-[var(--foreground)]">{healthData?.metrics?.network ? `${healthData.metrics.network} KB/s` : '124 KB/s'}</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Infrastructure Maintenance Center */}
-              <div className="bg-slate-950/40 border border-slate-800/60 rounded-xl p-6 space-y-6">
+              <div className="rf-bg-950 border border-[var(--glass-border)] rounded-xl p-6 space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-850 pb-4">
                   <div>
-                    <h3 className="text-xs font-bold text-white uppercase tracking-wider">Infrastructure Maintenance Center</h3>
-                    <p className="text-[10px] text-slate-500 mt-0.5">Diagnose dependencies, toggle maintenance guards, or trigger manual recovery rollbacks.</p>
+                    <h3 className="text-xs font-bold text-[var(--foreground)] uppercase tracking-wider">Infrastructure Maintenance Center</h3>
+                    <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">Diagnose dependencies, toggle maintenance guards, or trigger manual recovery rollbacks.</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] font-bold text-slate-400">
-                      Active User Sessions: <strong className="text-white font-mono">{preCheckResult?.activeSessions?.count ?? '0'}</strong>
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70">
+                      Active User Sessions: <strong className="text-[var(--foreground)] font-mono">{preCheckResult?.activeSessions?.count ?? '0'}</strong>
                     </span>
                     <button
                       onClick={handleRunPreChecks}
                       disabled={preChecking}
-                      className="text-[9px] bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 font-bold px-2 py-1 rounded transition-colors"
+                      className="text-[9px] rf-bg-900 border border-[var(--glass-border)] hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-80 font-bold px-2 py-1 rounded transition-colors"
                     >
                       {preChecking ? 'Checking...' : 'Refresh Info'}
                     </button>
@@ -1743,30 +1743,30 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Saturation Depths */}
-                  <div className="bg-slate-900/30 p-4 border border-slate-850/60 rounded-xl space-y-3">
-                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Dependency Saturation Depths</h4>
+                  <div className="rf-bg-900 p-4 border border-slate-850/60 rounded-xl space-y-3">
+                    <h4 className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">Dependency Saturation Depths</h4>
                     <div className="space-y-2.5 pt-1 font-mono text-[10px]">
-                      <div className="flex justify-between items-center p-2 bg-slate-950/60 border border-slate-900 rounded-lg">
-                        <span className="text-slate-500">PostgreSQL Pool:</span>
+                      <div className="flex justify-between items-center p-2 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                        <span className="text-[var(--foreground)] opacity-60">PostgreSQL Pool:</span>
                         <span className="text-teal-400 font-bold">{healthData?.metrics?.postgresPool || 2} active conns</span>
                       </div>
-                      <div className="flex justify-between items-center p-2 bg-slate-950/60 border border-slate-900 rounded-lg">
-                        <span className="text-slate-500">Redis Queue Size:</span>
-                        <span className="text-indigo-400 font-bold">{healthData?.metrics?.redisQueue || 0} waiting jobs</span>
+                      <div className="flex justify-between items-center p-2 rf-bg-950 border border-[var(--glass-border)] rounded-lg">
+                        <span className="text-[var(--foreground)] opacity-60">Redis Queue Size:</span>
+                        <span className="text-hospital-blue font-bold">{healthData?.metrics?.redisQueue || 0} waiting jobs</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Maintenance Mode Toggle */}
-                  <div className="bg-slate-900/30 p-4 border border-slate-850/60 rounded-xl flex flex-col justify-between">
+                  <div className="rf-bg-900 p-4 border border-slate-850/60 rounded-xl flex flex-col justify-between">
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">System Write Guards</h4>
-                      <p className="text-[9px] text-slate-500 leading-normal">
+                      <h4 className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">System Write Guards</h4>
+                      <p className="text-[9px] text-[var(--foreground)] opacity-60 leading-normal">
                         Toggle system-wide Maintenance Mode to restrict REST write mutations and WebSocket operations.
                       </p>
                     </div>
                     <div className="flex justify-between items-center mt-4">
-                      <span className={`text-[10px] font-bold ${maintenanceMode ? 'text-rose-455 animate-pulse' : 'text-slate-400'}`}>
+                      <span className={`text-[10px] font-bold ${maintenanceMode ? 'text-rose-455 animate-pulse' : 'text-[var(--foreground)] opacity-70'}`}>
                         {maintenanceMode ? 'LOCKED (READ-ONLY)' : 'UNLOCKED (LIVE)'}
                       </span>
                       <button
@@ -1783,10 +1783,10 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   </div>
 
                   {/* simulated Rollback Button */}
-                  <div className="bg-slate-900/30 p-4 border border-slate-850/60 rounded-xl flex flex-col justify-between">
+                  <div className="rf-bg-900 p-4 border border-slate-850/60 rounded-xl flex flex-col justify-between">
                     <div className="space-y-2">
-                      <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Disaster Simulation Center</h4>
-                      <p className="text-[9px] text-slate-500 leading-normal">
+                      <h4 className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wide">Disaster Simulation Center</h4>
+                      <p className="text-[9px] text-[var(--foreground)] opacity-60 leading-normal">
                         Trigger a simulated multi-tier upgrade rollback drill. This will invoke the recovery pipeline to restore previous baseline database snapshots and configurations.
                       </p>
                     </div>
@@ -1803,17 +1803,17 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Simulated Rollback Console Terminal logs */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Maintenance Drill Console output</span>
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider">Maintenance Drill Console output</span>
                     <button
                       onClick={() => setUpgradeLogs([])}
-                      className="text-[9px] text-slate-500 hover:text-white transition-colors uppercase font-bold"
+                      className="text-[9px] text-[var(--foreground)] opacity-60 hover:text-[var(--foreground)] transition-colors uppercase font-bold"
                     >
                       Clear Output
                     </button>
                   </div>
-                  <div className="bg-slate-955 border border-slate-850 rounded-xl p-4 font-mono text-[10px] text-slate-300 leading-relaxed max-h-48 overflow-y-auto space-y-1.5 select-text">
+                  <div className="bg-slate-955 border border-slate-850 rounded-xl p-4 font-mono text-[10px] text-[var(--foreground)] opacity-80 leading-relaxed max-h-48 overflow-y-auto space-y-1.5 select-text">
                     {upgradeLogs.length === 0 ? (
-                      <span className="text-slate-600 italic">Terminal awaiting drill execution...</span>
+                      <span className="text-[var(--foreground)] opacity-60 italic">Terminal awaiting drill execution...</span>
                     ) : (
                       upgradeLogs.map((log, index) => (
                         <div
@@ -1825,7 +1825,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                               ? 'text-emerald-400'
                               : log.includes('Stage') || log.includes('Rollback')
                               ? 'text-hospital-blue font-bold'
-                              : 'text-slate-300'
+                              : 'text-[var(--foreground)] opacity-80'
                           }`}
                         >
                           {log}
@@ -1838,12 +1838,12 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Historic execution ledger */}
                 <div className="space-y-3 pt-2">
                   <div>
-                    <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Historic Migrations Execution Ledger</h4>
+                    <h4 className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider">Historic Migrations Execution Ledger</h4>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse">
                       <thead>
-                        <tr className="border-b border-slate-850 text-slate-500 text-[10px] font-bold uppercase tracking-wider">
+                        <tr className="border-b border-slate-850 text-[var(--foreground)] opacity-60 text-[10px] font-bold uppercase tracking-wider">
                           <th className="py-2 px-3">Target Version</th>
                           <th className="py-2 px-3">Execution Status</th>
                           <th className="py-2 px-3">Applied At</th>
@@ -1853,14 +1853,14 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                       <tbody className="divide-y divide-slate-900/50 text-[10px]">
                         {migrationHistory.length === 0 ? (
                           <tr>
-                            <td colSpan={4} className="py-8 text-center text-slate-500 font-medium italic">
+                            <td colSpan={4} className="py-8 text-center text-[var(--foreground)] opacity-60 font-medium italic">
                               No historic migrations recorded.
                             </td>
                           </tr>
                         ) : (
                           migrationHistory.map((item) => (
-                            <tr key={item.id} className="hover:bg-slate-900/20 transition-colors">
-                              <td className="py-2.5 px-3 text-slate-300 font-mono font-bold">{item.version}</td>
+                            <tr key={item.id} className="hover:bg-hospital-blue/10 transition-colors">
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-80 font-mono font-bold">{item.version}</td>
                               <td className="py-2.5 px-3">
                                 <span className={`inline-flex px-2 py-0.5 rounded text-[8px] font-bold border ${
                                   item.status === 'Success'
@@ -1870,10 +1870,10 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                                   {item.status}
                                 </span>
                               </td>
-                              <td className="py-2.5 px-3 text-slate-400 whitespace-nowrap">
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-70 whitespace-nowrap">
                                 {new Date(item.createdAt).toLocaleString()}
                               </td>
-                              <td className="py-2.5 px-3 text-slate-500 font-mono select-all truncate max-w-[200px]" title={item.upgradeScript}>
+                              <td className="py-2.5 px-3 text-[var(--foreground)] opacity-60 font-mono select-all truncate max-w-[200px]" title={item.upgradeScript}>
                                 {item.upgradeScript}
                               </td>
                             </tr>
@@ -1891,8 +1891,8 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
       {/* Users / Audit Views (fallback banners) */}
       {subView !== 'config' && subView !== 'backup' && subView !== 'upgrade' && subView !== 'health' && (
-        <div className="p-4 bg-slate-950/60 rounded-xl border border-slate-800/60 text-xs text-slate-400 font-mono">
-          <span className="text-white font-bold block mb-1 uppercase font-sans">Security Context Verified</span>
+        <div className="p-4 rf-bg-950 rounded-xl border border-[var(--glass-border)] text-xs text-[var(--foreground)] opacity-70 font-mono">
+          <span className="text-[var(--foreground)] font-bold block mb-1 uppercase font-sans">Security Context Verified</span>
           User authorization status: Administrator mode active.
         </div>
       )}
@@ -1900,12 +1900,12 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       {/* Administrator Re-authentication for Maintenance Mode Lock */}
       {showReauthModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-sm w-full flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="rf-bg-950 border border-[var(--glass-border)] rounded-2xl max-w-sm w-full flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/40">
+            <div className="px-6 py-4 border-b border-[var(--glass-border)] flex justify-between items-center rf-bg-900">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider text-rose-500">Security Access Verification</h3>
-                <span className="text-[10px] text-slate-500 block mt-0.5">Administrator privilege verification required.</span>
+                <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider text-rose-500">Security Access Verification</h3>
+                <span className="text-[10px] text-[var(--foreground)] opacity-60 block mt-0.5">Administrator privilege verification required.</span>
               </div>
               <button 
                 onClick={() => {
@@ -1913,7 +1913,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   setAdminPassword('');
                 }}
                 disabled={reauthLoading}
-                className="text-slate-400 hover:text-white text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
+                className="text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
               >
                 &times;
               </button>
@@ -1921,18 +1921,18 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
             {/* Content */}
             <div className="p-6 space-y-4">
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed">
                 Toggling global maintenance read-only locks is a high-risk security operation. Enter your password to authorize this config shift:
               </p>
               <div className="space-y-1.5">
-                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Administrator Password</label>
+                <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block">Administrator Password</label>
                 <input
                   type="password"
                   value={adminPassword}
                   onChange={(e) => setAdminPassword(e.target.value)}
                   disabled={reauthLoading}
                   placeholder="Enter administrator password"
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors font-mono"
+                  className="w-full rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)] focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors font-mono"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && adminPassword && !reauthLoading) {
                       handleToggleMaintenanceMode();
@@ -1943,14 +1943,14 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/40 flex justify-end gap-3">
+            <div className="px-6 py-4 border-t border-[var(--glass-border)] rf-bg-900 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setShowReauthModal(false);
                   setAdminPassword('');
                 }}
                 disabled={reauthLoading}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
+                className="rf-bg-800 hover:bg-slate-700 text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
               >
                 Cancel
               </button>
@@ -1979,19 +1979,19 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       {/* Review Ingestion Error Modal */}
       {isReviewOpen && selectedError && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="rf-bg-950 border border-[var(--glass-border)] rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/40">
+            <div className="px-6 py-4 border-b border-[var(--glass-border)] flex justify-between items-center rf-bg-900">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Review Integration Error</h3>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">ID: {selectedError.id}</span>
+                <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider">Review Integration Error</h3>
+                <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono block mt-0.5">ID: {selectedError.id}</span>
               </div>
               <button 
                 onClick={() => {
                   setIsReviewOpen(false);
                   setSelectedError(null);
                 }}
-                className="text-slate-400 hover:text-white text-lg font-bold p-1 cursor-pointer"
+                className="text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-lg font-bold p-1 cursor-pointer"
               >
                 &times;
               </button>
@@ -1999,40 +1999,40 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
             {/* Content */}
             <div className="p-6 space-y-4 overflow-y-auto flex-1">
-              <div className="grid grid-cols-2 gap-4 text-[11px] bg-slate-900/40 p-3 rounded-lg border border-slate-850/80">
+              <div className="grid grid-cols-2 gap-4 text-[11px] rf-bg-900 p-3 rounded-lg border border-slate-850/80">
                 <div>
-                  <span className="text-slate-500 block">Received Timestamp</span>
-                  <span className="text-white font-mono">{new Date(selectedError.timestamp).toLocaleString()}</span>
+                  <span className="text-[var(--foreground)] opacity-60 block">Received Timestamp</span>
+                  <span className="text-[var(--foreground)] font-mono">{new Date(selectedError.timestamp).toLocaleString()}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block">Retry Attempts</span>
-                  <span className="text-white font-bold">{selectedError.retryAttempts}</span>
+                  <span className="text-[var(--foreground)] opacity-60 block">Retry Attempts</span>
+                  <span className="text-[var(--foreground)] font-bold">{selectedError.retryAttempts}</span>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-400 block">Failure Reason</span>
+                <span className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">Failure Reason</span>
                 <div className="bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-mono p-3.5 rounded-lg leading-relaxed break-words">
                   {selectedError.errorReason}
                 </div>
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-400 block">Raw HL7 Message</span>
-                <pre className="bg-slate-900 border border-slate-800 text-slate-300 font-mono text-[10px] p-4 rounded-lg overflow-x-auto max-h-48 whitespace-pre-wrap leading-relaxed select-text">
+                <span className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">Raw HL7 Message</span>
+                <pre className="rf-bg-900 border border-[var(--glass-border)] text-[var(--foreground)] opacity-80 font-mono text-[10px] p-4 rounded-lg overflow-x-auto max-h-48 whitespace-pre-wrap leading-relaxed select-text">
                   {selectedError.rawMessage}
                 </pre>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/40 flex justify-end">
+            <div className="px-6 py-4 border-t border-[var(--glass-border)] rf-bg-900 flex justify-end">
               <button
                 onClick={() => {
                   setIsReviewOpen(false);
                   setSelectedError(null);
                 }}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer transition-colors"
+                className="rf-bg-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer transition-colors"
               >
                 Close View
               </button>
@@ -2044,12 +2044,12 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       {/* Correct & Retry Ingestion Modal */}
       {isRetryOpen && selectedError && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="rf-bg-950 border border-[var(--glass-border)] rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/40">
+            <div className="px-6 py-4 border-b border-[var(--glass-border)] flex justify-between items-center rf-bg-900">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">Correct & Retry Pipeline Ingestion</h3>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">Target Log ID: {selectedError.id}</span>
+                <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider">Correct & Retry Pipeline Ingestion</h3>
+                <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono block mt-0.5">Target Log ID: {selectedError.id}</span>
               </div>
               <button 
                 onClick={() => {
@@ -2057,7 +2057,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   setSelectedError(null);
                 }}
                 disabled={retryLoading}
-                className="text-slate-400 hover:text-white text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
+                className="text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
               >
                 &times;
               </button>
@@ -2075,26 +2075,26 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
               </div>
 
               <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-400 block">Modify Raw HL7 message block</span>
+                <span className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">Modify Raw HL7 message block</span>
                 <textarea
                   value={retryPayload}
                   onChange={(e) => setRetryPayload(e.target.value)}
                   disabled={retryLoading}
                   rows={8}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg p-3 text-[11px] text-slate-300 font-mono focus:outline-none focus:border-hospital-blue focus:ring-1 focus:ring-hospital-blue transition-colors leading-relaxed select-text"
+                  className="w-full rf-bg-900 border border-[var(--glass-border)] rounded-lg p-3 text-[11px] text-[var(--foreground)] opacity-80 font-mono focus:outline-none focus:border-hospital-blue focus:ring-1 focus:ring-hospital-blue transition-colors leading-relaxed select-text"
                 />
               </div>
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/40 flex justify-end gap-3">
+            <div className="px-6 py-4 border-t border-[var(--glass-border)] rf-bg-900 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setIsRetryOpen(false);
                   setSelectedError(null);
                 }}
                 disabled={retryLoading}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
+                className="rf-bg-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
               >
                 Cancel
               </button>
@@ -2123,12 +2123,12 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       {/* Initiate System Restore Modal */}
       {isRestoreModalOpen && selectedBackupForRestore && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
-          <div className="bg-slate-950 border border-slate-800 rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+          <div className="rf-bg-950 border border-[var(--glass-border)] rounded-2xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             {/* Header */}
-            <div className="px-6 py-4 border-b border-slate-800 flex justify-between items-center bg-slate-900/40">
+            <div className="px-6 py-4 border-b border-[var(--glass-border)] flex justify-between items-center rf-bg-900">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider text-rose-500">Initiate System Restore</h3>
-                <span className="text-[10px] text-slate-500 font-mono block mt-0.5">Target File: {selectedBackupForRestore.filename}</span>
+                <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider text-rose-500">Initiate System Restore</h3>
+                <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono block mt-0.5">Target File: {selectedBackupForRestore.filename}</span>
               </div>
               <button 
                 onClick={() => {
@@ -2137,14 +2137,14 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   setRestoreConfirmationText('');
                 }}
                 disabled={restoreLoading}
-                className="text-slate-400 hover:text-white text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
+                className="text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-lg font-bold p-1 cursor-pointer disabled:opacity-40"
               >
                 &times;
               </button>
             </div>
 
             {/* Content */}
-            <div className="p-6 space-y-4 overflow-y-auto flex-1 text-slate-300">
+            <div className="p-6 space-y-4 overflow-y-auto flex-1 text-[var(--foreground)] opacity-80">
               <div className="bg-rose-500/10 border border-rose-500/20 text-rose-450 text-[11px] rounded-lg p-3.5 flex gap-2">
                 <svg className="h-4 w-4 shrink-0 text-rose-450 mt-0.5 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.73 3z" />
@@ -2161,7 +2161,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
               {/* Restore Mode selection */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-slate-400 block">Restore Mode Options</label>
+                <label className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">Restore Mode Options</label>
                 <div className="grid grid-cols-2 gap-4">
                   <button
                     type="button"
@@ -2169,11 +2169,11 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                     className={`p-3 rounded-lg border text-left flex flex-col justify-between transition-colors cursor-pointer ${
                       restoreMode === 'full' 
                         ? 'border-hospital-blue bg-hospital-blue/15 text-white' 
-                        : 'border-slate-800 bg-slate-900/20 text-slate-400 hover:border-slate-700'
+                        : 'border-[var(--glass-border)] rf-bg-900 text-[var(--foreground)] opacity-70 hover:border-[var(--glass-border)]'
                     }`}
                   >
                     <span className="text-[11px] font-bold block">Full Restore</span>
-                    <span className="text-[9px] text-slate-500 mt-1">Clears all dynamic tables and snapshots entire system state.</span>
+                    <span className="text-[9px] text-[var(--foreground)] opacity-60 mt-1">Clears all dynamic tables and snapshots entire system state.</span>
                   </button>
 
                   <button
@@ -2182,19 +2182,19 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                     className={`p-3 rounded-lg border text-left flex flex-col justify-between transition-colors cursor-pointer ${
                       restoreMode === 'partial' 
                         ? 'border-hospital-blue bg-hospital-blue/15 text-white' 
-                        : 'border-slate-800 bg-slate-900/20 text-slate-400 hover:border-slate-700'
+                        : 'border-[var(--glass-border)] rf-bg-900 text-[var(--foreground)] opacity-70 hover:border-[var(--glass-border)]'
                     }`}
                   >
                     <span className="text-[11px] font-bold block">Partial Restore</span>
-                    <span className="text-[9px] text-slate-500 mt-1">Only updates configurations, qualifications, and role tables.</span>
+                    <span className="text-[9px] text-[var(--foreground)] opacity-60 mt-1">Only updates configurations, qualifications, and role tables.</span>
                   </button>
                 </div>
               </div>
 
               {/* Confirmation Input */}
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-400 block">
-                  To confirm, type <strong className="text-white select-none">&quot;RESTORE SYSTEM&quot;</strong> below
+                <label className="text-xs font-semibold text-[var(--foreground)] opacity-70 block">
+                  To confirm, type <strong className="text-[var(--foreground)] select-none">&quot;RESTORE SYSTEM&quot;</strong> below
                 </label>
                 <input
                   type="text"
@@ -2202,13 +2202,13 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   onChange={(e) => setRestoreConfirmationText(e.target.value)}
                   disabled={restoreLoading}
                   placeholder="RESTORE SYSTEM"
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors font-mono"
+                  className="w-full rf-bg-900 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)] uppercase focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-colors font-mono"
                 />
               </div>
             </div>
 
             {/* Footer */}
-            <div className="px-6 py-4 border-t border-slate-800 bg-slate-900/40 flex justify-end gap-3">
+            <div className="px-6 py-4 border-t border-[var(--glass-border)] rf-bg-900 flex justify-end gap-3">
               <button
                 onClick={() => {
                   setIsRestoreModalOpen(false);
@@ -2216,7 +2216,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                   setRestoreConfirmationText('');
                 }}
                 disabled={restoreLoading}
-                className="bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
+                className="rf-bg-800 hover:bg-slate-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl cursor-pointer disabled:opacity-40 transition-colors"
               >
                 Cancel
               </button>

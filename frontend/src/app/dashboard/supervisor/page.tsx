@@ -243,7 +243,7 @@ export default function SupervisorDashboard() {
   return (
     <AuthenticatedLayout>
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-white uppercase flex items-center gap-2">
+        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase flex items-center gap-2">
           Supervisor Command Console
         </h1>
         <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/20 border border-emerald-900/50 px-3 py-1.5 rounded-full">
@@ -257,36 +257,36 @@ export default function SupervisorDashboard() {
         )}
 
         {isLoading ? (
-          <div className="text-center py-20 text-slate-500">Loading system metrics...</div>
+          <div className="text-center py-20 text-[var(--foreground)] opacity-60">Loading system metrics...</div>
         ) : (
           <>
             {/* Top row - Statistics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               
               {/* Staff Allocation Card */}
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Staff Allocation</h3>
-                  <p className="text-3xl font-extrabold text-white">{allocationPct}%</p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-1">Staff Allocation</h3>
+                  <p className="text-3xl font-extrabold text-[var(--foreground)]">{allocationPct}%</p>
+                  <p className="text-[11px] text-[var(--foreground)] opacity-70 mt-1">
                     {busyStaff.length} of {activeStaff.length} active technologists busy
                   </p>
                 </div>
-                <div className="mt-4 h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                <div className="mt-4 h-1.5 w-full rf-bg-900 rounded-full overflow-hidden">
                   <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${allocationPct}%` }} />
                 </div>
               </div>
 
               {/* Trauma Response Average Card */}
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Trauma Response Avg</h3>
+                  <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-1">Trauma Response Avg</h3>
                   <div className="flex items-baseline gap-2">
-                    <p className="text-3xl font-extrabold text-white">
-                      {kpis?.turnaroundPerformance?.meanMinutes ?? 0} <span className="text-sm font-normal text-slate-400">min</span>
+                    <p className="text-3xl font-extrabold text-[var(--foreground)]">
+                      {kpis?.turnaroundPerformance?.meanMinutes ?? 0} <span className="text-sm font-normal text-[var(--foreground)] opacity-70">min</span>
                     </p>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[var(--foreground)] opacity-70 mt-1">
                     Mean acknowledgement turnaround (total: {kpis?.turnaroundPerformance?.totalCount ?? 0})
                   </p>
                 </div>
@@ -294,39 +294,39 @@ export default function SupervisorDashboard() {
                   <span className={`h-2 w-2 rounded-full ${
                     (kpis?.turnaroundPerformance?.meanMinutes ?? 0) < 15 ? 'bg-emerald-500' : 'bg-amber-500'
                   }`} />
-                  <span className="text-[10px] font-semibold text-slate-400">
+                  <span className="text-[10px] font-semibold text-[var(--foreground)] opacity-70">
                     {(kpis?.turnaroundPerformance?.meanMinutes ?? 0) < 15 ? 'Optimal Response Speed' : 'Elevated Response time'}
                   </span>
                 </div>
               </div>
 
               {/* Case Throughput Card */}
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Case Throughput</h3>
-                  <p className="text-3xl font-extrabold text-white">
-                    {activeEmergencies.length} <span className="text-sm font-normal text-slate-400">active</span>
+                  <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-1">Case Throughput</h3>
+                  <p className="text-3xl font-extrabold text-[var(--foreground)]">
+                    {activeEmergencies.length} <span className="text-sm font-normal text-[var(--foreground)] opacity-70">active</span>
                   </p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[var(--foreground)] opacity-70 mt-1">
                     {pendingEmergencies.length} pending emergency tickets in queue
                   </p>
                 </div>
-                <div className="mt-4 flex gap-4 text-[10px] font-semibold text-slate-400">
+                <div className="mt-4 flex gap-4 text-[10px] font-semibold text-[var(--foreground)] opacity-70">
                   <span>Critical: {emergencies.filter(r => r.triagePriority === 1 && r.status !== 'Completed').length}</span>
                   <span>High: {emergencies.filter(r => r.triagePriority === 2 && r.status !== 'Completed').length}</span>
                 </div>
               </div>
 
               {/* Workforce Fairness Card */}
-              <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6 flex flex-col justify-between">
+              <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6 flex flex-col justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Workload Fairness</h3>
+                  <h3 className="text-xs font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider mb-1">Workload Fairness</h3>
                   <p className="text-3xl font-extrabold text-emerald-400">{fairnessScore}%</p>
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-[var(--foreground)] opacity-70 mt-1">
                     Avg workload utilization is {avgUtilization}%
                   </p>
                 </div>
-                <div className="mt-4 h-1.5 w-full bg-slate-900 rounded-full overflow-hidden">
+                <div className="mt-4 h-1.5 w-full rf-bg-900 rounded-full overflow-hidden">
                   <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${fairnessScore}%` }} />
                 </div>
               </div>
@@ -340,9 +340,9 @@ export default function SupervisorDashboard() {
               <div className="lg:col-span-2 space-y-8">
                 
                 {/* Workforce Workload Balancing List */}
-                <div className="bg-slate-900/20 border border-slate-800 rounded-2xl p-6">
-                  <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-                    <svg className="h-5 w-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="rf-bg-900 border border-[var(--glass-border)] rounded-2xl p-6">
+                  <h2 className="text-lg font-bold text-[var(--foreground)] mb-6 flex items-center gap-2">
+                    <svg className="h-5 w-5 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                     </svg>
                     Workload Distribution & Balancing
@@ -554,7 +554,7 @@ export default function SupervisorDashboard() {
 
                               <div className="flex justify-between items-center text-xs">
                                 <span className="text-[var(--foreground)] opacity-70">Loc: {req.location}</span>
-                                <span className="text-indigo-400 font-semibold">{req.modality}</span>
+                                <span className="text-hospital-blue font-semibold">{req.modality}</span>
                               </div>
                             </div>
                           );

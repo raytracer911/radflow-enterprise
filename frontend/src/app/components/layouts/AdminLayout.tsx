@@ -80,7 +80,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   if (!user || !user.roles.includes('Administrator')) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-white font-sans">
+      <div className="flex min-h-screen items-center justify-center rf-bg-950 text-[var(--foreground)] font-sans">
         <div className="flex flex-col items-center gap-3">
           <svg className="h-8 w-8 text-rose-500 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
@@ -161,23 +161,23 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col">
+    <div className="min-h-screen rf-bg-950 text-[var(--foreground)] font-sans flex flex-col">
       {/* Admin Top Panel Header */}
-      <header className="bg-slate-900 border-b border-slate-800 h-16 flex items-center justify-between px-6">
+      <header className="rf-bg-900 border-b border-[var(--glass-border)] h-16 flex items-center justify-between px-6">
         <div className="flex items-center gap-3">
           <div className="h-7 w-7 rounded bg-teal flex items-center justify-center">
-            <svg className="h-4 w-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-4 w-4 text-[var(--foreground)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
           </div>
-          <span className="font-extrabold text-sm tracking-widest text-slate-400 uppercase">
+          <span className="font-extrabold text-sm tracking-widest text-[var(--foreground)] opacity-70 uppercase">
             RADFLOW INFRASTRUCTURE SECURITY DOMAIN
           </span>
         </div>
         <button
           onClick={() => router.push('/')}
-          className="text-xs text-slate-400 hover:text-white font-bold flex items-center gap-1.5 border border-slate-800 rounded px-3 py-1.5 hover:bg-slate-800"
+          className="text-xs text-[var(--foreground)] opacity-70 hover:text-white font-bold flex items-center gap-1.5 border border-[var(--glass-border)] rounded px-3 py-1.5 hover:bg-hospital-blue/10"
         >
           &larr; Exit Admin Mode
         </button>
@@ -186,10 +186,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Main Admin Grid */}
       <div className="flex-1 grid grid-cols-1 lg:grid-cols-3 overflow-hidden">
         {/* Left Config Panel */}
-        <section className="p-6 border-r border-slate-800/60 overflow-y-auto space-y-6 lg:col-span-1 bg-slate-900/10">
+        <section className="p-6 border-r border-[var(--glass-border)] overflow-y-auto space-y-6 lg:col-span-1 rf-bg-900">
           <div>
-            <h3 className="text-md font-bold text-white mb-1">Integration Brokers</h3>
-            <p className="text-xs text-slate-400 leading-normal">
+            <h3 className="text-md font-bold text-[var(--foreground)] mb-1">Integration Brokers</h3>
+            <p className="text-xs text-[var(--foreground)] opacity-70 leading-normal">
               Toggle live connection hooks for standard hospital record environments.
             </p>
           </div>
@@ -197,15 +197,15 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {config ? (
             <div className="space-y-4">
               {/* HL7 Switch */}
-              <div className="flex items-center justify-between p-4 bg-slate-900/60 border border-slate-850 rounded-xl">
+              <div className="flex items-center justify-between p-4 rf-bg-900 border border-slate-850 rounded-xl">
                 <div>
-                  <div className="text-xs font-bold text-white">HL7 Message Broker</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">Automated RIS/HIS clinical dispatches.</div>
+                  <div className="text-xs font-bold text-[var(--foreground)]">HL7 Message Broker</div>
+                  <div className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">Automated RIS/HIS clinical dispatches.</div>
                 </div>
                 <button
                   onClick={() => toggleIntegrationSwitch('enableHl7Broker')}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                    config.enableHl7Broker ? 'bg-hospital-blue' : 'bg-slate-800'
+                    config.enableHl7Broker ? 'bg-hospital-blue' : 'rf-bg-800'
                   }`}
                 >
                   <span
@@ -217,15 +217,15 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
 
               {/* PACS Switch */}
-              <div className="flex items-center justify-between p-4 bg-slate-900/60 border border-slate-850 rounded-xl">
+              <div className="flex items-center justify-between p-4 rf-bg-900 border border-slate-850 rounded-xl">
                 <div>
-                  <div className="text-xs font-bold text-white">PACS Synchronization</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">Real-time scan image validation hooks.</div>
+                  <div className="text-xs font-bold text-[var(--foreground)]">PACS Synchronization</div>
+                  <div className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">Real-time scan image validation hooks.</div>
                 </div>
                 <button
                   onClick={() => toggleIntegrationSwitch('enablePacsSync')}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                    config.enablePacsSync ? 'bg-teal' : 'bg-slate-800'
+                    config.enablePacsSync ? 'bg-teal' : 'rf-bg-800'
                   }`}
                 >
                   <span
@@ -237,15 +237,15 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
 
               {/* Standalone Fallback */}
-              <div className="flex items-center justify-between p-4 bg-slate-900/60 border border-slate-850 rounded-xl">
+              <div className="flex items-center justify-between p-4 rf-bg-900 border border-slate-850 rounded-xl">
                 <div>
-                  <div className="text-xs font-bold text-white">Standalone Operation Mode</div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">Bypasses HL7 network requirements.</div>
+                  <div className="text-xs font-bold text-[var(--foreground)]">Standalone Operation Mode</div>
+                  <div className="text-[10px] text-[var(--foreground)] opacity-60 mt-0.5">Bypasses HL7 network requirements.</div>
                 </div>
                 <button
                   onClick={() => toggleIntegrationSwitch('standaloneMode')}
                   className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-                    config.standaloneMode ? 'bg-amber-600' : 'bg-slate-800'
+                    config.standaloneMode ? 'bg-amber-600' : 'rf-bg-800'
                   }`}
                 >
                   <span
@@ -257,48 +257,48 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               </div>
 
               {/* Advanced Parameters */}
-              <div className="border-t border-slate-800/60 pt-4 space-y-4">
+              <div className="border-t border-[var(--glass-border)] pt-4 space-y-4">
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-2">
+                  <label className="block text-[10px] font-bold tracking-widest text-[var(--foreground)] opacity-60 uppercase mb-2">
                     Token Security Expiration (Minutes)
                   </label>
                   <input
                     type="number"
                     value={config.tokenExpiryMinutes}
                     onChange={(e) => updateConfig({ tokenExpiryMinutes: parseInt(e.target.value) || 15 })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold tracking-widest text-slate-500 uppercase mb-2">
+                  <label className="block text-[10px] font-bold tracking-widest text-[var(--foreground)] opacity-60 uppercase mb-2">
                     Forensic Retention (Days)
                   </label>
                   <input
                     type="number"
                     value={config.retentionPeriodDays}
                     onChange={(e) => updateConfig({ retentionPeriodDays: parseInt(e.target.value) || 90 })}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white"
+                    className="w-full rf-bg-950 border border-[var(--glass-border)] rounded-lg px-3 py-2 text-xs text-[var(--foreground)]"
                   />
                 </div>
               </div>
             </div>
           ) : (
-            <div className="text-center py-6 text-slate-500 text-xs">Loading integration configurations...</div>
+            <div className="text-center py-6 text-[var(--foreground)] opacity-60 text-xs">Loading integration configurations...</div>
           )}
         </section>
 
         {/* Center operational workspace */}
         <section className="p-6 overflow-y-auto lg:col-span-1 space-y-6">
           <div>
-            <h3 className="text-md font-bold text-white mb-1">Disaster Recovery & Backups</h3>
-            <p className="text-xs text-slate-400 leading-normal">
+            <h3 className="text-md font-bold text-[var(--foreground)] mb-1">Disaster Recovery & Backups</h3>
+            <p className="text-xs text-[var(--foreground)] opacity-70 leading-normal">
               Execute database snapshot dumps or test manual restorations.
             </p>
           </div>
 
-          <div className="p-5 border border-slate-800/80 rounded-xl bg-slate-900/30 space-y-4">
-            <div className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-850 font-mono text-[10px]">
+          <div className="p-5 border border-[var(--glass-border)] rounded-xl rf-bg-900 space-y-4">
+            <div className="text-xs text-[var(--foreground)] opacity-80 leading-relaxed rf-bg-950 p-3 rounded-lg border border-slate-850 font-mono text-[10px]">
               Forensic audit logging records client IP address, device ID, and old/new snapshots on all data modifications.
             </div>
 
@@ -318,24 +318,24 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
             <button
               onClick={handleRestoreBackup}
-              className="w-full flex items-center justify-center border border-slate-800 hover:bg-slate-800 text-slate-300 font-bold py-2.5 rounded-lg text-xs transition-all duration-200"
+              className="w-full flex items-center justify-center border border-[var(--glass-border)] hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-80 font-bold py-2.5 rounded-lg text-xs transition-all duration-200"
             >
               Trigger Database Rollback
             </button>
           </div>
 
           {/* Children Viewport Slot */}
-          <div className="border-t border-slate-800/60 pt-4">
+          <div className="border-t border-[var(--glass-border)] pt-4">
             {children}
           </div>
         </section>
 
         {/* Right Audit/Telemetry Log terminal */}
-        <section className="lg:col-span-1 bg-slate-950 flex flex-col border-l border-slate-800/60">
-          <div className="p-4 border-b border-slate-800/60 bg-slate-900/40 flex items-center justify-between">
+        <section className="lg:col-span-1 rf-bg-950 flex flex-col border-l border-[var(--glass-border)]">
+          <div className="p-4 border-b border-[var(--glass-border)] rf-bg-900 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">Telemetry Log Feed</h3>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80">Telemetry Log Feed</h3>
             </div>
             <button
               onClick={() => {
@@ -349,13 +349,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   ...prev,
                 ]);
               }}
-              className="text-[10px] text-slate-500 hover:text-white hover:underline font-bold"
+              className="text-[10px] text-[var(--foreground)] opacity-60 hover:text-[var(--foreground)] hover:underline font-bold"
             >
               Clear Feed
             </button>
           </div>
 
-          <div className="flex-1 p-4 font-mono text-[10px] text-slate-400 overflow-y-auto space-y-2.5 bg-slate-950 leading-relaxed select-text">
+          <div className="flex-1 p-4 font-mono text-[10px] text-[var(--foreground)] opacity-70 overflow-y-auto space-y-2.5 rf-bg-950 leading-relaxed select-text">
             {logs.map((log, index) => {
               const dateStr = new Date(log.timestamp).toLocaleTimeString();
               const levelColors = {
@@ -366,12 +366,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               };
 
               return (
-                <div key={index} className="border-b border-slate-900/80 pb-1.5">
-                  <div className="flex justify-between text-[9px] text-slate-600 mb-0.5">
+                <div key={index} className="border-b border-[var(--glass-border)] pb-1.5">
+                  <div className="flex justify-between text-[9px] text-[var(--foreground)] opacity-60 mb-0.5">
                     <span>{dateStr} &bull; {log.service}</span>
                     <span className={levelColors[log.level]}>[{log.level}]</span>
                   </div>
-                  <div className="text-slate-300">{log.message}</div>
+                  <div className="text-[var(--foreground)] opacity-80">{log.message}</div>
                 </div>
               );
             })}

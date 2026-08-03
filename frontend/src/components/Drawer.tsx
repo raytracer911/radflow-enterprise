@@ -29,7 +29,7 @@ export default function Drawer({
       />
       <div className={`absolute inset-y-0 ${positionStyles} flex w-full ${widthClassName} bg-[var(--clay-bg)] border-l border-[var(--glass-border)] shadow-2xl backdrop-blur-md z-10 flex-col overflow-y-auto`}>
         <div className="flex h-16 items-center justify-between px-6 border-b border-[var(--glass-border)]">
-          <h2 className="text-lg font-bold text-white tracking-wide">
+          <h2 className="text-lg font-bold text-[var(--foreground)] tracking-wide">
             {title}
           </h2>
           <button 

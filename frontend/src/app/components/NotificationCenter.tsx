@@ -37,15 +37,15 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex justify-end rf-bg-950 backdrop-blur-sm">
       {/* Drawer backdrop closer */}
       <div className="absolute inset-0" onClick={onClose} />
       
-      <div className="relative w-full max-w-md bg-slate-900 border-l border-slate-800 h-full flex flex-col shadow-2xl animate-slide-in">
+      <div className="relative w-full max-w-md rf-bg-900 border-l border-[var(--glass-border)] h-full flex flex-col shadow-2xl animate-slide-in">
         {/* Header */}
-        <div className="h-16 flex items-center justify-between px-6 border-b border-slate-800 bg-slate-900/60">
+        <div className="h-16 flex items-center justify-between px-6 border-b border-[var(--glass-border)] rf-bg-900">
           <div className="flex items-center gap-2">
-            <h3 className="text-md font-extrabold text-white">Clinical Notifications</h3>
+            <h3 className="text-md font-extrabold text-[var(--foreground)]">Clinical Notifications</h3>
             {unreadCount > 0 && (
               <span className="bg-hospital-blue text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
                 {unreadCount} New
@@ -54,7 +54,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 transition-colors"
+            className="text-[var(--foreground)] opacity-70 hover:text-white p-1 rounded-lg hover:bg-hospital-blue/10 transition-colors"
           >
             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -90,7 +90,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
           )}
 
           {notifications.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 text-sm font-medium">
+            <div className="text-center py-12 text-[var(--foreground)] opacity-60 text-sm font-medium">
               No active clinical notifications.
             </div>
           ) : (
@@ -125,7 +125,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
               const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
               const isActionDisabled = isEmergencyOrTheatre && isOffline;
 
-              let borderStyle = 'border-slate-800/50 bg-slate-900/40 text-slate-400 hover:bg-slate-900/60';
+              let borderStyle = 'border-[var(--glass-border)] rf-bg-900 text-[var(--foreground)] opacity-70 hover:bg-hospital-blue/10';
               if (isUnread) {
                 if (isEscalated) {
                   borderStyle = 'bg-rose-500/10 border-rose-500/30 text-rose-100 hover:bg-rose-500/15 shadow-md shadow-rose-500/5 ring-1 ring-rose-500/20';
@@ -169,22 +169,22 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
 
                   <div className="flex justify-between items-start gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <h4 className="text-xs font-bold text-white truncate max-w-[200px]">{notif.title}</h4>
+                      <h4 className="text-xs font-bold text-[var(--foreground)] truncate max-w-[200px]">{notif.title}</h4>
                       {isEscalated && isUnread && (
                         <span className="inline-flex items-center px-2 py-0.5 rounded text-[8px] font-black bg-rose-600 text-white uppercase tracking-wider animate-bounce">
                           Escalation Indicator
                         </span>
                       )}
                     </div>
-                    <span className="text-[9px] text-slate-500 font-semibold whitespace-nowrap">
+                    <span className="text-[9px] text-[var(--foreground)] opacity-60 font-semibold whitespace-nowrap">
                       {new Date(notif.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-xs opacity-90 leading-relaxed text-slate-300">{notif.message}</p>
+                  <p className="mt-1.5 text-xs opacity-90 leading-relaxed text-[var(--foreground)] opacity-80">{notif.message}</p>
                   
                   {/* Accept/Reject controls for pending dispatch alerts (A9) */}
                   {assignmentId && isUnread && (
-                    <div className="mt-4 pt-3 border-t border-slate-800/60">
+                    <div className="mt-4 pt-3 border-t border-[var(--glass-border)]">
                       {isActionDisabled && (
                         <p className="text-[10px] text-amber-500 font-semibold mb-2 flex items-center gap-1">
                           <svg className="h-3 w-3 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -226,11 +226,11 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
         </div>
 
         {/* Actions Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-950/40 space-y-2">
+        <div className="p-4 border-t border-[var(--glass-border)] rf-bg-950 space-y-2">
           <button
             onClick={markAllAsRead}
             disabled={unreadCount === 0}
-            className="w-full text-center text-xs font-bold py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-white rounded-lg transition-all cursor-pointer"
+            className="w-full text-center text-xs font-bold py-2.5 rf-bg-800 hover:bg-slate-700 disabled:opacity-50 text-white rounded-lg transition-all cursor-pointer"
           >
             Mark All as Read
           </button>

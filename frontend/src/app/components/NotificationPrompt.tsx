@@ -164,21 +164,21 @@ export default function NotificationPrompt() {
           animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
       `}</style>
-      <div className="fixed bottom-20 right-4 z-50 max-w-md w-full bg-slate-900/95 border border-indigo-500/20 rounded-2xl p-5 shadow-[0_10px_50px_rgba(99,102,241,0.25)] backdrop-blur-xl transition-all duration-500 animate-slide-in">
+      <div className="fixed bottom-20 right-4 z-50 max-w-md w-full rf-bg-900 border border-indigo-500/20 rounded-2xl p-5 shadow-[0_10px_50px_rgba(99,102,241,0.25)] backdrop-blur-xl transition-all duration-500 animate-slide-in">
         <div className="flex items-start gap-4">
-          <div className="flex-shrink-0 h-10 w-10 bg-indigo-600/20 border border-indigo-500/30 rounded-xl flex items-center justify-center text-indigo-400">
+          <div className="flex-shrink-0 h-10 w-10 bg-indigo-600/20 border border-indigo-500/30 rounded-xl flex items-center justify-center text-hospital-blue">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5 animate-bounce">
               <path strokeLinecap="round" strokeLinejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0M3.124 7.5A8.969 8.969 0 0 1 5.292 3m13.416 0a8.969 8.969 0 0 1 2.168 4.5" />
             </svg>
           </div>
           <div className="flex-1">
-            <h4 className="text-sm font-bold text-white tracking-wide">Enable Real-Time Alerts</h4>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            <h4 className="text-sm font-bold text-[var(--foreground)] tracking-wide">Enable Real-Time Alerts</h4>
+            <p className="text-xs text-[var(--foreground)] opacity-70 mt-1 leading-relaxed">
               Receive instant, critical notifications when you are assigned to high-priority trauma procedures in the Emergency Department or Operating Theatre.
             </p>
             
             {status && (
-              <p className="text-xs text-indigo-400 mt-2 font-medium flex items-center gap-1.5 animate-pulse">
+              <p className="text-xs text-hospital-blue mt-2 font-medium flex items-center gap-1.5 animate-pulse">
                 <span className="relative flex h-2 w-2">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-indigo-500"></span>
@@ -198,7 +198,7 @@ export default function NotificationPrompt() {
               <button
                 onClick={handleDismiss}
                 disabled={isRegistering}
-                className="px-3 py-2 bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white text-xs font-medium rounded-lg transition-colors duration-200 cursor-pointer"
+                className="px-3 py-2 rf-bg-800 hover:bg-hospital-blue/10 text-[var(--foreground)] opacity-80 hover:text-white text-xs font-medium rounded-lg transition-colors duration-200 cursor-pointer"
               >
                 Later
               </button>

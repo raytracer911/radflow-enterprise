@@ -11,6 +11,17 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Change password state
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwSaving, setPwSaving] = useState(false);
+  const [pwMessage, setPwMessage] = useState<string | null>(null);
+  const [pwSuccess, setPwSuccess] = useState(false);
+
+  const PASSWORD_COMPLEXITY =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]).{12,}$/;
+
   useEffect(() => {
     if (user) {
       setSoundEnabled(user.soundEnabled !== false && user.sound_enabled !== false);
@@ -75,6 +86,68 @@ export default function ProfilePage() {
       setMessage('Failed to update preferences on server.');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setPwMessage(null);
+    setPwSuccess(false);
+
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      setPwMessage('Please fill in all password fields.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwMessage('New password and confirmation do not match.');
+      return;
+    }
+    if (newPassword === currentPassword) {
+      setPwMessage('New password must be different from the current password.');
+      return;
+    }
+    if (!PASSWORD_COMPLEXITY.test(newPassword)) {
+      setPwMessage(
+        'Password must be at least 12 characters and include an uppercase letter, a lowercase letter, a number, and a special character.',
+      );
+      return;
+    }
+
+    setPwSaving(true);
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+      const response = await fetch(`${API_URL}/auth/change-password`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          oldPassword: currentPassword,
+          newPassword,
+        }),
+      });
+
+      const raw = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        const serverMessage =
+          raw?.error?.message || raw?.message || 'Failed to update password.';
+        throw new Error(serverMessage);
+      }
+
+      setPwSuccess(true);
+      setPwMessage('Password updated successfully.');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setTimeout(() => {
+        setPwMessage(null);
+        setPwSuccess(false);
+      }, 4000);
+    } catch (err) {
+      setPwMessage(err instanceof Error ? err.message : 'Failed to update password.');
+    } finally {
+      setPwSaving(false);
     }
   };
 
@@ -145,6 +218,82 @@ export default function ProfilePage() {
                   {message}
                 </div>
               )}
+            </div>
+
+            <div className="clay-input p-5 space-y-4">
+              <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider mb-2">
+                Security &mdash; Change Password
+              </h3>
+
+              <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed mb-4">
+                Update your account password. Must be at least 12 characters and include an uppercase letter, a lowercase letter, a number, and a special character.
+              </p>
+
+              <div className="space-y-3">
+                <div>
+                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
+                    Current Password
+                  </label>
+                  <input
+                    type="password"
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    disabled={pwSaving}
+                    autoComplete="current-password"
+                    placeholder="Enter current password"
+                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    disabled={pwSaving}
+                    autoComplete="new-password"
+                    placeholder="Enter new password"
+                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
+                    Confirm New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    disabled={pwSaving}
+                    autoComplete="new-password"
+                    placeholder="Re-enter new password"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !pwSaving) {
+                        handleChangePassword();
+                      }
+                    }}
+                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+
+                <button
+                  onClick={handleChangePassword}
+                  disabled={pwSaving}
+                  className="w-full bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {pwSaving ? 'Updating…' : 'Update Password'}
+                </button>
+
+                {pwMessage && (
+                  <div className={`mt-1 text-xs text-center font-bold ${pwSuccess ? 'text-emerald-500' : 'text-rose-500'}`}>
+                    {pwMessage}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="bg-rose-500/10 border border-rose-500/20 p-4 rounded-xl">
