@@ -92,16 +92,16 @@ export default function CArmModule() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
         <div>
-          <h1 className="text-3xl font-black text-[var(--foreground)] tracking-tight uppercase flex items-center gap-3">
+          <h1 className="text-3xl font-black text-[var(--foreground)] tracking-tight uppercase flex items-center gap-3 rf-font-display">
             <span className="relative flex h-4 w-4">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
               <span className="relative inline-flex rounded-full h-4 w-4 bg-cyan-500"></span>
             </span>
             Surgical C-Arm Logistics
           </h1>
-          <p className="text-[var(--foreground)] opacity-70 text-sm mt-1 font-medium">Live Asset Tracking & Deployment Hub</p>
+          <p className="text-[var(--foreground)] opacity-70 text-sm mt-1 font-medium">Live Laser-Guided Asset Tracking & Deployment Hub</p>
         </div>
-        <div className="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 rounded-xl backdrop-blur-md">
+        <div className="text-xs font-bold uppercase tracking-widest text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border border-cyan-500/30 px-4 py-2 rounded-xl backdrop-blur-md rf-font-mono">
           {assets.filter(a => a.status === 'Available').length} Assets Available
         </div>
       </div>

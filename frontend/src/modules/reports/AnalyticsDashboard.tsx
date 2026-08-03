@@ -263,13 +263,13 @@ export default function AnalyticsDashboard() {
       {/* 1. Header and Controls */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 rf-bg-900 p-6 rounded-2xl border border-[var(--glass-border)] backdrop-blur-md">
         <div>
-          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2">
+          <h1 className="text-2xl font-extrabold text-[var(--foreground)] tracking-tight flex items-center gap-2 rf-font-display">
             <svg className="h-6 w-6 text-hospital-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 012 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 002 2h2a2 2 0 002-2z" />
             </svg>
             Clinical Observability & Analytics Matrix
           </h1>
-          <p className="text-[var(--foreground)] opacity-70 text-xs mt-1">
+          <p className="text-[var(--foreground)] opacity-70 text-xs mt-1 rf-font-mono">
             Real-time telemetry and resource capacity monitoring. WebSocket connected.
           </p>
         </div>
