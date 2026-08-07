@@ -3,6 +3,7 @@
 import React, { useEffect, useState, startTransition } from 'react';
 import AdminLayout from '@/app/components/layouts/AdminLayout';
 import { useAuthStore } from '@/store/authStore';
+import { notify } from '@/utils/dialog';
 
 interface PilotStatusResponse {
   startDate: string;
@@ -170,7 +171,7 @@ export default function GoLiveConsolePage() {
         setChecklist(data.checklist || {});
       });
     } catch (err: any) {
-      alert(`Error updating checklist: ${err.message}`);
+      notify(`Error updating checklist: ${err.message}`);
     }
   };
 

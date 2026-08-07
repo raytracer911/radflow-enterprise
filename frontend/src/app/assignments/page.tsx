@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { notify } from '@/utils/dialog';
 
 interface StaffProfile {
   id: string;
@@ -169,7 +170,7 @@ export default function LiveAssignmentsTrackerPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error running assignment engine';
-      alert(msg);
+      notify(msg);
     }
   };
 
@@ -187,7 +188,7 @@ export default function LiveAssignmentsTrackerPage() {
     e.preventDefault();
     const { requestId, requestType, staffId, reason } = overrideModal;
     if (!staffId || !reason || reason.trim() === '') {
-      alert('Override requires a chosen technologist and a text justification reason.');
+      notify('Override requires a chosen technologist and a text justification reason.');
       return;
     }
 
@@ -214,7 +215,7 @@ export default function LiveAssignmentsTrackerPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error executing override';
-      alert(msg);
+      notify(msg);
     }
   };
 

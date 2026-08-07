@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import { customFetch } from '@/utils/offlineFetch';
 import { getQueuedCount, syncOfflineQueue } from '@/services/offlineQueue';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { notify } from '@/utils/dialog';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -178,7 +179,7 @@ export default function RadiographerDashboard() {
       setQueuedCount(count);
       loadData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error changing status');
+      notify(err instanceof Error ? err.message : 'Error changing status');
     }
   };
 
@@ -193,7 +194,7 @@ export default function RadiographerDashboard() {
       setQueuedCount(count);
       loadData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error acknowledging');
+      notify(err instanceof Error ? err.message : 'Error acknowledging');
     }
   };
 
@@ -208,7 +209,7 @@ export default function RadiographerDashboard() {
       setQueuedCount(count);
       loadData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error completing procedure');
+      notify(err instanceof Error ? err.message : 'Error completing procedure');
     }
   };
 

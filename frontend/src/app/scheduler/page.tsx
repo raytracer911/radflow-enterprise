@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { notify, confirmDialog } from '@/utils/dialog';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -192,7 +193,7 @@ export default function OperatingTheatreScheduler() {
   const handleBookCase = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!patientId || !procedureName || !theatreRoom || !scheduledDatetime) {
-      alert('Patient ID, Procedure Name, Theatre Room, and Scheduled Datetime are mandatory fields.');
+      notify('Patient ID, Procedure Name, Theatre Room, and Scheduled Datetime are mandatory fields.');
       return;
     }
     setIsSubmitting(true);
@@ -228,7 +229,7 @@ export default function OperatingTheatreScheduler() {
       setNotes('');
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error booking case');
+      notify(err instanceof Error ? err.message : 'Error booking case');
     } finally {
       setIsSubmitting(false);
     }
@@ -262,12 +263,12 @@ export default function OperatingTheatreScheduler() {
       setEditingCase(null);
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error adjusting booking');
+      notify(err instanceof Error ? err.message : 'Error adjusting booking');
     }
   };
 
   const handleCancelCase = async (id: string) => {
-    if (!confirm('Are you sure you want to cancel this surgical case? This will release the assigned staff and cancel linked C-Arm requests.')) {
+    if (!(await confirmDialog('Are you sure you want to cancel this surgical case? This will release the assigned staff and cancel linked C-Arm requests.'))) {
       return;
     }
     try {
@@ -285,7 +286,7 @@ export default function OperatingTheatreScheduler() {
 
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error cancelling case');
+      notify(err instanceof Error ? err.message : 'Error cancelling case');
     }
   };
 
@@ -305,7 +306,7 @@ export default function OperatingTheatreScheduler() {
       }
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error auto routing');
+      notify(err instanceof Error ? err.message : 'Error auto routing');
     }
   };
 
@@ -322,7 +323,7 @@ export default function OperatingTheatreScheduler() {
     e.preventDefault();
     const { requestId, staffId, reason } = overrideModal;
     if (!staffId || !reason || reason.trim() === '') {
-      alert('Override requires choosing a technologist and entering an override explanation.');
+      notify('Override requires choosing a technologist and entering an override explanation.');
       return;
     }
     try {
@@ -347,7 +348,7 @@ export default function OperatingTheatreScheduler() {
       setOverrideModal({ isOpen: false, requestId: '', staffId: '', reason: '' });
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error executing override');
+      notify(err instanceof Error ? err.message : 'Error executing override');
     }
   };
 
@@ -365,7 +366,7 @@ export default function OperatingTheatreScheduler() {
     e.preventDefault();
     const { theatreRequestId, theatreRoomId, scheduledIncisionTime, qualificationLock } = cArmModal;
     if (!theatreRoomId || !scheduledIncisionTime) {
-      alert('Theatre Room ID and Scheduled Incision Time are mandatory fields.');
+      notify('Theatre Room ID and Scheduled Incision Time are mandatory fields.');
       return;
     }
 
@@ -391,7 +392,7 @@ export default function OperatingTheatreScheduler() {
       setCArmModal({ isOpen: false, theatreRequestId: '', theatreRoomId: '', scheduledIncisionTime: '', qualificationLock: true });
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error submitting C-Arm request');
+      notify(err instanceof Error ? err.message : 'Error submitting C-Arm request');
     }
   };
 
@@ -413,7 +414,7 @@ export default function OperatingTheatreScheduler() {
 
       fetchData();
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error updating C-Arm status');
+      notify(err instanceof Error ? err.message : 'Error updating C-Arm status');
     }
   };
 

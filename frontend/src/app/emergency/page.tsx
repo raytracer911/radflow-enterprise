@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
+import { notify, confirmDialog } from '@/utils/dialog';
 
 interface StaffProfile {
   id: string;
@@ -92,7 +93,7 @@ export default function EmergencyTriageDashboard() {
   const handleCreateRequest = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!patientIdentifier || !location || !requestType) {
-      alert('Patient ID, Location, and Request Type are required parameters.');
+      notify('Patient ID, Location, and Request Type are required parameters.');
       return;
     }
     setIsSubmitting(true);
@@ -124,10 +125,10 @@ export default function EmergencyTriageDashboard() {
         await fetchRequests();
       } else {
         const errorData = await res.json().catch(() => ({}));
-        alert(errorData.message || 'Failed to create emergency request');
+        notify(errorData.message || 'Failed to create emergency request');
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Error creating request');
+      notify(err instanceof Error ? err.message : 'Error creating request');
     } finally {
       setIsSubmitting(false);
     }
@@ -173,7 +174,7 @@ export default function EmergencyTriageDashboard() {
   };
 
   const handleCancel = async (id: string) => {
-    if (!confirm('Are you sure you want to cancel this emergency request?')) return;
+    if (!(await confirmDialog('Are you sure you want to cancel this emergency request?'))) return;
     try {
       const token = getAuthToken();
       await fetch(`${getApiBaseUrl()}/emergency/${id}/cancel`, {

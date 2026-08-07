@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { useAssignmentStore } from '@/store/assignmentStore';
+import { notify } from '@/utils/dialog';
 
 interface AssignmentsModuleProps {
   personalOnly?: boolean;
@@ -91,7 +92,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
     // A9: Disable Accept/Reject offline for Emergency and Theatre
     const isCritical = category === 'EMERGENCY' || category === 'THEATRE';
     if (isCritical && !onlineStatus && (action === 'Accept' || action === 'Reject')) {
-      alert('Network connection required. Offline accept/reject is disabled for Emergency and Theatre requests.');
+      notify('Network connection required. Offline accept/reject is disabled for Emergency and Theatre requests.');
       return;
     }
 
@@ -100,7 +101,7 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
       const input = prompt('Please enter a rejection justification reason:');
       if (input === null) return; // cancelled
       if (input.trim() === '') {
-        alert('Rejection justification is mandatory.');
+        notify('Rejection justification is mandatory.');
         return;
       }
       reason = input;
@@ -115,9 +116,9 @@ export default function AssignmentsModule({ personalOnly = false }: AssignmentsM
       };
       const status = targetStatusMap[action] as any;
       await updateAssignmentStatus(assignmentId, status, reason);
-      alert(`Assignment successfully transitioned: ${action}ed`);
+      notify(`Assignment successfully transitioned: ${action}ed`);
     } catch (err: any) {
-      alert(err.message || 'Action failed');
+      notify(err.message || 'Action failed');
     }
   };
 

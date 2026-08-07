@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
+import { notify, confirmDialog } from '@/utils/dialog';
 
 interface StaffProfile {
   id: string;
@@ -163,12 +164,12 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error updating availability';
-      alert(msg);
+      notify(msg);
     }
   };
 
   const handleSoftDelete = async (id: string, status: 'Retired' | 'Suspended') => {
-    if (!confirm(`Are you sure you want to change this staff member's status to ${status}?`)) return;
+    if (!(await confirmDialog(`Are you sure you want to change this staff member's status to ${status}?`))) return;
     try {
       const res = await customFetch(`${getApiBaseUrl()}/staff/${id}?status=${status}`, {
         method: 'DELETE',
@@ -178,12 +179,12 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error soft deleting profile';
-      alert(msg);
+      notify(msg);
     }
   };
 
   const handleDeleteStaff = async (id: string, name: string) => {
-    if (!confirm(`Are you sure you want to permanently delete staff member "${name}"? This action cannot be undone.`)) return;
+    if (!(await confirmDialog(`Are you sure you want to permanently delete staff member "${name}"? This action cannot be undone.`))) return;
     try {
       const res = await customFetch(`${getApiBaseUrl()}/staff/${id}?permanent=true`, {
         method: 'DELETE',
@@ -196,7 +197,7 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error deleting staff profile';
-      alert(msg);
+      notify(msg);
     }
   };
 
@@ -211,34 +212,34 @@ export default function StaffDirectoryPage() {
         body: JSON.stringify({ qualificationId }),
       });
       if (!res.ok) throw new Error('Failed to assign modality eligibility');
-      alert('Modality eligibility successfully assigned.');
+      notify('Modality eligibility successfully assigned.');
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error assigning qualification';
-      alert(msg);
+      notify(msg);
     }
   };
 
   const handleRemoveQualification = async (staffId: string, qualificationId: string) => {
-    if (!confirm('Are you sure you want to revoke this staff member\'s modality eligibility?')) return;
+    if (!(await confirmDialog('Are you sure you want to revoke this staff member\'s modality eligibility?'))) return;
     try {
       const res = await customFetch(`${getApiBaseUrl()}/staff/${staffId}/qualifications/${qualificationId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) throw new Error('Failed to revoke modality eligibility');
-      alert('Modality eligibility successfully revoked.');
+      notify('Modality eligibility successfully revoked.');
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error revoking qualification';
-      alert(msg);
+      notify(msg);
     }
   };
 
   const handleAddStaff = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStaff.firstName || !newStaff.lastName || !newStaff.mobileNumber || !newStaff.email) {
-      alert('Please fill in all staff profile fields including email');
+      notify('Please fill in all staff profile fields including email');
       return;
     }
     try {
@@ -258,14 +259,14 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error adding staff';
-      alert(msg);
+      notify(msg);
     }
   };
 
   const handleSubmitLeave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!leaveRequest.staffId || !leaveRequest.startDate || !leaveRequest.endDate) {
-      alert('Please fill in all leave request fields');
+      notify('Please fill in all leave request fields');
       return;
     }
     try {
@@ -282,7 +283,7 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error submitting leave';
-      alert(msg);
+      notify(msg);
     }
   };
 
@@ -300,7 +301,7 @@ export default function StaffDirectoryPage() {
       fetchData();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Error processing leave';
-      alert(msg);
+      notify(msg);
     }
   };
 
@@ -320,7 +321,7 @@ export default function StaffDirectoryPage() {
     e.preventDefault();
     if (!editingStaff) return;
     if (!editForm.firstName || !editForm.lastName) {
-      alert('First Name and Last Name are required.');
+      notify('First Name and Last Name are required.');
       return;
     }
 
@@ -367,11 +368,11 @@ export default function StaffDirectoryPage() {
         }
       }
 
-      alert('Clinician records updated successfully');
+      notify('Clinician records updated successfully');
       setEditingStaff(null);
       fetchData();
     } catch (err: any) {
-      alert(err.message || 'Error updating staff records');
+      notify(err.message || 'Error updating staff records');
     }
   };
 
@@ -379,7 +380,7 @@ export default function StaffDirectoryPage() {
     e.preventDefault();
     if (!createLoginStaff) return;
     if (!createLoginForm.username || !createLoginForm.password) {
-      alert('Username and password are required.');
+      notify('Username and password are required.');
       return;
     }
 
@@ -402,12 +403,12 @@ export default function StaffDirectoryPage() {
         throw new Error(data.message || 'Registration failed');
       }
 
-      alert('User login credentials created and linked successfully!');
+      notify('User login credentials created and linked successfully!');
       setCreateLoginStaff(null);
       setCreateLoginForm({ username: '', password: '' });
       fetchData();
     } catch (err: any) {
-      alert(err.message || 'Error creating user credentials');
+      notify(err.message || 'Error creating user credentials');
     }
   };
 

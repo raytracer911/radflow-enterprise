@@ -90,6 +90,15 @@ body {
 [data-theme='dark'] .rf-bg-900 { background-color: #0f172a; }
 [data-theme='dark'] .rf-bg-800 { background-color: #1e293b; }
 
+/* Auth / public page backdrop — theme-aware.
+   Light mode: crisp clinical light gradient. Dark mode: the original obsidian gradient. */
+.rf-auth-bg {
+  background-image: linear-gradient(to bottom right, #f8fafc, #ffffff, #eef2f7);
+}
+[data-theme='dark'] .rf-auth-bg {
+  background-image: linear-gradient(to bottom right, #020617, #0f172a, #020617);
+}
+
 /* Claymorphic Card Classes */
 .clay-card {
   background: var(--clay-bg);

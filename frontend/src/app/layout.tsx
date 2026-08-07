@@ -4,6 +4,7 @@ import "./globals.css";
 import PwaInitializer from "./components/PwaInitializer";
 import NotificationPrompt from "./components/NotificationPrompt";
 import { ThemeProvider } from "@/context/ThemeContext";
+import { DialogProvider } from "@/context/DialogContext";
 
 const inter = Inter({
   variable: "--font-sans",
@@ -28,9 +29,11 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
-          {children}
-          <PwaInitializer />
-          <NotificationPrompt />
+          <DialogProvider>
+            {children}
+            <PwaInitializer />
+            <NotificationPrompt />
+          </DialogProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -3,6 +3,73 @@
 import React, { useState, useEffect } from 'react';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { useAuthStore } from '@/store/authStore';
+import Modal from '@/components/Modal';
+
+interface PasswordFieldProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  autoComplete: string;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+}
+
+// Defined at module scope so it isn't remounted on every parent render
+// (which would drop focus while typing).
+function PasswordField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  autoComplete,
+  disabled,
+  autoFocus,
+  onKeyDown,
+}: PasswordFieldProps) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <div>
+      <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
+        {label}
+      </label>
+      <div className="relative">
+        <input
+          type={isVisible ? 'text' : 'password'}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+          onKeyDown={onKeyDown}
+          className="w-full clay-input pl-3 pr-11 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40"
+        />
+        <button
+          type="button"
+          onClick={() => setIsVisible((v) => !v)}
+          disabled={disabled}
+          aria-label={isVisible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+          title={isVisible ? 'Hide password' : 'Show password'}
+          className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-[var(--foreground)] opacity-50 hover:opacity-100 hover:text-hospital-blue transition-all cursor-pointer disabled:cursor-not-allowed"
+        >
+          {isVisible ? (
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+            </svg>
+          ) : (
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export default function ProfilePage() {
   const { user, accessToken } = useAuthStore();
@@ -18,6 +85,26 @@ export default function ProfilePage() {
   const [pwSaving, setPwSaving] = useState(false);
   const [pwMessage, setPwMessage] = useState<string | null>(null);
   const [pwSuccess, setPwSuccess] = useState(false);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+
+  const resetPasswordForm = () => {
+    setCurrentPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setPwMessage(null);
+    setPwSuccess(false);
+  };
+
+  const openPasswordModal = () => {
+    resetPasswordForm();
+    setIsPasswordModalOpen(true);
+  };
+
+  const closePasswordModal = () => {
+    if (pwSaving) return;
+    setIsPasswordModalOpen(false);
+    resetPasswordForm();
+  };
 
   const PASSWORD_COMPLEXITY =
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]).{12,}$/;
@@ -140,10 +227,12 @@ export default function ProfilePage() {
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
+      // Let the user see the confirmation, then close the dialog
       setTimeout(() => {
+        setIsPasswordModalOpen(false);
         setPwMessage(null);
         setPwSuccess(false);
-      }, 4000);
+      }, 1600);
     } catch (err) {
       setPwMessage(err instanceof Error ? err.message : 'Failed to update password.');
     } finally {
@@ -220,79 +309,27 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <div className="clay-input p-5 space-y-4">
+            <div className="clay-input p-5">
               <h3 className="text-sm font-bold text-[var(--foreground)] uppercase tracking-wider mb-2">
-                Security &mdash; Change Password
+                Security
               </h3>
 
-              <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed mb-4">
-                Update your account password. Must be at least 12 characters and include an uppercase letter, a lowercase letter, a number, and a special character.
-              </p>
-
-              <div className="space-y-3">
-                <div>
-                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
-                    Current Password
-                  </label>
-                  <input
-                    type="password"
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    disabled={pwSaving}
-                    autoComplete="current-password"
-                    placeholder="Enter current password"
-                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
-                  />
+              <div className="flex items-center justify-between gap-4">
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-[var(--foreground)] block">Account Password</span>
+                  <span className="text-[10px] text-[var(--foreground)] opacity-60">
+                    Change the password used to sign in to your account
+                  </span>
                 </div>
-
-                <div>
-                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
-                    New Password
-                  </label>
-                  <input
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    disabled={pwSaving}
-                    autoComplete="new-password"
-                    placeholder="Enter new password"
-                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-bold text-[var(--foreground)] opacity-70 uppercase tracking-wider block mb-1">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    disabled={pwSaving}
-                    autoComplete="new-password"
-                    placeholder="Re-enter new password"
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' && !pwSaving) {
-                        handleChangePassword();
-                      }
-                    }}
-                    className="w-full clay-card border border-[var(--glass-border)] rounded-lg px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--foreground)]/40 focus:outline-none focus:border-hospital-blue transition-colors"
-                  />
-                </div>
-
                 <button
-                  onClick={handleChangePassword}
-                  disabled={pwSaving}
-                  className="w-full bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  onClick={openPasswordModal}
+                  className="shrink-0 flex items-center gap-2 bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
                 >
-                  {pwSaving ? 'Updating…' : 'Update Password'}
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                  </svg>
+                  Change Password
                 </button>
-
-                {pwMessage && (
-                  <div className={`mt-1 text-xs text-center font-bold ${pwSuccess ? 'text-emerald-500' : 'text-rose-500'}`}>
-                    {pwMessage}
-                  </div>
-                )}
               </div>
             </div>
 
@@ -307,6 +344,75 @@ export default function ProfilePage() {
           </div>
         )}
       </div>
+
+      {/* Change Password Dialog */}
+      <Modal
+        isOpen={isPasswordModalOpen}
+        onClose={closePasswordModal}
+        title="Change Password"
+      >
+        <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed mb-4">
+          Must be at least 12 characters and include an uppercase letter, a lowercase letter, a number, and a special character.
+        </p>
+
+        <div className="space-y-3">
+          <PasswordField
+            label="Current Password"
+            value={currentPassword}
+            onChange={setCurrentPassword}
+            disabled={pwSaving}
+            autoComplete="current-password"
+            placeholder="Enter current password"
+            autoFocus
+          />
+
+          <PasswordField
+            label="New Password"
+            value={newPassword}
+            onChange={setNewPassword}
+            disabled={pwSaving}
+            autoComplete="new-password"
+            placeholder="Enter new password"
+          />
+
+          <PasswordField
+            label="Confirm New Password"
+            value={confirmPassword}
+            onChange={setConfirmPassword}
+            disabled={pwSaving}
+            autoComplete="new-password"
+            placeholder="Re-enter new password"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !pwSaving) {
+                handleChangePassword();
+              }
+            }}
+          />
+
+          {pwMessage && (
+            <div className={`text-xs text-center font-bold ${pwSuccess ? 'text-emerald-500' : 'text-rose-500'}`}>
+              {pwMessage}
+            </div>
+          )}
+
+          <div className="flex gap-3 pt-2 border-t border-[var(--glass-border)] mt-2">
+            <button
+              onClick={closePasswordModal}
+              disabled={pwSaving}
+              className="flex-1 clay-btn clay-btn-outline text-xs px-4 py-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleChangePassword}
+              disabled={pwSaving}
+              className="flex-1 bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              {pwSaving ? 'Updating…' : 'Update Password'}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </AuthenticatedLayout>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import AnalyticsDashboard from './AnalyticsDashboard';
+import { notify, confirmDialog } from '@/utils/dialog';
 
 interface Report {
   id: string;
@@ -138,7 +139,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       setPage(1);
       fetchReports();
     } catch (err: unknown) {
-      alert('Compilation error: ' + (err instanceof Error ? err.message : String(err)));
+      notify('Compilation error: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsCompiling(false);
     }
@@ -164,7 +165,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       setPage(1);
       fetchReports();
     } catch (err: unknown) {
-      alert('Trigger error: ' + (err instanceof Error ? err.message : String(err)));
+      notify('Trigger error: ' + (err instanceof Error ? err.message : String(err)));
     } finally {
       setIsCompiling(false);
     }
@@ -192,7 +193,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: unknown) {
-      alert('Download failed: ' + (err instanceof Error ? err.message : String(err)));
+      notify('Download failed: ' + (err instanceof Error ? err.message : String(err)));
     }
   };
 
@@ -218,13 +219,13 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: unknown) {
-      alert('JSON download failed: ' + (err instanceof Error ? err.message : String(err)));
+      notify('JSON download failed: ' + (err instanceof Error ? err.message : String(err)));
     }
   };
 
   // Delete report
   const handleDeleteReport = async (id: string) => {
-    if (!accessToken || !confirm('Permanently delete this report?')) return;
+    if (!accessToken || !(await confirmDialog('Permanently delete this report?'))) return;
     try {
       const response = await fetch(`${API_URL}/reports/${id}`, {
         method: 'DELETE',
@@ -237,7 +238,7 @@ export default function ReportsModule({ view = 'reports' }: ReportsModuleProps) 
       }
       fetchReports();
     } catch (err: unknown) {
-      alert('Deletion failed: ' + (err instanceof Error ? err.message : String(err)));
+      notify('Deletion failed: ' + (err instanceof Error ? err.message : String(err)));
     }
   };
 

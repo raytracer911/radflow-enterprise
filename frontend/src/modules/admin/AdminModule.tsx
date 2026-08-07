@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { notify } from '@/utils/dialog';
 
 interface AdminModuleProps {
   subView?: 'users' | 'audit' | 'config' | 'backup' | 'upgrade' | 'health';
@@ -259,7 +260,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
     } catch (err: unknown) {
       console.error(err);
       const errMsg = err instanceof Error ? err.message : String(err);
-      alert(`Retry Failed: ${errMsg}`);
+      notify(`Retry Failed: ${errMsg}`);
     } finally {
       setRetryLoading(false);
     }
@@ -288,7 +289,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
     } catch (err) {
       const error = err as Error;
       console.error(error);
-      alert(`Backup Generation Failed: ${error.message}`);
+      notify(`Backup Generation Failed: ${error.message}`);
     } finally {
       setBackupTriggering(false);
     }
@@ -296,11 +297,11 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
   const handleRestoreSystemState = async () => {
     if (restoreConfirmationText !== 'RESTORE SYSTEM') {
-      alert('Confirmation text mismatch.');
+      notify('Confirmation text mismatch.');
       return;
     }
     if (!selectedBackupForRestore) {
-      alert('No backup selected for restore.');
+      notify('No backup selected for restore.');
       return;
     }
     setRestoreLoading(true);
@@ -331,7 +332,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
     } catch (err) {
       const error = err as Error;
       console.error(error);
-      alert(`System Restore Failed: ${error.message}`);
+      notify(`System Restore Failed: ${error.message}`);
     } finally {
       setRestoreLoading(false);
     }
@@ -360,7 +361,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
   const handleToggleMaintenanceMode = async () => {
     if (!adminPassword) {
-      alert('Password is required.');
+      notify('Password is required.');
       return;
     }
     setReauthLoading(true);
@@ -395,7 +396,7 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
       setTimeout(() => setMessage(null), 3000);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      alert(msg || 'Action failed');
+      notify(msg || 'Action failed');
     } finally {
       setReauthLoading(false);
     }

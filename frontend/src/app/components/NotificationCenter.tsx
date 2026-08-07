@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useNotificationStore } from '@/store/notificationStore';
 import { useAuthStore } from '@/store/authStore';
 import { useAlertAudio } from '@/utils/useAlertAudio';
+import { notify } from '@/utils/dialog';
 
 interface NotificationCenterProps {
   isOpen: boolean;
@@ -144,7 +145,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
                   const input = prompt('Please enter a rejection justification reason:');
                   if (input === null) return; // user cancelled prompt
                   if (input.trim() === '') {
-                    alert('Rejection requires a text justification.');
+                    notify('Rejection requires a text justification.');
                     return;
                   }
                   reason = input;
@@ -152,7 +153,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
                 try {
                   await acknowledgeNotification(notif.id, action, reason);
                 } catch (err: any) {
-                  alert(err.message || 'Action failed');
+                  notify(err.message || 'Action failed');
                 }
               };
 

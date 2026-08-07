@@ -4,6 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { notify } from '@/utils/dialog';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -184,7 +185,7 @@ export default function SupervisorDashboard() {
         setReports(reportsData.data || reportsData);
       }
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to compile report');
+      notify(err instanceof Error ? err.message : 'Failed to compile report');
     } finally {
       setIsCompiling(false);
     }
@@ -208,7 +209,7 @@ export default function SupervisorDashboard() {
       a.remove();
       window.URL.revokeObjectURL(url);
     } catch (err) {
-      alert(err instanceof Error ? err.message : 'Download failed');
+      notify(err instanceof Error ? err.message : 'Download failed');
     }
   };
 

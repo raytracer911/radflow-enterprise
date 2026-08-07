@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useConfigurationStore } from '@/store/configurationStore';
+import { notify } from '@/utils/dialog';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -146,7 +147,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         message: 'DATABASE_RESTORED - Administrator restored database cluster checkpoint.',
       };
       setLogs((prev) => [newLog, ...prev]);
-      alert('Database Restore Event logged successfully in Audit Ledger.');
+      notify('Database Restore Event logged successfully in Audit Ledger.');
     } catch {
       // Offline fallback success
       const newLog: LogEntry = {
@@ -156,7 +157,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         message: 'DATABASE_RESTORED - Database recovery requested.',
       };
       setLogs((prev) => [newLog, ...prev]);
-      alert('Database Restore Event logged successfully.');
+      notify('Database Restore Event logged successfully.');
     }
   };
 
