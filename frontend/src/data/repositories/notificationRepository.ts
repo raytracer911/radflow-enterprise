@@ -100,30 +100,41 @@ export const notificationRepository = {
   },
 
   markAsRead: async (accessToken: string | null, id: string): Promise<void> => {
-    const response = await fetch(`${API_URL}/notifications/${id}/mark-read`, {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-    });
+    try {
+      const response = await fetch(`${API_URL}/notifications/${id}/mark-read`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+      });
 
-    if (!response.ok) {
-      throw new Error('Failed to mark notification as read');
+      if (!response.ok) {
+        console.warn(`[NotificationRepository] markAsRead returned HTTP ${response.status} for notification ${id}`);
+      }
+    } catch (err) {
+      console.warn('[NotificationRepository] markAsRead network fallback:', err);
     }
   },
 
   markAllAsRead: async (accessToken: string | null, unreadIds: string[]): Promise<void> => {
     await Promise.all(
-      unreadIds.map((id) =>
-        fetch(`${API_URL}/notifications/${id}/mark-read`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${accessToken}`,
-            'Content-Type': 'application/json',
-          },
-        })
-      )
+      unreadIds.map(async (id) => {
+        try {
+          const response = await fetch(`${API_URL}/notifications/${id}/mark-read`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json',
+            },
+          });
+          if (!response.ok) {
+            console.warn(`[NotificationRepository] markAllAsRead HTTP ${response.status} for ${id}`);
+          }
+        } catch (err) {
+          console.warn(`[NotificationRepository] markAllAsRead network fallback for ${id}:`, err);
+        }
+      })
     );
   },
 

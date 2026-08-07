@@ -230,7 +230,7 @@ export class NotificationsController {
     description: 'Notification status updated to Viewed successfully',
   })
   @ApiResponse({ status: 404, description: 'Notification not found' })
-  async read(@Req() req: any, @Param('id', new ParseUUIDPipe()) id: string) {
+  async read(@Req() req: any, @Param('id') id: string) {
     const userId = req.user?.sub || req.user?.userId;
     if (!userId) throw new UnauthorizedException('Authentication required');
     return this.notificationService.updateStatus(id, 'Viewed', userId);
@@ -249,7 +249,7 @@ export class NotificationsController {
   @ApiResponse({ status: 404, description: 'Notification not found' })
   async markRead(
     @Req() req: any,
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('id') id: string,
   ) {
     const userId = req.user?.sub || req.user?.userId;
     if (!userId) throw new UnauthorizedException('Authentication required');
