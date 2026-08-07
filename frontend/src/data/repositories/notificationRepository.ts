@@ -68,34 +68,8 @@ export const notificationRepository = {
         };
       });
     } catch (err) {
-      console.warn('[NotificationRepository] fetchNotifications error, using mock fallback:', err);
-      return [
-        {
-          id: 'notif-1',
-          title: 'High-Urgency Emergency Trauma Case',
-          message: 'ED trauma case assigned to Radiographer. C-Arm coverage required immediately in OR Room 3.',
-          type: 'error',
-          isRead: false,
-          createdAt: new Date(Date.now() - 5 * 60000).toISOString(),
-        },
-        {
-          id: 'notif-2',
-          title: 'Shift Assignment Dispatched',
-          message: 'Your upcoming shift on Saturday 08:00 has been verified.',
-          type: 'success',
-          isRead: false,
-          createdAt: new Date(Date.now() - 60 * 60000).toISOString(),
-        },
-        {
-          id: 'notif-3',
-          title: 'Database Backup Completed',
-          message: 'Daily full database backup completed successfully by Cron worker.',
-          type: 'info',
-          isRead: true,
-          createdAt: new Date(Date.now() - 12 * 3600 * 1000).toISOString(),
-          readAt: new Date(Date.now() - 11 * 3600 * 1000).toISOString(),
-        },
-      ];
+      console.warn('[NotificationRepository] fetchNotifications error:', err);
+      return [];
     }
   },
 
