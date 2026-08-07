@@ -232,34 +232,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Prominent Centered Quick Patient Registration Action Hero Banner */}
-          <div className="clay-card p-6 md:p-8 rounded-3xl border border-hospital-blue/30 bg-gradient-to-r from-hospital-blue/15 via-[var(--clay-bg)] to-indigo-500/10 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
-            <div className="flex items-center gap-5">
-              <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-hospital-blue to-cyan-500 text-white flex items-center justify-center shadow-xl shadow-hospital-blue/30 shrink-0">
-                <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                </svg>
-              </div>
-              <div>
-                <h2 className="text-xl md:text-2xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
-                  Patient Intake & Registration
-                </h2>
-                <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-1 font-medium max-w-xl">
-                  Register incoming walk-in, emergency, or scheduled radiology patients directly into the queue.
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() => setShowNewPatientForm(true)}
-              className="clay-btn clay-btn-primary px-8 py-4 text-sm md:text-base font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer shrink-0 border border-white/20"
-            >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M12 4v16m8-8H4" />
-              </svg>
-              <span>+ New Patient</span>
-            </button>
-          </div>
-
           {/* Success Banner */}
           {patientSuccessMessage && (
             <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center gap-3 animate-fade-in shadow-lg">
