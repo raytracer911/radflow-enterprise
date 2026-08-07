@@ -209,27 +209,27 @@ export default function Home() {
     return (
       <AuthenticatedLayout>
         <div className="space-y-8 animate-fade-in">
-          {/* Header Bar */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-6">
-            <div>
-              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display">
+          {/* Header Bar - Top Centered Layout */}
+          <div className="flex flex-col items-center justify-center text-center gap-6 border-b border-[var(--glass-border)] pb-8 pt-2">
+            <div className="space-y-1 max-w-2xl">
+              <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[var(--foreground)] rf-font-display">
                 Reception Dashboard
               </h1>
-              <p className="text-xs md:text-sm text-[var(--foreground)] opacity-60 mt-1 font-medium">
+              <p className="text-xs md:text-sm text-[var(--foreground)] opacity-60 font-medium">
                 Patient intake, modality routing, and check-in status overview
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setShowNewPatientForm(!showNewPatientForm)}
-                className="px-6 py-3.5 text-xs md:text-sm font-black uppercase tracking-wider flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-hospital-blue to-blue-600 text-white shadow-xl shadow-hospital-blue/25 hover:shadow-2xl hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/20"
-              >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
-                </svg>
-                <span>{showNewPatientForm ? 'Close Form' : '+ New Patient'}</span>
-              </button>
-            </div>
+
+            {/* Extra Large Top-Centered + NEW PATIENT Button */}
+            <button
+              onClick={() => setShowNewPatientForm(!showNewPatientForm)}
+              className="px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
+            >
+              <svg className="h-6 w-6 md:h-7 md:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
+              </svg>
+              <span>{showNewPatientForm ? 'Close Intake Form' : '+ NEW PATIENT'}</span>
+            </button>
           </div>
 
           {/* Success Banner */}
