@@ -242,54 +242,58 @@ export default function Home() {
             </div>
           )}
 
-          {/* Centered Large New Patient Intake Modal */}
+          {/* Centered Extra Large New Patient Intake Modal */}
           {showNewPatientForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-black/75 backdrop-blur-md overflow-y-auto animate-fade-in">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-lg overflow-y-auto animate-fade-in">
               <form
                 onSubmit={handleRegisterPatient}
-                className="clay-card p-6 md:p-10 rounded-3xl border border-[var(--glass-border)] shadow-2xl max-w-4xl w-full bg-[var(--clay-bg)] space-y-6 my-auto"
+                className="clay-card p-8 md:p-12 rounded-3xl border border-[var(--glass-border)] shadow-2xl max-w-5xl w-full bg-[var(--clay-bg)] space-y-8 my-auto"
               >
                 {/* Modal Header */}
-                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-5">
-                  <div className="flex items-center gap-3">
-                    <div className="h-12 w-12 rounded-2xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-lg shadow-hospital-blue/10">
-                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="h-14 w-14 rounded-2xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-xl shadow-hospital-blue/15 shrink-0">
+                      <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                       </svg>
                     </div>
                     <div>
-                      <h3 className="text-2xl font-black text-[var(--foreground)] rf-font-display tracking-tight">Register New Patient Intake</h3>
-                      <p className="text-xs md:text-sm text-[var(--foreground)] opacity-60 mt-0.5 font-medium">Enter patient demographics, modality, priority, and VIP status</p>
+                      <h3 className="text-2xl md:text-3xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
+                        Register New Patient Intake
+                      </h3>
+                      <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-1 font-medium">
+                        Enter patient demographics, modality, priority level, and VIP status
+                      </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowNewPatientForm(false)}
-                    className="h-10 w-10 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-lg font-bold transition-all cursor-pointer"
+                    className="h-11 w-11 rounded-2xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-xl font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
                   >
                     ✕
                   </button>
                 </div>
 
                 {/* Form Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
                   {/* Patient ID */}
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
-                      Patient ID <span className="text-[10px] opacity-50 font-normal">(Optional)</span>
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
+                      Patient ID <span className="text-[11px] opacity-50 font-normal">(Optional)</span>
                     </label>
                     <input
                       type="text"
                       placeholder="e.g. PAT-4012"
                       value={patientForm.patientId}
                       onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
                     />
                   </div>
 
                   {/* Patient Name */}
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Patient Name <span className="text-rose-400">*</span>
                     </label>
                     <input
@@ -298,13 +302,13 @@ export default function Home() {
                       placeholder="e.g. John Doe"
                       value={patientForm.patientName}
                       onChange={(e) => setPatientForm({ ...patientForm, patientName: e.target.value })}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
                     />
                   </div>
 
                   {/* Gender Selector */}
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Gender
                     </label>
                     <div className="flex items-center gap-2">
@@ -313,9 +317,9 @@ export default function Home() {
                           type="button"
                           key={g}
                           onClick={() => setPatientForm({ ...patientForm, gender: g })}
-                          className={`flex-1 py-3 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                          className={`flex-1 py-3.5 text-xs font-black rounded-2xl border transition-all cursor-pointer ${
                             patientForm.gender === g
-                              ? 'bg-hospital-blue text-white border-hospital-blue shadow-md scale-[1.02]'
+                              ? 'bg-hospital-blue text-white border-hospital-blue shadow-lg scale-[1.03]'
                               : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
                           }`}
                         >
@@ -327,7 +331,7 @@ export default function Home() {
 
                   {/* Age */}
                   <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Age (Years)
                     </label>
                     <input
@@ -337,19 +341,19 @@ export default function Home() {
                       placeholder="e.g. 42"
                       value={patientForm.age}
                       onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
                     />
                   </div>
 
                   {/* Modality Dropdown */}
                   <div className="sm:col-span-1 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Radiology Modality
                     </label>
                     <select
                       value={patientForm.modality}
                       onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
                     >
                       <option value="CT Scan">CT Scan</option>
                       <option value="MRI">MRI</option>
@@ -363,7 +367,7 @@ export default function Home() {
 
                   {/* Urgency / Emergency Level */}
                   <div className="sm:col-span-1 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Emergency / Priority Level
                     </label>
                     <div className="flex items-center gap-2">
@@ -376,9 +380,9 @@ export default function Home() {
                           type="button"
                           key={u.value}
                           onClick={() => setPatientForm({ ...patientForm, urgency: u.value })}
-                          className={`flex-1 py-3 text-xs font-black uppercase rounded-xl border transition-all cursor-pointer ${
+                          className={`flex-1 py-3.5 text-xs font-black uppercase tracking-wider rounded-2xl border transition-all cursor-pointer ${
                             patientForm.urgency === u.value
-                              ? `${u.color} text-white border-transparent shadow-md scale-[1.02]`
+                              ? `${u.color} text-white border-transparent shadow-lg scale-[1.03]`
                               : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
                           }`}
                         >
@@ -390,33 +394,33 @@ export default function Home() {
 
                   {/* VIP Toggle Card */}
                   <div className="sm:col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       VIP Status Flag
                     </label>
                     <button
                       type="button"
                       onClick={() => setPatientForm({ ...patientForm, isVip: !patientForm.isVip })}
-                      className={`w-full py-3.5 px-5 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
+                      className={`w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
                         patientForm.isVip
-                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-bold shadow-lg shadow-amber-500/10'
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-extrabold shadow-lg shadow-amber-500/10'
                           : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                      <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2.5">
                         <svg className="h-5 w-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
                           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
                         </svg>
                         {patientForm.isVip ? 'VIP Patient Enrolled' : 'Standard Patient Intake'}
                       </span>
-                      <div className={`w-10 h-6 rounded-full p-0.5 transition-colors ${patientForm.isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
-                        <div className={`w-5 h-5 rounded-full bg-white transition-transform ${patientForm.isVip ? 'translate-x-4' : 'translate-x-0'}`} />
+                      <div className={`w-11 h-6 rounded-full p-0.5 transition-colors ${patientForm.isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
+                        <div className={`w-5 h-5 rounded-full bg-white transition-transform ${patientForm.isVip ? 'translate-x-5' : 'translate-x-0'}`} />
                       </div>
                     </button>
                   </div>
 
                   {/* Clinical Notes */}
                   <div className="sm:col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Clinical Notes / Directives (Optional)
                     </label>
                     <input
@@ -424,24 +428,24 @@ export default function Home() {
                       placeholder="e.g. Requires wheelchair assistance, fasting completed"
                       value={patientForm.notes}
                       onChange={(e) => setPatientForm({ ...patientForm, notes: e.target.value })}
-                      className="w-full px-4 py-3.5 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
                     />
                   </div>
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-4 border-t border-[var(--glass-border)] pt-6">
+                <div className="flex items-center justify-end gap-4 border-t border-[var(--glass-border)] pt-8">
                   <button
                     type="button"
                     onClick={() => setShowNewPatientForm(false)}
-                    className="clay-btn clay-btn-outline px-6 py-3 text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="clay-btn clay-btn-outline px-8 py-3.5 text-xs font-black uppercase tracking-wider cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submittingPatient}
-                    className="clay-btn clay-btn-primary px-8 py-3 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-xl disabled:opacity-50 cursor-pointer"
+                    className="clay-btn clay-btn-primary px-10 py-3.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-2xl disabled:opacity-50 cursor-pointer"
                   >
                     {submittingPatient ? 'Registering Intake...' : 'Submit Patient Intake'}
                   </button>
