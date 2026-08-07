@@ -8,24 +8,71 @@ import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 export default function Home() {
   const router = useRouter();
   const { user, initializeAuth, accessToken } = useAuthStore();
-  const [receptionStats] = useState({
-    ongoingCases: 12,
+  const [receptionCases, setReceptionCases] = useState<any[]>([]);
+  const [loadingCases, setLoadingCases] = useState(true);
+  const [receptionStats, setReceptionStats] = useState({
+    ongoingCases: 0,
     waitingPatients: 0,
-    todaysNewPatients: 3,
-    todaysTotalCases: 28,
+    todaysNewPatients: 0,
+    todaysTotalCases: 0,
   });
 
   useEffect(() => {
     initializeAuth();
   }, [initializeAuth]);
 
+  const roleList = user?.roles || (user?.role ? [user.role] : []);
+  const isReception = roleList.some((r: string) => r.toLowerCase().includes('reception')) ||
+                      (typeof user?.role === 'string' && user.role.toLowerCase().includes('reception'));
+
+  useEffect(() => {
+    if (!isReception || !accessToken) return;
+
+    const fetchReceptionData = async () => {
+      setLoadingCases(true);
+      try {
+        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+        const res = await fetch(`${API_URL}/emergency`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (res.ok) {
+          const raw = await res.json();
+          const list = Array.isArray(raw) ? raw : (raw.data || []);
+          const cases = Array.isArray(list) ? list : [];
+          setReceptionCases(cases);
+
+          const todayStr = new Date().toISOString().split('T')[0];
+          const ongoing = cases.filter((c: any) =>
+            ['Assigned', 'In Progress', 'IN_PROGRESS', 'ASSIGNED'].includes(c.status)
+          ).length;
+          const waiting = cases.filter((c: any) =>
+            ['Pending', 'PENDING', 'Requested'].includes(c.status)
+          ).length;
+          const newToday = cases.filter((c: any) => {
+            const dt = c.createdAt || c.requestedAt || '';
+            return dt.startsWith(todayStr);
+          }).length;
+
+          setReceptionStats({
+            ongoingCases: ongoing,
+            waitingPatients: waiting,
+            todaysNewPatients: newToday,
+            todaysTotalCases: cases.length,
+          });
+        }
+      } catch (err) {
+        console.warn('[ReceptionDashboard] Failed to fetch emergency cases:', err);
+      } finally {
+        setLoadingCases(false);
+      }
+    };
+
+    fetchReceptionData();
+  }, [isReception, accessToken]);
+
   if (!user) {
     return null; // Let AuthenticatedLayout handle redirect or loader
   }
-
-  const roleList = user.roles || (user.role ? [user.role] : []);
-  const isReception = roleList.some((r) => r.toLowerCase().includes('reception')) ||
-                      (typeof user.role === 'string' && user.role.toLowerCase().includes('reception'));
 
   // If Reception user, render dedicated Reception Dashboard matching the spec
   if (isReception) {
@@ -167,39 +214,60 @@ export default function Home() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--glass-border)]/50">
-                  <tr className="hover:bg-hospital-blue/5 transition-colors">
-                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4101</td>
-                    <td className="px-5 py-4 font-medium">ER Bay 1</td>
-                    <td className="px-5 py-4 font-semibold">CT Scan</td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">CRITICAL</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">In Progress</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-hospital-blue/5 transition-colors">
-                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4102</td>
-                    <td className="px-5 py-4 font-medium">Radiology Suite A</td>
-                    <td className="px-5 py-4 font-semibold">MRI</td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">HIGH</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Checked In</span>
-                    </td>
-                  </tr>
-                  <tr className="hover:bg-hospital-blue/5 transition-colors">
-                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4103</td>
-                    <td className="px-5 py-4 font-medium">Trauma Bay</td>
-                    <td className="px-5 py-4 font-semibold">X-Ray</td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30">NORMAL</span>
-                    </td>
-                    <td className="px-5 py-4">
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Checked In</span>
-                    </td>
-                  </tr>
+                  {loadingCases ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                        Loading patient roster...
+                      </td>
+                    </tr>
+                  ) : receptionCases.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                        No active patient cases registered today. Click "Register Emergency Case" to create a new intake.
+                      </td>
+                    </tr>
+                  ) : (
+                    receptionCases.map((c: any) => {
+                      const priority = c.urgencyLevel || c.priority || 'NORMAL';
+                      const isCritical = priority.toUpperCase() === 'CRITICAL';
+                      const isHigh = priority.toUpperCase() === 'HIGH';
+                      return (
+                        <tr key={c.id} className="hover:bg-hospital-blue/5 transition-colors">
+                          <td className="px-5 py-4 font-mono font-bold text-hospital-blue">
+                            {c.patientId || c.patientIdentifier || `PAT-${c.id.slice(0, 6)}`}
+                          </td>
+                          <td className="px-5 py-4 font-medium">{c.location || 'ED Bay'}</td>
+                          <td className="px-5 py-4 font-semibold">{c.modality || c.requestedModality || 'Diagnostic'}</td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                                isCritical
+                                  ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                                  : isHigh
+                                  ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                                  : 'bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30'
+                              }`}
+                            >
+                              {priority}
+                            </span>
+                          </td>
+                          <td className="px-5 py-4">
+                            <span
+                              className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                                c.status === 'Completed'
+                                  ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                                  : c.status === 'In Progress' || c.status === 'Assigned'
+                                  ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                                  : 'bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30'
+                              }`}
+                            >
+                              {c.status || 'Pending'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>
