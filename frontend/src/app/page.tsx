@@ -89,17 +89,6 @@ export default function Home() {
                 Patient intake, modality routing, and check-in status overview
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => router.push('/emergency')}
-                className="clay-btn clay-btn-danger px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md"
-              >
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-                <span>ED Intake</span>
-              </button>
-            </div>
           </div>
 
           {/* 4 KPI Stat Cards Row matching reference spec */}
@@ -192,14 +181,6 @@ export default function Home() {
                 <h3 className="text-lg font-bold text-[var(--foreground)]">Patient Check-In & Intake Roster</h3>
                 <p className="text-xs text-[var(--foreground)] opacity-60 mt-0.5">Real-time status of registered radiology patients</p>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => router.push('/emergency')}
-                  className="clay-btn clay-btn-primary px-3.5 py-2 text-xs font-semibold"
-                >
-                  Register Emergency Case
-                </button>
-              </div>
             </div>
 
             <div className="overflow-x-auto">
@@ -223,7 +204,7 @@ export default function Home() {
                   ) : receptionCases.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
-                        No active patient cases registered today. Click "Register Emergency Case" to create a new intake.
+                        No active patient cases registered today.
                       </td>
                     </tr>
                   ) : (
