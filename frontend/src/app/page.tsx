@@ -130,16 +130,17 @@ export default function Home() {
 
   const handleRegisterPatient = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!patientForm.patientName.trim()) return;
+    if (!patientForm.patientId.trim()) return;
 
     setSubmittingPatient(true);
     setPatientSuccessMessage(null);
 
-    const targetPatientId = patientForm.patientId.trim() || `PAT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const targetPatientId = patientForm.patientId.trim();
+    const finalPatientName = patientForm.patientName.trim() || 'Anonymous Patient';
     const newCase = {
       id: targetPatientId,
       patientId: targetPatientId,
-      patientName: patientForm.patientName.trim(),
+      patientName: finalPatientName,
       gender: patientForm.gender,
       age: patientForm.age ? `${patientForm.age}y` : 'N/A',
       modality: patientForm.modality,
@@ -162,7 +163,7 @@ export default function Home() {
         },
         body: JSON.stringify({
           patientIdentifier: targetPatientId,
-          patientName: patientForm.patientName,
+          patientName: finalPatientName,
           gender: patientForm.gender,
           age: patientForm.age,
           requestedModality: patientForm.modality,
@@ -191,7 +192,7 @@ export default function Home() {
         notes: '',
       });
       setShowNewPatientForm(false);
-      setPatientSuccessMessage(`Patient "${newCase.patientName}" (${targetPatientId}) registered successfully!`);
+      setPatientSuccessMessage(`Patient "${finalPatientName}" (${targetPatientId}) registered successfully!`);
       setTimeout(() => setPatientSuccessMessage(null), 5000);
     } catch (err) {
       console.error('[NewPatient] Registration error:', err);
@@ -280,10 +281,11 @@ export default function Home() {
                   {/* Patient ID */}
                   <div className="sm:col-span-1">
                     <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Patient ID <span className="text-[11px] opacity-50 font-normal">(Optional)</span>
+                      Patient ID <span className="text-rose-400">*</span>
                     </label>
                     <input
                       type="text"
+                      required
                       placeholder="e.g. PAT-4012"
                       value={patientForm.patientId}
                       onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
@@ -294,11 +296,10 @@ export default function Home() {
                   {/* Patient Name */}
                   <div className="sm:col-span-1">
                     <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Patient Name <span className="text-rose-400">*</span>
+                      Patient Name <span className="text-[11px] opacity-50 font-normal">(Optional)</span>
                     </label>
                     <input
                       type="text"
-                      required
                       placeholder="e.g. John Doe"
                       value={patientForm.patientName}
                       onChange={(e) => setPatientForm({ ...patientForm, patientName: e.target.value })}
