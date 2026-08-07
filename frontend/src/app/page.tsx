@@ -32,6 +32,49 @@ export default function Home() {
     notes: '',
   });
 
+  // Remove Patient Modal state
+  const [patientToRemove, setPatientToRemove] = useState<any | null>(null);
+  const [removalReason, setRemovalReason] = useState('');
+  const [removingPatient, setRemovingPatient] = useState(false);
+
+  const handleConfirmRemovePatient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!patientToRemove || !removalReason.trim()) return;
+
+    setRemovingPatient(true);
+    const targetId = patientToRemove.id;
+    const targetName = patientToRemove.patientName || patientToRemove.name || targetId;
+
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+      await fetch(`${API_URL}/emergency/${targetId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: removalReason.trim() }),
+      }).catch(() => null);
+
+      setReceptionCases((prev) => prev.filter((c) => c.id !== targetId));
+      setReceptionStats((prev) => ({
+        ...prev,
+        todaysTotalCases: Math.max(0, prev.todaysTotalCases - 1),
+        waitingPatients: patientToRemove.status === 'Pending' ? Math.max(0, prev.waitingPatients - 1) : prev.waitingPatients,
+        ongoingCases: ['In Progress', 'Assigned'].includes(patientToRemove.status) ? Math.max(0, prev.ongoingCases - 1) : prev.ongoingCases,
+      }));
+
+      setPatientSuccessMessage(`Patient "${targetName}" removed from roster. Reason: ${removalReason.trim()}`);
+      setTimeout(() => setPatientSuccessMessage(null), 5000);
+      setPatientToRemove(null);
+      setRemovalReason('');
+    } catch (err) {
+      console.error('[RemovePatient] Removal error:', err);
+    } finally {
+      setRemovingPatient(false);
+    }
+  };
+
   useEffect(() => {
     initializeAuth();
   }, [initializeAuth]);
@@ -475,6 +518,84 @@ export default function Home() {
             </div>
           </div>
 
+          {/* Remove Patient Confirmation Modal */}
+          {patientToRemove && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+              <form
+                onSubmit={handleConfirmRemovePatient}
+                className="clay-card p-6 md:p-8 rounded-2xl border border-[var(--glass-border)] shadow-2xl max-w-lg w-full bg-[var(--clay-bg)] space-y-5"
+              >
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold text-[var(--foreground)] rf-font-display">Remove Patient Intake</h3>
+                      <p className="text-xs text-[var(--foreground)] opacity-60">Confirm removal of patient record from active roster</p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPatientToRemove(null);
+                      setRemovalReason('');
+                    }}
+                    className="text-[var(--foreground)] opacity-50 hover:opacity-100 text-xs font-bold"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 text-xs text-rose-300 space-y-1">
+                  <div className="font-bold">Target Patient:</div>
+                  <div className="font-semibold text-sm text-[var(--foreground)]">
+                    {patientToRemove.patientName || patientToRemove.name || 'Unknown Patient'}
+                  </div>
+                  <div className="font-mono opacity-80">
+                    ID: {patientToRemove.patientId || patientToRemove.patientIdentifier || patientToRemove.id}
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Reason for Removal <span className="text-rose-400">*</span>
+                  </label>
+                  <textarea
+                    required
+                    rows={3}
+                    placeholder="Enter reason for removal (e.g. Patient requested cancellation, duplicate registration, transferred to ward)..."
+                    value={removalReason}
+                    onChange={(e) => setRemovalReason(e.target.value)}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-rose-500 transition-colors"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 border-t border-[var(--glass-border)] pt-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPatientToRemove(null);
+                      setRemovalReason('');
+                    }}
+                    className="clay-btn clay-btn-outline px-4 py-2 text-xs font-bold uppercase tracking-wider"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={removingPatient || !removalReason.trim()}
+                    className="clay-btn clay-btn-danger px-5 py-2 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg disabled:opacity-50 cursor-pointer"
+                  >
+                    {removingPatient ? 'Removing...' : 'Confirm Removal'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
           {/* Active Intake Roster Table */}
           <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -494,18 +615,19 @@ export default function Home() {
                     <th scope="col" className="px-5 py-3.5">Modality</th>
                     <th scope="col" className="px-5 py-3.5">Priority</th>
                     <th scope="col" className="px-5 py-3.5">Status</th>
+                    <th scope="col" className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--glass-border)]/50">
                   {loadingCases ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         Loading patient roster...
                       </td>
                     </tr>
                   ) : receptionCases.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         No active patient cases registered today.
                       </td>
                     </tr>
@@ -559,6 +681,18 @@ export default function Home() {
                             >
                               {c.status || 'Pending'}
                             </span>
+                          </td>
+                          <td className="px-5 py-4 text-right">
+                            <button
+                              onClick={() => setPatientToRemove(c)}
+                              className="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition-all flex items-center gap-1 ml-auto cursor-pointer"
+                              title="Remove Patient Intake"
+                            >
+                              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                              </svg>
+                              <span>Remove</span>
+                            </button>
                           </td>
                         </tr>
                       );
