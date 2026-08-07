@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { DEMO_MODE_STORAGE_KEY, installDemoMode, uninstallDemoMode } from '@/utils/demoMode';
+import { useAuthStore } from '@/store/authStore';
 
 interface DemoModeContextType {
   isDemoMode: boolean;
@@ -14,9 +15,12 @@ const DemoModeContext = createContext<DemoModeContextType | undefined>(undefined
 export const DemoModeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const user = useAuthStore((state) => state.user);
 
-  // Restore the saved preference and install the interceptor before first paint
-  // of any data-driven screen.
+  const role = user?.role || (user?.roles && user.roles[0]) || '';
+  const isAdmin = Boolean(user && (role === 'Administrator' || (user.roles && user.roles.includes('Administrator'))));
+
+  // Restore saved preference
   useEffect(() => {
     const saved = localStorage.getItem(DEMO_MODE_STORAGE_KEY) === 'true';
     if (saved) {
@@ -26,25 +30,38 @@ export const DemoModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setHydrated(true);
   }, []);
 
+  // Ensure demo mode is automatically turned off for non-admin users
+  useEffect(() => {
+    if (user && !isAdmin && isDemoMode) {
+      uninstallDemoMode();
+      localStorage.setItem(DEMO_MODE_STORAGE_KEY, 'false');
+      setIsDemoMode(false);
+    }
+  }, [user, isAdmin, isDemoMode]);
+
   const setDemoMode = useCallback((enabled: boolean) => {
+    if (!isAdmin && enabled) {
+      console.warn('[DemoMode] Access restricted to Administrators only.');
+      return;
+    }
     if (enabled) installDemoMode();
     else uninstallDemoMode();
     localStorage.setItem(DEMO_MODE_STORAGE_KEY, String(enabled));
     setIsDemoMode(enabled);
-    // Reload so every screen refetches through (or without) the interceptor.
     window.location.reload();
-  }, []);
+  }, [isAdmin]);
 
   const toggleDemoMode = useCallback(() => {
+    if (!isAdmin) return;
     setDemoMode(!isDemoMode);
-  }, [isDemoMode, setDemoMode]);
+  }, [isAdmin, isDemoMode, setDemoMode]);
 
   return (
-    <DemoModeContext.Provider value={{ isDemoMode, toggleDemoMode, setDemoMode }}>
+    <DemoModeContext.Provider value={{ isDemoMode: isAdmin && isDemoMode, toggleDemoMode, setDemoMode }}>
       {children}
 
-      {/* Persistent indicator — demo data must never be mistaken for real clinical records. */}
-      {hydrated && isDemoMode && (
+      {/* Persistent indicator — only rendered for Admin users when demo mode is active */}
+      {hydrated && isAdmin && isDemoMode && (
         <button
           onClick={() => setDemoMode(false)}
           title="Demo data is active. Click to turn it off and return to live data."
