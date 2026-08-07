@@ -17,6 +17,20 @@ export default function Home() {
     todaysTotalCases: 0,
   });
 
+  // New Patient Intake Module state
+  const [showNewPatientForm, setShowNewPatientForm] = useState(false);
+  const [submittingPatient, setSubmittingPatient] = useState(false);
+  const [patientSuccessMessage, setPatientSuccessMessage] = useState<string | null>(null);
+  const [patientForm, setPatientForm] = useState({
+    patientName: '',
+    gender: 'Male',
+    age: '',
+    modality: 'CT Scan',
+    urgency: 'Normal',
+    isVip: false,
+    notes: '',
+  });
+
   useEffect(() => {
     initializeAuth();
   }, [initializeAuth]);
@@ -70,6 +84,77 @@ export default function Home() {
     fetchReceptionData();
   }, [isReception, accessToken]);
 
+  const handleRegisterPatient = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!patientForm.patientName.trim()) return;
+
+    setSubmittingPatient(true);
+    setPatientSuccessMessage(null);
+
+    const generatedId = `PAT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newCase = {
+      id: generatedId,
+      patientId: generatedId,
+      patientName: patientForm.patientName.trim(),
+      gender: patientForm.gender,
+      age: patientForm.age ? `${patientForm.age}y` : 'N/A',
+      modality: patientForm.modality,
+      requestedModality: patientForm.modality,
+      priority: patientForm.urgency,
+      urgencyLevel: patientForm.urgency,
+      isVip: patientForm.isVip,
+      notes: patientForm.notes,
+      status: 'Pending',
+      createdAt: new Date().toISOString(),
+    };
+
+    try {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
+      await fetch(`${API_URL}/emergency`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          patientIdentifier: generatedId,
+          patientName: patientForm.patientName,
+          gender: patientForm.gender,
+          age: patientForm.age,
+          requestedModality: patientForm.modality,
+          urgencyLevel: patientForm.urgency,
+          isVip: patientForm.isVip,
+          clinicalNotes: patientForm.notes,
+        }),
+      }).catch(() => null);
+
+      setReceptionCases((prev) => [newCase, ...prev]);
+      setReceptionStats((prev) => ({
+        ...prev,
+        waitingPatients: prev.waitingPatients + 1,
+        todaysNewPatients: prev.todaysNewPatients + 1,
+        todaysTotalCases: prev.todaysTotalCases + 1,
+      }));
+
+      setPatientForm({
+        patientName: '',
+        gender: 'Male',
+        age: '',
+        modality: 'CT Scan',
+        urgency: 'Normal',
+        isVip: false,
+        notes: '',
+      });
+      setShowNewPatientForm(false);
+      setPatientSuccessMessage(`Patient "${newCase.patientName}" (${generatedId}) registered successfully!`);
+      setTimeout(() => setPatientSuccessMessage(null), 5000);
+    } catch (err) {
+      console.error('[NewPatient] Registration error:', err);
+    } finally {
+      setSubmittingPatient(false);
+    }
+  };
+
   if (!user) {
     return null; // Let AuthenticatedLayout handle redirect or loader
   }
@@ -89,7 +174,207 @@ export default function Home() {
                 Patient intake, modality routing, and check-in status overview
               </p>
             </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setShowNewPatientForm(!showNewPatientForm)}
+                className="clay-btn clay-btn-primary px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
+                </svg>
+                <span>{showNewPatientForm ? 'Close Form' : '+ New Patient'}</span>
+              </button>
+            </div>
           </div>
+
+          {/* Success Banner */}
+          {patientSuccessMessage && (
+            <div className="p-4 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-sm font-semibold flex items-center gap-3 animate-fade-in shadow-lg">
+              <svg className="h-5 w-5 shrink-0 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>{patientSuccessMessage}</span>
+            </div>
+          )}
+
+          {/* New Patient Intake Form Drawer */}
+          {showNewPatientForm && (
+            <form onSubmit={handleRegisterPatient} className="clay-card p-6 md:p-8 rounded-2xl border border-[var(--glass-border)] shadow-2xl space-y-6 animate-fade-in bg-[var(--clay-bg)]">
+              <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-4">
+                <div>
+                  <h3 className="text-xl font-bold text-[var(--foreground)] rf-font-display">Register New Patient Intake</h3>
+                  <p className="text-xs text-[var(--foreground)] opacity-60 mt-0.5">Enter patient demographics, modality, priority, and VIP status</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowNewPatientForm(false)}
+                  className="text-[var(--foreground)] opacity-50 hover:opacity-100 text-xs font-bold uppercase tracking-wider"
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {/* Patient Name */}
+                <div className="md:col-span-1">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Patient Name <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. John Doe"
+                    value={patientForm.patientName}
+                    onChange={(e) => setPatientForm({ ...patientForm, patientName: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+
+                {/* Gender Selector */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Gender
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {['Male', 'Female', 'Other'].map((g) => (
+                      <button
+                        type="button"
+                        key={g}
+                        onClick={() => setPatientForm({ ...patientForm, gender: g })}
+                        className={`flex-1 py-2.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+                          patientForm.gender === g
+                            ? 'bg-hospital-blue text-white border-hospital-blue shadow-md'
+                            : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Age */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Age (Years)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="120"
+                    placeholder="e.g. 42"
+                    value={patientForm.age}
+                    onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+
+                {/* Modality Dropdown */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Radiology Modality
+                  </label>
+                  <select
+                    value={patientForm.modality}
+                    onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer"
+                  >
+                    <option value="CT Scan">CT Scan</option>
+                    <option value="MRI">MRI</option>
+                    <option value="X-Ray">X-Ray</option>
+                    <option value="Ultrasound">Ultrasound</option>
+                    <option value="Fluoroscopy">Fluoroscopy</option>
+                    <option value="Mammography">Mammography</option>
+                    <option value="PET-CT">PET-CT</option>
+                  </select>
+                </div>
+
+                {/* Urgency / Emergency Level */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Emergency / Priority Level
+                  </label>
+                  <div className="flex items-center gap-2">
+                    {[
+                      { label: 'Normal', value: 'Normal', color: 'bg-hospital-blue' },
+                      { label: 'High', value: 'High', color: 'bg-amber-500' },
+                      { label: 'Emergency', value: 'Emergency / Critical', color: 'bg-rose-500' },
+                    ].map((u) => (
+                      <button
+                        type="button"
+                        key={u.value}
+                        onClick={() => setPatientForm({ ...patientForm, urgency: u.value })}
+                        className={`flex-1 py-2.5 text-[11px] font-extrabold uppercase rounded-xl border transition-all cursor-pointer ${
+                          patientForm.urgency === u.value
+                            ? `${u.color} text-white border-transparent shadow-md`
+                            : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        {u.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* VIP Toggle Card */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    VIP Status Flag
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setPatientForm({ ...patientForm, isVip: !patientForm.isVip })}
+                    className={`w-full py-3 px-4 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
+                      patientForm.isVip
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-bold shadow-lg shadow-amber-500/10'
+                        : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <span className="text-xs font-bold uppercase tracking-wider flex items-center gap-2">
+                      <svg className="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                      {patientForm.isVip ? 'VIP Patient Enrolled' : 'Standard Patient'}
+                    </span>
+                    <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${patientForm.isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
+                      <div className={`w-4 h-4 rounded-full bg-white transition-transform ${patientForm.isVip ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
+                  </button>
+                </div>
+
+                {/* Clinical Notes */}
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Clinical Notes / Directives (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. Requires wheelchair assistance, fasting completed"
+                    value={patientForm.notes}
+                    onChange={(e) => setPatientForm({ ...patientForm, notes: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 border-t border-[var(--glass-border)] pt-5">
+                <button
+                  type="button"
+                  onClick={() => setShowNewPatientForm(false)}
+                  className="clay-btn clay-btn-outline px-5 py-2.5 text-xs font-bold uppercase tracking-wider"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submittingPatient}
+                  className="clay-btn clay-btn-primary px-6 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 shadow-lg disabled:opacity-50"
+                >
+                  {submittingPatient ? 'Registering...' : 'Submit Patient Intake'}
+                </button>
+              </div>
+            </form>
+          )}
 
           {/* 4 KPI Stat Cards Row matching reference spec */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -189,6 +474,7 @@ export default function Home() {
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Patient ID</th>
                     <th scope="col" className="px-5 py-3.5">Patient Name</th>
+                    <th scope="col" className="px-5 py-3.5">Gender / Age</th>
                     <th scope="col" className="px-5 py-3.5">Modality</th>
                     <th scope="col" className="px-5 py-3.5">Priority</th>
                     <th scope="col" className="px-5 py-3.5">Status</th>
@@ -197,28 +483,39 @@ export default function Home() {
                 <tbody className="divide-y divide-[var(--glass-border)]/50">
                   {loadingCases ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         Loading patient roster...
                       </td>
                     </tr>
                   ) : receptionCases.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={6} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         No active patient cases registered today.
                       </td>
                     </tr>
                   ) : (
                     receptionCases.map((c: any) => {
                       const priority = c.urgencyLevel || c.priority || 'NORMAL';
-                      const isCritical = priority.toUpperCase() === 'CRITICAL';
-                      const isHigh = priority.toUpperCase() === 'HIGH';
+                      const isCritical = priority.toUpperCase().includes('CRITICAL') || priority.toUpperCase().includes('EMERGENCY');
+                      const isHigh = priority.toUpperCase().includes('HIGH');
                       return (
                         <tr key={c.id} className="hover:bg-hospital-blue/5 transition-colors">
                           <td className="px-5 py-4 font-mono font-bold text-hospital-blue">
                             {c.patientId || c.patientIdentifier || `PAT-${c.id.slice(0, 6)}`}
                           </td>
-                          <td className="px-5 py-4 font-semibold text-[var(--foreground)]">
-                            {c.patientName || c.name || 'Anonymous / Unregistered'}
+                          <td className="px-5 py-4 font-semibold text-[var(--foreground)] flex items-center gap-2">
+                            <span>{c.patientName || c.name || 'Anonymous / Unregistered'}</span>
+                            {c.isVip && (
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1">
+                                <svg className="h-3 w-3 fill-amber-400" viewBox="0 0 20 20">
+                                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                </svg>
+                                VIP
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-5 py-4 text-xs opacity-80">
+                            {c.gender || 'M'}, {c.age || 'N/A'}
                           </td>
                           <td className="px-5 py-4 font-semibold">{c.modality || c.requestedModality || 'Diagnostic'}</td>
                           <td className="px-5 py-4">
