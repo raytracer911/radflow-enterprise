@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
@@ -8,6 +8,12 @@ import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 export default function Home() {
   const router = useRouter();
   const { user, initializeAuth, accessToken } = useAuthStore();
+  const [receptionStats] = useState({
+    ongoingCases: 12,
+    waitingPatients: 0,
+    todaysNewPatients: 3,
+    todaysTotalCases: 28,
+  });
 
   useEffect(() => {
     initializeAuth();
@@ -15,6 +21,192 @@ export default function Home() {
 
   if (!user) {
     return null; // Let AuthenticatedLayout handle redirect or loader
+  }
+
+  const roleList = user.roles || (user.role ? [user.role] : []);
+  const isReception = roleList.some((r) => r.toLowerCase().includes('reception')) ||
+                      (typeof user.role === 'string' && user.role.toLowerCase().includes('reception'));
+
+  // If Reception user, render dedicated Reception Dashboard matching the spec
+  if (isReception) {
+    return (
+      <AuthenticatedLayout>
+        <div className="space-y-8 animate-fade-in">
+          {/* Header Bar */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-6">
+            <div>
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display">
+                Reception Dashboard
+              </h1>
+              <p className="text-xs md:text-sm text-[var(--foreground)] opacity-60 mt-1 font-medium">
+                Patient intake, modality routing, and check-in status overview
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => router.push('/emergency')}
+                className="clay-btn clay-btn-danger px-4 py-2.5 text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-pointer shadow-md"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span>ED Intake</span>
+              </button>
+            </div>
+          </div>
+
+          {/* 4 KPI Stat Cards Row matching reference spec */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* Card 1: Ongoing Cases */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-default border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {receptionStats.ongoingCases}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Ongoing Cases
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  In progress
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Waiting Patients */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-default border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {receptionStats.waitingPatients}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Waiting Patients
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Ready to assign
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3: Today's New Patients */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-default border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 3h3m-6-3h.01M9 16h.01" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {receptionStats.todaysNewPatients}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Today's New Patients
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Registered today
+                </div>
+              </div>
+            </div>
+
+            {/* Card 4: Today's Total Cases */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-default border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {receptionStats.todaysTotalCases}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Today's Total Cases
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  All modalities
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Active Intake Roster Table */}
+          <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--foreground)]">Patient Check-In & Intake Roster</h3>
+                <p className="text-xs text-[var(--foreground)] opacity-60 mt-0.5">Real-time status of registered radiology patients</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => router.push('/emergency')}
+                  className="clay-btn clay-btn-primary px-3.5 py-2 text-xs font-semibold"
+                >
+                  Register Emergency Case
+                </button>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left text-[var(--foreground)] opacity-90">
+                <thead className="text-xs uppercase bg-[var(--background)]/80 text-[var(--foreground)] opacity-80 border-b border-[var(--glass-border)]">
+                  <tr>
+                    <th scope="col" className="px-5 py-3.5">Patient ID</th>
+                    <th scope="col" className="px-5 py-3.5">Location</th>
+                    <th scope="col" className="px-5 py-3.5">Modality</th>
+                    <th scope="col" className="px-5 py-3.5">Priority</th>
+                    <th scope="col" className="px-5 py-3.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--glass-border)]/50">
+                  <tr className="hover:bg-hospital-blue/5 transition-colors">
+                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4101</td>
+                    <td className="px-5 py-4 font-medium">ER Bay 1</td>
+                    <td className="px-5 py-4 font-semibold">CT Scan</td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-rose-500/15 text-rose-400 border border-rose-500/30">CRITICAL</span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">In Progress</span>
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-hospital-blue/5 transition-colors">
+                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4102</td>
+                    <td className="px-5 py-4 font-medium">Radiology Suite A</td>
+                    <td className="px-5 py-4 font-semibold">MRI</td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">HIGH</span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Checked In</span>
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-hospital-blue/5 transition-colors">
+                    <td className="px-5 py-4 font-mono font-bold text-hospital-blue">DEMO-PAT-4103</td>
+                    <td className="px-5 py-4 font-medium">Trauma Bay</td>
+                    <td className="px-5 py-4 font-semibold">X-Ray</td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-hospital-blue/15 text-hospital-blue border border-hospital-blue/30">NORMAL</span>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Checked In</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </AuthenticatedLayout>
+    );
   }
 
   return (
@@ -90,7 +282,6 @@ export default function Home() {
         </div>
       </div>
 
-      
       {/* Quick Action Panel */}
       <div className="mb-10">
         <h2 className="text-xl font-bold text-[var(--foreground)] mb-4">Quick Actions</h2>
