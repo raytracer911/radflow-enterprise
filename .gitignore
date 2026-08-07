@@ -35,6 +35,11 @@ dump.rdb
 coverage/
 **/coverage/
 
+# Generated runtime artifacts (created by scheduled report/backup jobs)
+backend/stored_reports/
+backend/logs/
+backend/backups/
+
 # OS / IDE metadata
 .DS_Store
 Thumbs.db
