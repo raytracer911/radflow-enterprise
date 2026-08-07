@@ -22,6 +22,7 @@ export default function Home() {
   const [submittingPatient, setSubmittingPatient] = useState(false);
   const [patientSuccessMessage, setPatientSuccessMessage] = useState<string | null>(null);
   const [patientForm, setPatientForm] = useState({
+    patientId: '',
     patientName: '',
     gender: 'Male',
     age: '',
@@ -91,10 +92,10 @@ export default function Home() {
     setSubmittingPatient(true);
     setPatientSuccessMessage(null);
 
-    const generatedId = `PAT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const targetPatientId = patientForm.patientId.trim() || `PAT-${Math.floor(1000 + Math.random() * 9000)}`;
     const newCase = {
-      id: generatedId,
-      patientId: generatedId,
+      id: targetPatientId,
+      patientId: targetPatientId,
       patientName: patientForm.patientName.trim(),
       gender: patientForm.gender,
       age: patientForm.age ? `${patientForm.age}y` : 'N/A',
@@ -117,7 +118,7 @@ export default function Home() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          patientIdentifier: generatedId,
+          patientIdentifier: targetPatientId,
           patientName: patientForm.patientName,
           gender: patientForm.gender,
           age: patientForm.age,
@@ -137,6 +138,7 @@ export default function Home() {
       }));
 
       setPatientForm({
+        patientId: '',
         patientName: '',
         gender: 'Male',
         age: '',
@@ -146,7 +148,7 @@ export default function Home() {
         notes: '',
       });
       setShowNewPatientForm(false);
-      setPatientSuccessMessage(`Patient "${newCase.patientName}" (${generatedId}) registered successfully!`);
+      setPatientSuccessMessage(`Patient "${newCase.patientName}" (${targetPatientId}) registered successfully!`);
       setTimeout(() => setPatientSuccessMessage(null), 5000);
     } catch (err) {
       console.error('[NewPatient] Registration error:', err);
@@ -214,9 +216,23 @@ export default function Home() {
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {/* Patient ID */}
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
+                    Patient ID <span className="text-[10px] opacity-50 font-normal">(Optional)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. PAT-4012"
+                    value={patientForm.patientId}
+                    onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
+                    className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors"
+                  />
+                </div>
+
                 {/* Patient Name */}
-                <div className="md:col-span-1">
+                <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-2">
                     Patient Name <span className="text-rose-400">*</span>
                   </label>
@@ -285,7 +301,7 @@ export default function Home() {
                     <option value="Ultrasound">Ultrasound</option>
                     <option value="Fluoroscopy">Fluoroscopy</option>
                     <option value="Mammography">Mammography</option>
-                    <option value="PET-CT">PET-CT</option>
+                    <option value="DEXA">DEXA</option>
                   </select>
                 </div>
 
