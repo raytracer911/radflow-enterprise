@@ -286,7 +286,7 @@ export const pendingRouterRequests = emergencyRequests
 
 // ---------------------------------------------------------------- notifications
 
-export const notifications = Array.from({ length: 10 }, (_, i) => ({
+export const notifications = Array.from({ length: 5 }, (_, i) => ({
   id: uuid(1500 + i),
   title: [
     'New emergency assignment',
@@ -304,8 +304,8 @@ export const notifications = Array.from({ length: 10 }, (_, i) => ({
   ][i % 5],
   type: ['ASSIGNMENT', 'SHIFT', 'LEAVE', 'CARM', 'THEATRE'][i % 5],
   priority: ['High', 'Normal', 'Normal', 'Critical', 'Normal'][i % 5],
-  isRead: i > 3,
-  read: i > 3,
+  isRead: true,
+  read: true,
   createdAt: iso(hoursFromNow(-i * 2 - 1)),
 }));
 

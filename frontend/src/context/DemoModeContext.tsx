@@ -20,21 +20,25 @@ export const DemoModeProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const role = user?.role || (user?.roles && user.roles[0]) || '';
   const isAdmin = Boolean(user && (role === 'Administrator' || (user.roles && user.roles.includes('Administrator'))));
 
-  // Restore saved preference
+  // Restore saved preference only for Administrators
   useEffect(() => {
     const saved = localStorage.getItem(DEMO_MODE_STORAGE_KEY) === 'true';
-    if (saved) {
+    if (saved && isAdmin) {
       installDemoMode();
       setIsDemoMode(true);
+    } else if (user && !isAdmin) {
+      uninstallDemoMode();
+      localStorage.removeItem(DEMO_MODE_STORAGE_KEY);
+      setIsDemoMode(false);
     }
     setHydrated(true);
-  }, []);
+  }, [user, isAdmin]);
 
   // Ensure demo mode is automatically turned off for non-admin users
   useEffect(() => {
     if (user && !isAdmin && isDemoMode) {
       uninstallDemoMode();
-      localStorage.setItem(DEMO_MODE_STORAGE_KEY, 'false');
+      localStorage.removeItem(DEMO_MODE_STORAGE_KEY);
       setIsDemoMode(false);
     }
   }, [user, isAdmin, isDemoMode]);
