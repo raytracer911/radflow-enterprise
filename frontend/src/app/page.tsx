@@ -229,7 +229,7 @@ export default function Home() {
               <svg className="h-6 w-6 md:h-7 md:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
               </svg>
-              <span>{showNewPatientForm ? 'Close Intake Form' : '+ NEW PATIENT'}</span>
+              <span>{showNewPatientForm ? 'Close Intake Form' : 'NEW PATIENT'}</span>
             </button>
           </div>
 
@@ -351,19 +351,31 @@ export default function Home() {
                     <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
                       Radiology Modality
                     </label>
-                    <select
-                      value={patientForm.modality}
-                      onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
-                    >
-                      <option value="CT Scan">CT Scan</option>
-                      <option value="MRI">MRI</option>
-                      <option value="X-Ray">X-Ray</option>
-                      <option value="Ultrasound">Ultrasound</option>
-                      <option value="Fluoroscopy">Fluoroscopy</option>
-                      <option value="Mammography">Mammography</option>
-                      <option value="DEXA">DEXA</option>
-                    </select>
+                    <div className="relative">
+                      <select
+                        value={patientForm.modality}
+                        onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
+                        className="w-full appearance-none px-5 pr-14 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
+                      >
+                        <option value="CT Scan">CT Scan</option>
+                        <option value="MRI">MRI</option>
+                        <option value="X-Ray">X-Ray</option>
+                        <option value="Ultrasound">Ultrasound</option>
+                        <option value="Fluoroscopy">Fluoroscopy</option>
+                        <option value="Mammography">Mammography</option>
+                        <option value="DEXA">DEXA</option>
+                      </select>
+                      {/* Custom chevron — the native arrow sits flush against the edge
+                          and misaligns against this field's large padding. */}
+                      <svg
+                        className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground)] opacity-60"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
                   </div>
 
                   {/* Urgency / Emergency Level */}
