@@ -207,6 +207,7 @@ export default function Home() {
                 <thead className="text-xs uppercase bg-[var(--background)]/80 text-[var(--foreground)] opacity-80 border-b border-[var(--glass-border)]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Patient ID</th>
+                    <th scope="col" className="px-5 py-3.5">Patient Name</th>
                     <th scope="col" className="px-5 py-3.5">Modality</th>
                     <th scope="col" className="px-5 py-3.5">Priority</th>
                     <th scope="col" className="px-5 py-3.5">Status</th>
@@ -215,13 +216,13 @@ export default function Home() {
                 <tbody className="divide-y divide-[var(--glass-border)]/50">
                   {loadingCases ? (
                     <tr>
-                      <td colSpan={4} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         Loading patient roster...
                       </td>
                     </tr>
                   ) : receptionCases.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={5} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         No active patient cases registered today. Click "Register Emergency Case" to create a new intake.
                       </td>
                     </tr>
@@ -234,6 +235,9 @@ export default function Home() {
                         <tr key={c.id} className="hover:bg-hospital-blue/5 transition-colors">
                           <td className="px-5 py-4 font-mono font-bold text-hospital-blue">
                             {c.patientId || c.patientIdentifier || `PAT-${c.id.slice(0, 6)}`}
+                          </td>
+                          <td className="px-5 py-4 font-semibold text-[var(--foreground)]">
+                            {c.patientName || c.name || 'Anonymous / Unregistered'}
                           </td>
                           <td className="px-5 py-4 font-semibold">{c.modality || c.requestedModality || 'Diagnostic'}</td>
                           <td className="px-5 py-4">
