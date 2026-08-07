@@ -21,6 +21,12 @@ import { RouterModule } from '../router/router.module';
     forwardRef(() => RouterModule),
     BullModule.forRootAsync({
       useFactory: () => {
+        if (process.env.USE_REDIS_MOCK === 'true') {
+          const RedisMock = require('ioredis-mock');
+          return {
+            connection: new RedisMock(),
+          };
+        }
         if (process.env.REDIS_URL) {
           const url = new URL(process.env.REDIS_URL);
           return {

@@ -53,10 +53,10 @@ export default function PublicLayout({ children }: PublicLayoutProps) {
         {children}
       </div>
 
-      {/* Footer Info */}
-      <div className="mt-12 text-center text-[10px] text-[var(--foreground)] opacity-60 font-medium tracking-wider select-none">
-        SECURE GATEWAY &bull; CLINICAL GRADE INFRASTRUCTURE
-      </div>
+      {/* Developer Credit Footer */}
+      <footer className="mt-12 text-center text-xs text-[var(--foreground)] opacity-70 font-medium tracking-wide select-none">
+        RADFLOW &copy; 2026 &bull; Developed by Alif Muhammed &amp; Amin Baiju
+      </footer>
     </div>
   );
 }
