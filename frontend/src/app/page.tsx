@@ -854,40 +854,6 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Quick Action Panel */}
-      <div className="mb-10">
-        <h2 className="text-xl font-bold text-[var(--foreground)] mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <button onClick={() => router.push('/emergency')} className="flex flex-col items-center justify-center gap-3 clay-card clay-card-hoverable p-4 cursor-pointer">
-            <div className="h-12 w-12 rounded-full bg-rose-500/20 text-rose-500 flex items-center justify-center">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-            </div>
-            <span className="text-sm font-semibold text-[var(--foreground)]">New Emergency</span>
-          </button>
-          
-          <button onClick={() => router.push('/assignments')} className="flex flex-col items-center justify-center gap-3 clay-card clay-card-hoverable p-4 cursor-pointer">
-            <div className="h-12 w-12 rounded-full bg-hospital-blue/20 text-hospital-blue flex items-center justify-center">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
-            </div>
-            <span className="text-sm font-semibold text-[var(--foreground)]">Assign Staff</span>
-          </button>
-          
-          <button onClick={() => router.push('/scheduler')} className="flex flex-col items-center justify-center gap-3 clay-card clay-card-hoverable p-4 cursor-pointer">
-            <div className="h-12 w-12 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-            </div>
-            <span className="text-sm font-semibold text-[var(--foreground)]">New Theatre Case</span>
-          </button>
-          
-          <button onClick={() => router.push('/leave')} className="flex flex-col items-center justify-center gap-3 clay-card clay-card-hoverable p-4 cursor-pointer">
-            <div className="h-12 w-12 rounded-full bg-teal/20 text-teal flex items-center justify-center">
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 7H7.5a2.5 2.5 0 000 5H12M12 7v5m0-5V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>
-            </div>
-            <span className="text-sm font-semibold text-[var(--foreground)]">Request Leave</span>
-          </button>
-        </div>
-      </div>
-
       {user.roles.includes('Administrator') && (
         <>
           {/* Info Grid */}
