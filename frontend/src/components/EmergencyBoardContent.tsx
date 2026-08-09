@@ -47,7 +47,6 @@ export function EmergencyBoardContent() {
   const { user } = useAuthStore();
   const [requests, setRequests] = useState<EmergencyRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'ALL' | 'OPEN' | 'ACTIVE' | 'ESCALATED' | 'COMPLETED'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewEmergencyForm, setShowNewEmergencyForm] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -317,18 +316,8 @@ export function EmergencyBoardContent() {
     r.status === 'Completed' || r.status === 'Closed' || r.status === 'Cancelled' || r.status === 'Stable'
   );
 
-  // Filter requests based on active tab and search query
+  // Filter requests based on search query
   const filteredRequests = requests.filter((r) => {
-    if (activeTab === 'OPEN') {
-      if (!['Created', 'Pending', 'Assigned', 'Sent', 'Awaiting Triage'].includes(r.status)) return false;
-    } else if (activeTab === 'ACTIVE') {
-      if (!['Accepted', 'In Progress', 'Processing', 'In Resus'].includes(r.status)) return false;
-    } else if (activeTab === 'ESCALATED') {
-      if (r.status !== 'Escalated') return false;
-    } else if (activeTab === 'COMPLETED') {
-      if (!['Completed', 'Closed', 'Cancelled', 'Stable'].includes(r.status)) return false;
-    }
-
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
     const pid = (r.patientIdentifier || r.patientId || '').toLowerCase();
@@ -628,12 +617,7 @@ export function EmergencyBoardContent() {
       {/* 4 KPI Stat Cards Row matching Reception Dashboard */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         {/* Card 1: Open Emergencies */}
-        <div
-          onClick={() => setActiveTab('OPEN')}
-          className={`clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-pointer border shadow-xl relative overflow-hidden ${
-            activeTab === 'OPEN' ? 'border-sky-500 ring-2 ring-sky-500/20' : 'border-[var(--glass-border)]'
-          }`}
-        >
+        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/10">
             <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
@@ -653,12 +637,7 @@ export function EmergencyBoardContent() {
         </div>
 
         {/* Card 2: Active Cases */}
-        <div
-          onClick={() => setActiveTab('ACTIVE')}
-          className={`clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-pointer border shadow-xl relative overflow-hidden ${
-            activeTab === 'ACTIVE' ? 'border-hospital-blue ring-2 ring-hospital-blue/20' : 'border-[var(--glass-border)]'
-          }`}
-        >
+        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-full bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center shrink-0 shadow-lg shadow-hospital-blue/10">
             <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
@@ -678,12 +657,7 @@ export function EmergencyBoardContent() {
         </div>
 
         {/* Card 3: SLA Escalations */}
-        <div
-          onClick={() => setActiveTab('ESCALATED')}
-          className={`clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-pointer border shadow-xl relative overflow-hidden ${
-            activeTab === 'ESCALATED' ? 'border-rose-500 ring-2 ring-rose-500/20' : 'border-[var(--glass-border)]'
-          }`}
-        >
+        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
             <svg className="h-7 w-7 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -706,12 +680,7 @@ export function EmergencyBoardContent() {
         </div>
 
         {/* Card 4: Total Completed */}
-        <div
-          onClick={() => setActiveTab('COMPLETED')}
-          className={`clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] cursor-pointer border shadow-xl relative overflow-hidden ${
-            activeTab === 'COMPLETED' ? 'border-emerald-500 ring-2 ring-emerald-500/20' : 'border-[var(--glass-border)]'
-          }`}
-        >
+        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
             <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -733,7 +702,7 @@ export function EmergencyBoardContent() {
 
       {/* Main Interactive Trauma Triage Roster & Queue Table */}
       <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-5">
           <div>
             <h3 className="text-lg font-bold text-[var(--foreground)] rf-font-display flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping" />
@@ -744,42 +713,18 @@ export function EmergencyBoardContent() {
             </p>
           </div>
 
-          {/* Filter Tabs & Search */}
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center rounded-xl bg-[var(--background)]/60 p-1 border border-[var(--glass-border)]">
-              {(['ALL', 'OPEN', 'ACTIVE', 'ESCALATED', 'COMPLETED'] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setActiveTab(tab)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                    activeTab === tab
-                      ? 'bg-hospital-blue text-white shadow-md'
-                      : 'text-[var(--foreground)] opacity-70 hover:opacity-100'
-                  }`}
-                >
-                  {tab === 'ALL' && `All (${requests.length})`}
-                  {tab === 'OPEN' && `Open (${openRequests.length})`}
-                  {tab === 'ACTIVE' && `Active (${activeRequests.length})`}
-                  {tab === 'ESCALATED' && `Escalated (${escalatedRequests.length})`}
-                  {tab === 'COMPLETED' && `Done (${completedRequests.length})`}
-                </button>
-              ))}
-            </div>
-
-            {/* Search Input */}
-            <div className="relative">
-              <input
-                type="text"
-                placeholder="Search patient, bay, accession..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-rose-500 w-48 lg:w-60 shadow-inner"
-              />
-              <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
+          {/* Search Input */}
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search patient, bay, accession..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-rose-500 w-full sm:w-64 shadow-inner"
+            />
+            <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
         </div>
 
