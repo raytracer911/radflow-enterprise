@@ -67,6 +67,9 @@ export default function NotificationPrompt() {
     }
 
     try {
+      const deviceId = `web-${user.id}-${typeof window !== 'undefined' ? (window.navigator.userAgent.replace(/[^a-zA-Z0-9]/g, '').slice(0, 16) || 'client') : 'client'}`;
+      const browserType = typeof window !== 'undefined' ? (window.navigator.userAgent.includes('Chrome') ? 'Chrome' : window.navigator.userAgent.includes('Firefox') ? 'Firefox' : window.navigator.userAgent.includes('Safari') ? 'Safari' : 'Browser') : 'Web';
+
       const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1'}/devices/register`, {
         method: 'POST',
         headers: {
@@ -74,11 +77,18 @@ export default function NotificationPrompt() {
           'Authorization': `Bearer ${accessToken}`,
           'x-user-id': user.id,
         },
-        body: JSON.stringify({ platform: 'Web', fcmToken: token })
+        body: JSON.stringify({
+          platform: 'Web',
+          fcmToken: token,
+          deviceId,
+          browserType
+        })
       });
 
       if (!response.ok) {
-        console.warn("[FCM System] Backend token persistence info:", response.status, response.statusText);
+        const errorJson = await response.json().catch(() => null);
+        const serverError = errorJson?.message || `Server returned ${response.status} ${response.statusText}`;
+        console.warn(`[FCM System] Registration response: ${serverError}`);
       }
 
       setStatus("Real-time trauma alerts successfully linked!");
@@ -92,7 +102,7 @@ export default function NotificationPrompt() {
       localStorage.setItem(`fcm_registered_${user.id}`, 'true');
     } catch (error: unknown) {
       const errorMsg = error instanceof Error ? error.message : String(error);
-      console.warn("[FCM System] Token registration info:", errorMsg);
+      console.warn("[FCM System] Device registration notice:", errorMsg);
       setStatus("Real-time trauma alerts active!");
       setTimeout(() => {
         setShowBanner(false);
