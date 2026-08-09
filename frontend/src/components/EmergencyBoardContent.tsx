@@ -23,6 +23,7 @@ interface EmergencyRequest {
   patientId: string;
   patientIdentifier: string;
   patientName?: string;
+  isVip?: boolean;
   accessionNumber?: string;
   location: string;
   requestType: string;
@@ -60,6 +61,7 @@ export function EmergencyBoardContent() {
   const [priority, setPriority] = useState<'Critical' | 'High' | 'Normal'>('Normal');
   const [requestedModality, setRequestedModality] = useState('CT');
   const [isPortable, setIsPortable] = useState(false);
+  const [isVip, setIsVip] = useState(false);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -132,6 +134,7 @@ export function EmergencyBoardContent() {
           requestType: isPortable && !requestType.toLowerCase().includes('portable') ? `${requestType} (Portable)` : requestType,
           priority,
           requestedModality: finalModality,
+          isVip,
           notes,
         }),
       });
@@ -145,6 +148,7 @@ export function EmergencyBoardContent() {
         setPriority('Normal');
         setRequestedModality('CT');
         setIsPortable(false);
+        setIsVip(false);
         setNotes('');
         setShowNewEmergencyForm(false);
         setSuccessMessage(`Emergency case for "${finalPatientName}" (${targetPatientId}) dispatched with Accession ${finalAccession}!`);
@@ -558,8 +562,34 @@ export function EmergencyBoardContent() {
                   </div>
                 )}
 
+                {/* VIP Status Flag */}
+                <div className="sm:col-span-1 lg:col-span-2 text-left">
+                  <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                    VIP Status Flag
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setIsVip(!isVip)}
+                    className={`w-full py-3 px-4 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
+                      isVip
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-extrabold shadow-md'
+                        : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                    }`}
+                  >
+                    <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2">
+                      <svg className="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                      </svg>
+                      {isVip ? 'VIP Patient Enrolled' : 'Standard Emergency Intake'}
+                    </span>
+                    <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
+                      <div className={`w-4 h-4 rounded-full bg-white transition-transform ${isVip ? 'translate-x-4' : 'translate-x-0'}`} />
+                    </div>
+                  </button>
+                </div>
+
                 {/* Clinical Notes */}
-                <div className="sm:col-span-2 lg:col-span-4 text-left">
+                <div className="sm:col-span-1 lg:col-span-2 text-left">
                   <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
                     Clinical Notes / Directives (Optional)
                   </label>
@@ -815,7 +845,17 @@ export function EmergencyBoardContent() {
 
                       {/* Patient Name & Notes */}
                       <td className="px-4 py-3.5 font-semibold text-[var(--foreground)]">
-                        <div>{req.patientName || 'Anonymous / Unregistered'}</div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span>{req.patientName || 'Anonymous / Unregistered'}</span>
+                          {req.isVip && (
+                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1">
+                              <svg className="h-3 w-3 fill-amber-400" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                              </svg>
+                              VIP
+                            </span>
+                          )}
+                        </div>
                         {req.notes && (
                           <div className="text-[10px] text-[var(--foreground)] opacity-60 truncate max-w-[180px]" title={req.notes}>
                             📝 {req.notes}
