@@ -860,7 +860,6 @@ export function EmergencyBoardContent() {
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
-            <span className="text-base">🚨</span>
             <span>Trauma Triage Queue</span>
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
               activeMainTab === 'QUEUE' ? 'bg-white/20 text-white' : 'bg-[var(--glass-border)] text-[var(--foreground)]'
@@ -879,7 +878,6 @@ export function EmergencyBoardContent() {
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
-            <span className="text-base">⚡</span>
             <span>Modality & Scanner Availability</span>
             <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
               activeMainTab === 'MODALITIES'
