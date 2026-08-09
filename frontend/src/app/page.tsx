@@ -229,24 +229,29 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Extra Large Top-Centered + NEW PATIENT Button with Dropdown Chevron */}
-            <button
-              onClick={() => setShowNewPatientForm(!showNewPatientForm)}
-              className="px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
-            >
-              <svg className="h-6 w-6 md:h-7 md:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
-              </svg>
-              <span>{showNewPatientForm ? 'Close Intake Form' : 'NEW PATIENT'}</span>
-              <svg
-                className={`h-5 w-5 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+            {/* Dropdown Trigger Button */}
+            <div className="relative inline-block">
+              <button
+                type="button"
+                id="patient-intake-dropdown-btn"
+                onClick={() => setShowNewPatientForm(!showNewPatientForm)}
+                className="px-8 py-3.5 md:py-4 text-sm md:text-base font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
+                aria-expanded={showNewPatientForm}
               >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                </svg>
+                <span>{showNewPatientForm ? 'Close Dropdown' : 'Add New Patient (Dropdown)'}</span>
+                <svg
+                  className={`h-4 w-4 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
           </div>
 
           {/* Success Banner */}
@@ -259,240 +264,242 @@ export default function Home() {
             </div>
           )}
 
-          {/* In-Page Drop-Down Patient Intake Drawer Module */}
+          {/* Seamless Dropdown Patient Intake Menu / Drawer */}
           {showNewPatientForm && (
-            <div className="w-full max-w-5xl mx-auto animate-fade-in transition-all duration-300">
-              <form
-                onSubmit={handleRegisterPatient}
-                className="clay-card p-6 md:p-10 rounded-3xl border border-hospital-blue/40 shadow-2xl bg-[var(--clay-bg)] space-y-8"
-              >
-                {/* Drop-Down Panel Header */}
-                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-5">
-                  <div className="flex items-center gap-4">
-                    <div className="h-12 w-12 rounded-2xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-lg shadow-hospital-blue/15 shrink-0">
-                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            <div className="w-full max-w-5xl mx-auto -mt-3 mb-4 animate-fade-in transition-all duration-300 origin-top">
+              <div className="relative clay-card p-6 md:p-8 rounded-3xl border-2 border-hospital-blue/40 shadow-2xl bg-[var(--clay-bg)] space-y-6">
+                {/* Dropdown Arrow Indicator */}
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rotate-45 bg-[var(--clay-bg)] border-t-2 border-l-2 border-hospital-blue/40" />
+
+                {/* Dropdown Header */}
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-4 relative z-10">
+                  <div className="flex items-center gap-3">
+                    <div className="h-10 w-10 rounded-xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-md">
+                      <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                       </svg>
                     </div>
-                    <div>
-                      <h3 className="text-xl md:text-2xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
-                        Register New Patient Intake
+                    <div className="text-left">
+                      <h3 className="text-lg md:text-xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
+                        Patient Intake Dropdown
                       </h3>
-                      <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-0.5 font-medium">
-                        Fill in patient details below to add directly to today's intake queue
+                      <p className="text-xs text-[var(--foreground)] opacity-60 font-medium">
+                        Quick intake form — register patient directly into live roster
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowNewPatientForm(false)}
-                    className="h-10 w-10 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-lg font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
-                    title="Close drop-down form"
+                    className="h-8 w-8 rounded-lg bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-sm font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
+                    title="Close dropdown"
                   >
                     ✕
                   </button>
                 </div>
 
-                {/* Form Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
-                  {/* Patient ID */}
-                  <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Patient ID <span className="text-rose-400">*</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. PAT-4012"
-                      value={patientForm.patientId}
-                      onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
-                    />
-                  </div>
+                {/* Dropdown Form */}
+                <form onSubmit={handleRegisterPatient} className="space-y-6 relative z-10">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    {/* Patient ID */}
+                    <div className="sm:col-span-1 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Patient ID <span className="text-rose-400">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. PAT-4012"
+                        value={patientForm.patientId}
+                        onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
+                      />
+                    </div>
 
-                  {/* Accession Number */}
-                  <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Accession # <span className="text-[11px] opacity-50 font-normal">(Auto-generated if empty)</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. ACC-2026-9081"
-                      value={patientForm.accessionNumber}
-                      onChange={(e) => setPatientForm({ ...patientForm, accessionNumber: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-hospital-blue focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
-                    />
-                  </div>
+                    {/* Accession Number */}
+                    <div className="sm:col-span-1 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Accession # <span className="text-[10px] opacity-50 font-normal">(Auto if blank)</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. ACC-2026-9081"
+                        value={patientForm.accessionNumber}
+                        onChange={(e) => setPatientForm({ ...patientForm, accessionNumber: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-hospital-blue focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
+                      />
+                    </div>
 
-                  {/* Patient Name */}
-                  <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Patient Name <span className="text-[11px] opacity-50 font-normal">(Optional)</span>
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. John Doe"
-                      value={patientForm.patientName}
-                      onChange={(e) => setPatientForm({ ...patientForm, patientName: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
-                    />
-                  </div>
+                    {/* Patient Name */}
+                    <div className="sm:col-span-1 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Patient Name <span className="text-[10px] opacity-50 font-normal">(Optional)</span>
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. John Doe"
+                        value={patientForm.patientName}
+                        onChange={(e) => setPatientForm({ ...patientForm, patientName: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      />
+                    </div>
 
-                  {/* Gender Selector */}
-                  <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Gender
-                    </label>
-                    <div className="flex items-center gap-2">
-                      {['Male', 'Female', 'Other'].map((g) => (
-                        <button
-                          type="button"
-                          key={g}
-                          onClick={() => setPatientForm({ ...patientForm, gender: g })}
-                          className={`flex-1 py-3.5 text-xs font-black rounded-2xl border transition-all cursor-pointer ${
-                            patientForm.gender === g
-                              ? 'bg-hospital-blue text-white border-hospital-blue shadow-lg scale-[1.03]'
-                              : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
-                          }`}
+                    {/* Gender Selector */}
+                    <div className="sm:col-span-1 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Gender
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {['Male', 'Female', 'Other'].map((g) => (
+                          <button
+                            type="button"
+                            key={g}
+                            onClick={() => setPatientForm({ ...patientForm, gender: g })}
+                            className={`flex-1 py-2.5 text-xs font-black rounded-xl border transition-all cursor-pointer ${
+                              patientForm.gender === g
+                                ? 'bg-hospital-blue text-white border-hospital-blue shadow-md'
+                                : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            {g}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Age */}
+                    <div className="sm:col-span-1 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Age (Years)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        max="120"
+                        placeholder="e.g. 42"
+                        value={patientForm.age}
+                        onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      />
+                    </div>
+
+                    {/* Modality Dropdown */}
+                    <div className="sm:col-span-1 lg:col-span-2 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Radiology Modality Dropdown
+                      </label>
+                      <div className="relative">
+                        <select
+                          value={patientForm.modality}
+                          onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
+                          className="w-full appearance-none px-4 pr-12 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
                         >
-                          {g}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Age */}
-                  <div className="sm:col-span-1">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Age (Years)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      max="120"
-                      placeholder="e.g. 42"
-                      value={patientForm.age}
-                      onChange={(e) => setPatientForm({ ...patientForm, age: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
-                    />
-                  </div>
-
-                  {/* Modality Dropdown */}
-                  <div className="sm:col-span-1 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Radiology Modality
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={patientForm.modality}
-                        onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
-                        className="w-full appearance-none px-5 pr-14 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
-                      >
-                        <option value="CT Scan">CT Scan</option>
-                        <option value="MRI">MRI</option>
-                        <option value="X-Ray">X-Ray</option>
-                        <option value="Ultrasound">Ultrasound</option>
-                        <option value="Fluoroscopy">Fluoroscopy</option>
-                        <option value="Mammography">Mammography</option>
-                        <option value="DEXA">DEXA</option>
-                      </select>
-                      <svg
-                        className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground)] opacity-60"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* Urgency / Emergency Level */}
-                  <div className="sm:col-span-1 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Emergency / Priority Level
-                    </label>
-                    <div className="flex items-center gap-2">
-                      {[
-                        { label: 'Normal', value: 'Normal', color: 'bg-hospital-blue' },
-                        { label: 'High', value: 'High', color: 'bg-amber-500' },
-                        { label: 'Emergency', value: 'Emergency / Critical', color: 'bg-rose-500' },
-                      ].map((u) => (
-                        <button
-                          type="button"
-                          key={u.value}
-                          onClick={() => setPatientForm({ ...patientForm, urgency: u.value })}
-                          className={`flex-1 py-3.5 text-xs font-black uppercase tracking-wider rounded-2xl border transition-all cursor-pointer ${
-                            patientForm.urgency === u.value
-                              ? `${u.color} text-white border-transparent shadow-lg scale-[1.03]`
-                              : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
-                          }`}
+                          <option value="CT Scan">CT Scan</option>
+                          <option value="MRI">MRI</option>
+                          <option value="X-Ray">X-Ray</option>
+                          <option value="Ultrasound">Ultrasound</option>
+                          <option value="Fluoroscopy">Fluoroscopy</option>
+                          <option value="Mammography">Mammography</option>
+                          <option value="DEXA">DEXA</option>
+                        </select>
+                        <svg
+                          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--foreground)] opacity-60"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
                         >
-                          {u.label}
-                        </button>
-                      ))}
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
+
+                    {/* Urgency / Emergency Level */}
+                    <div className="sm:col-span-1 lg:col-span-2 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Emergency / Priority Level
+                      </label>
+                      <div className="flex items-center gap-2">
+                        {[
+                          { label: 'Normal', value: 'Normal', color: 'bg-hospital-blue' },
+                          { label: 'High', value: 'High', color: 'bg-amber-500' },
+                          { label: 'Emergency', value: 'Emergency / Critical', color: 'bg-rose-500' },
+                        ].map((u) => (
+                          <button
+                            type="button"
+                            key={u.value}
+                            onClick={() => setPatientForm({ ...patientForm, urgency: u.value })}
+                            className={`flex-1 py-2.5 text-xs font-black uppercase tracking-wider rounded-xl border transition-all cursor-pointer ${
+                              patientForm.urgency === u.value
+                                ? `${u.color} text-white border-transparent shadow-md scale-[1.02]`
+                                : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                            }`}
+                          >
+                            {u.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* VIP Toggle Card */}
+                    <div className="sm:col-span-2 lg:col-span-2 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        VIP Status Flag
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setPatientForm({ ...patientForm, isVip: !patientForm.isVip })}
+                        className={`w-full py-3 px-4 rounded-xl border flex items-center justify-between transition-all cursor-pointer ${
+                          patientForm.isVip
+                            ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-extrabold shadow-md'
+                            : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
+                        }`}
+                      >
+                        <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2">
+                          <svg className="h-4 w-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                          </svg>
+                          {patientForm.isVip ? 'VIP Patient Enrolled' : 'Standard Patient Intake'}
+                        </span>
+                        <div className={`w-9 h-5 rounded-full p-0.5 transition-colors ${patientForm.isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
+                          <div className={`w-4 h-4 rounded-full bg-white transition-transform ${patientForm.isVip ? 'translate-x-4' : 'translate-x-0'}`} />
+                        </div>
+                      </button>
+                    </div>
+
+                    {/* Clinical Notes */}
+                    <div className="sm:col-span-2 lg:col-span-2 text-left">
+                      <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2">
+                        Clinical Notes / Directives (Optional)
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="e.g. Requires wheelchair assistance, fasting completed"
+                        value={patientForm.notes}
+                        onChange={(e) => setPatientForm({ ...patientForm, notes: e.target.value })}
+                        className="w-full px-4 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
+                      />
                     </div>
                   </div>
 
-                  {/* VIP Toggle Card */}
-                  <div className="sm:col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      VIP Status Flag
-                    </label>
+                  {/* Action Buttons */}
+                  <div className="flex items-center justify-end gap-3 border-t border-[var(--glass-border)] pt-4">
                     <button
                       type="button"
-                      onClick={() => setPatientForm({ ...patientForm, isVip: !patientForm.isVip })}
-                      className={`w-full py-4 px-6 rounded-2xl border flex items-center justify-between transition-all cursor-pointer ${
-                        patientForm.isVip
-                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-400 font-extrabold shadow-lg shadow-amber-500/10'
-                          : 'bg-[var(--background)]/50 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
-                      }`}
+                      onClick={() => setShowNewPatientForm(false)}
+                      className="clay-btn clay-btn-outline px-6 py-2.5 text-xs font-black uppercase tracking-wider cursor-pointer"
                     >
-                      <span className="text-xs font-black uppercase tracking-wider flex items-center gap-2.5">
-                        <svg className="h-5 w-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
-                          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                        </svg>
-                        {patientForm.isVip ? 'VIP Patient Enrolled' : 'Standard Patient Intake'}
-                      </span>
-                      <div className={`w-11 h-6 rounded-full p-0.5 transition-colors ${patientForm.isVip ? 'bg-amber-500' : 'bg-gray-600'}`}>
-                        <div className={`w-5 h-5 rounded-full bg-white transition-transform ${patientForm.isVip ? 'translate-x-5' : 'translate-x-0'}`} />
-                      </div>
+                      Close
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingPatient}
+                      className="clay-btn clay-btn-primary px-8 py-2.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-xl disabled:opacity-50 cursor-pointer"
+                    >
+                      {submittingPatient ? 'Adding...' : 'Add Patient to Queue'}
                     </button>
                   </div>
-
-                  {/* Clinical Notes */}
-                  <div className="sm:col-span-2 lg:col-span-2">
-                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
-                      Clinical Notes / Directives (Optional)
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Requires wheelchair assistance, fasting completed"
-                      value={patientForm.notes}
-                      onChange={(e) => setPatientForm({ ...patientForm, notes: e.target.value })}
-                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors shadow-inner"
-                    />
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-4 border-t border-[var(--glass-border)] pt-6">
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPatientForm(false)}
-                    className="clay-btn clay-btn-outline px-8 py-3.5 text-xs font-black uppercase tracking-wider cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={submittingPatient}
-                    className="clay-btn clay-btn-primary px-10 py-3.5 text-xs font-black uppercase tracking-wider flex items-center gap-2 shadow-2xl disabled:opacity-50 cursor-pointer"
-                  >
-                    {submittingPatient ? 'Registering Intake...' : 'Submit Patient Intake'}
-                  </button>
-                </div>
-              </form>
+                </form>
+              </div>
             </div>
           )}
 
