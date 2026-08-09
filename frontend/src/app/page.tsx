@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
+import { EmergencyBoardContent } from '@/components/EmergencyBoardContent';
 
 export default function Home() {
   const router = useRouter();
@@ -83,6 +84,11 @@ export default function Home() {
   const roleList = user?.roles || (user?.role ? [user.role] : []);
   const isReception = roleList.some((r: string) => r.toLowerCase().includes('reception')) ||
                       (typeof user?.role === 'string' && user.role.toLowerCase().includes('reception'));
+  const isER = roleList.some((r: string) => {
+    const low = r.toLowerCase();
+    return low === 'er user' || low.includes('emergency') || low === 'er' || low.includes('trauma');
+  }) || (typeof user?.role === 'string' && (user.role.toLowerCase() === 'er user' || user.role.toLowerCase().includes('emergency') || user.role.toLowerCase() === 'er')) ||
+  Boolean(user?.username?.toLowerCase().includes('er_user'));
 
   useEffect(() => {
     if (!isReception || !accessToken) return;
@@ -777,6 +783,15 @@ export default function Home() {
             </div>
           </div>
         </div>
+      </AuthenticatedLayout>
+    );
+  }
+
+  // If ER user, render dedicated Trauma Board directly on the dashboard (everything else removed)
+  if (isER) {
+    return (
+      <AuthenticatedLayout>
+        <EmergencyBoardContent />
       </AuthenticatedLayout>
     );
   }
