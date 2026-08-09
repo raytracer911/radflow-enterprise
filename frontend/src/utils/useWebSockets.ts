@@ -124,7 +124,7 @@ export function useWebSockets() {
       };
 
       ws.onerror = (err) => {
-        console.error(`[WebSocket] Connection error on ${wsUrl}:`, err);
+        console.warn(`[WebSocket] Connection notice on ${wsUrl}:`, err);
         useLocalhostRef.current = !useLocalhostRef.current;
         window.dispatchEvent(new CustomEvent('ws_status_changed', { detail: { connected: false } }));
         ws.close();
