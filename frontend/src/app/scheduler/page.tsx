@@ -42,6 +42,7 @@ interface CArmRequest {
 interface TheatreRequest {
   id: string;
   patientId: string;
+  accessionNumber?: string;
   location: string;
   scheduledTime: string;
   modality: string;
@@ -69,6 +70,7 @@ export default function OperatingTheatreScheduler() {
 
   // Form State for Booking
   const [patientId, setPatientId] = useState('');
+  const [accessionNumber, setAccessionNumber] = useState('');
   const [procedureName, setProcedureName] = useState('');
   const [theatreRoom, setTheatreRoom] = useState('');
   const [scheduledDatetime, setScheduledDatetime] = useState('');
@@ -206,6 +208,7 @@ export default function OperatingTheatreScheduler() {
         },
         body: JSON.stringify({
           patientId,
+          accessionNumber: accessionNumber.trim() || undefined,
           procedureName,
           theatreRoom,
           scheduledDatetime: new Date(scheduledDatetime).toISOString(),
@@ -221,6 +224,7 @@ export default function OperatingTheatreScheduler() {
       }
 
       setPatientId('');
+      setAccessionNumber('');
       setProcedureName('');
       setTheatreRoom('');
       setScheduledDatetime('');
@@ -483,9 +487,14 @@ export default function OperatingTheatreScheduler() {
                   ⚡ C-Arm Required
                 </span>
               )}
+              <span className="text-[9px] font-mono font-bold text-sky-400 px-1.5 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/20">
+                {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+              </span>
             </div>
             <h4 className="text-sm font-bold text-[var(--foreground)] leading-snug">{req.procedureName}</h4>
-            <p className="text-[10px] text-[var(--foreground)] opacity-70">Patient ID: <strong className="text-[var(--foreground)] opacity-90">{req.patientId}</strong></p>
+            <p className="text-[10px] text-[var(--foreground)] opacity-70">
+              Patient ID: <strong className="text-[var(--foreground)] opacity-90">{req.patientId}</strong> • Accession: <span className="font-mono text-sky-400">{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
+            </p>
           </div>
 
           {isUpcoming && (
@@ -627,6 +636,19 @@ export default function OperatingTheatreScheduler() {
                   placeholder="e.g. PT-30911"
                   className="w-full clay-input px-4 py-2.5 text-sm"
                   required
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">
+                  Accession # <span className="text-[10px] opacity-60 normal-case">(Auto-generated if empty)</span>
+                </label>
+                <input
+                  type="text"
+                  value={accessionNumber}
+                  onChange={(e) => setAccessionNumber(e.target.value)}
+                  placeholder="e.g. ACC-2026-7812"
+                  className="w-full clay-input px-4 py-2.5 text-sm font-mono text-hospital-blue"
                 />
               </div>
 

@@ -341,6 +341,13 @@ export class Hl7IntegrationService implements OnModuleInit {
       let createdId = '';
       let createdType: 'emergency' | 'theatre';
 
+      const accessionNumber =
+        (obr && obr[18] ? obr[18].trim() : '') ||
+        (externalOrderId.startsWith('ACC-')
+          ? externalOrderId
+          : `ACC-${externalOrderId}`) ||
+        `ACC-${Date.now()}`;
+
       if (isEmergency) {
         createdType = 'emergency';
         const triage =
@@ -356,6 +363,7 @@ export class Hl7IntegrationService implements OnModuleInit {
           data: {
             patientIdentifier: patientIdentifier || `PAT-${Date.now()}`,
             patientId: patientIdentifier || `PAT-${Date.now()}`,
+            accessionNumber,
             requestingUserId,
             urgencyLevel: priorityLevel,
             status: 'Pending',
@@ -380,6 +388,7 @@ export class Hl7IntegrationService implements OnModuleInit {
             requestingUserId,
             status: 'Pending',
             patientId: patientIdentifier || `PAT-${Date.now()}`,
+            accessionNumber,
             location: locationSignature || 'Theatre Room',
             modality: reqModality,
             modalityId: dbModality.id,

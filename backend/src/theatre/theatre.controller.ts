@@ -101,6 +101,15 @@ export class CreateTheatreRequestDto {
   modality?: string;
 
   @ApiProperty({
+    example: 'ACC-20260809-1002',
+    description: 'Unique imaging study accession number (auto-generated if omitted)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  accessionNumber?: string;
+
+  @ApiProperty({
     example: '2026-06-12T10:00:00.000Z',
     description: 'Scheduled time (compatibility)',
     required: false,

@@ -178,6 +178,7 @@ export class EmergencyService {
     notes?: string;
     // Compatibility fields
     patientId?: string;
+    accessionNumber?: string;
     modality?: string;
     triagePriority?: number;
     urgencyLevel?: string;
@@ -199,6 +200,9 @@ export class EmergencyService {
     });
     const patientIdentifier = data.patientIdentifier || 'UNKNOWN';
     const patientId = data.patientId || patientIdentifier;
+    const accessionNumber =
+      data.accessionNumber ||
+      `ACC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
 
     const finalPriorityValue =
       data.priority ||
@@ -256,6 +260,7 @@ export class EmergencyService {
     const newRequest = await this.prisma.emergencyRequest.create({
       data: {
         patientId,
+        accessionNumber,
         location: data.location,
         modality,
         triagePriority,

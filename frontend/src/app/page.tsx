@@ -23,6 +23,7 @@ export default function Home() {
   const [patientSuccessMessage, setPatientSuccessMessage] = useState<string | null>(null);
   const [patientForm, setPatientForm] = useState({
     patientId: '',
+    accessionNumber: '',
     patientName: '',
     gender: 'Male',
     age: '',
@@ -136,10 +137,15 @@ export default function Home() {
     setPatientSuccessMessage(null);
 
     const targetPatientId = patientForm.patientId.trim();
+    const finalAccession =
+      patientForm.accessionNumber.trim() ||
+      `ACC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
     const finalPatientName = patientForm.patientName.trim() || 'Anonymous Patient';
     const newCase = {
       id: targetPatientId,
       patientId: targetPatientId,
+      patientIdentifier: targetPatientId,
+      accessionNumber: finalAccession,
       patientName: finalPatientName,
       gender: patientForm.gender,
       age: patientForm.age ? `${patientForm.age}y` : 'N/A',
@@ -164,6 +170,7 @@ export default function Home() {
         body: JSON.stringify({
           patientIdentifier: targetPatientId,
           patientName: finalPatientName,
+          accessionNumber: finalAccession,
           gender: patientForm.gender,
           age: patientForm.age,
           requestedModality: patientForm.modality,
@@ -183,6 +190,7 @@ export default function Home() {
 
       setPatientForm({
         patientId: '',
+        accessionNumber: '',
         patientName: '',
         gender: 'Male',
         age: '',
@@ -192,7 +200,7 @@ export default function Home() {
         notes: '',
       });
       setShowNewPatientForm(false);
-      setPatientSuccessMessage(`Patient "${finalPatientName}" (${targetPatientId}) registered successfully!`);
+      setPatientSuccessMessage(`Patient "${finalPatientName}" (${targetPatientId}) registered with Accession ${finalAccession}!`);
       setTimeout(() => setPatientSuccessMessage(null), 5000);
     } catch (err) {
       console.error('[NewPatient] Registration error:', err);
@@ -290,6 +298,20 @@ export default function Home() {
                       value={patientForm.patientId}
                       onChange={(e) => setPatientForm({ ...patientForm, patientId: e.target.value })}
                       className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
+                    />
+                  </div>
+
+                  {/* Accession Number */}
+                  <div className="sm:col-span-1">
+                    <label className="block text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-90 mb-2.5">
+                      Accession # <span className="text-[11px] opacity-50 font-normal">(Auto-generated if empty)</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. ACC-2026-9081"
+                      value={patientForm.accessionNumber}
+                      onChange={(e) => setPatientForm({ ...patientForm, accessionNumber: e.target.value })}
+                      className="w-full px-5 py-4 rounded-2xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-base font-semibold text-hospital-blue focus:outline-none focus:border-hospital-blue font-mono transition-colors shadow-inner"
                     />
                   </div>
 
@@ -642,6 +664,7 @@ export default function Home() {
                 <thead className="text-xs uppercase bg-[var(--background)]/80 text-[var(--foreground)] opacity-80 border-b border-[var(--glass-border)]">
                   <tr>
                     <th scope="col" className="px-5 py-3.5">Patient ID</th>
+                    <th scope="col" className="px-5 py-3.5">Accession #</th>
                     <th scope="col" className="px-5 py-3.5">Patient Name</th>
                     <th scope="col" className="px-5 py-3.5">Gender / Age</th>
                     <th scope="col" className="px-5 py-3.5">Modality</th>
@@ -653,13 +676,13 @@ export default function Home() {
                 <tbody className="divide-y divide-[var(--glass-border)]/50">
                   {loadingCases ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={8} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         Loading patient roster...
                       </td>
                     </tr>
                   ) : receptionCases.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
+                      <td colSpan={8} className="px-5 py-8 text-center text-[var(--foreground)] opacity-60 text-xs font-medium">
                         No active patient cases registered today.
                       </td>
                     </tr>
@@ -672,6 +695,11 @@ export default function Home() {
                         <tr key={c.id} className="hover:bg-hospital-blue/5 transition-colors">
                           <td className="px-5 py-4 font-mono font-bold text-hospital-blue">
                             {c.patientId || c.patientIdentifier || `PAT-${c.id.slice(0, 6)}`}
+                          </td>
+                          <td className="px-5 py-4 font-mono text-xs font-bold text-sky-400">
+                            <span className="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/20">
+                              {c.accessionNumber || `ACC-${(c.id || '').slice(0, 8).toUpperCase()}`}
+                            </span>
                           </td>
                           <td className="px-5 py-4 font-semibold text-[var(--foreground)] flex items-center gap-2">
                             <span>{c.patientName || c.name || 'Anonymous / Unregistered'}</span>

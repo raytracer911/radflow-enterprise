@@ -99,6 +99,15 @@ export class CreateEmergencyRequestDto {
   @Min(1)
   triagePriority?: number;
 
+  @ApiProperty({
+    example: 'ACC-20260809-1001',
+    description: 'Unique imaging study accession number (auto-generated if omitted)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  accessionNumber?: string;
+
   @ApiProperty({ example: 60, required: false })
   @IsOptional()
   @Type(() => Number)

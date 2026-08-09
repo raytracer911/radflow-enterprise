@@ -210,6 +210,7 @@ model Assignment {
   scoreBreakdown      String?             @map("score_breakdown")
   isActive            Boolean             @default(true) @map("is_active")
   deletedAt           DateTime?           @map("deleted_at") @db.Timestamp(6)
+  accessionNumber     String?             @map("accession_number") @db.VarChar(100)
   assignmentHistories AssignmentHistory[]
   staff               Staff?              @relation(fields: [assignedStaffId], references: [id], onDelete: Cascade)
   createdByUser       User                @relation("CreatedAssignments", fields: [createdBy], references: [id], onDelete: Cascade)
@@ -219,6 +220,7 @@ model Assignment {
   @@index([status])
   @@index([priority])
   @@index([assignmentNumber])
+  @@index([accessionNumber])
   @@map("assignments")
 }
 
@@ -234,6 +236,7 @@ model TheatreRequest {
   cArmRequired        Boolean       @default(false) @map("c_arm_required")
   notes               String?
   patientId           String?       @map("patient_id") @db.VarChar(50)
+  accessionNumber     String?       @map("accession_number") @db.VarChar(100)
   location            String?       @db.VarChar(50)
   modality            String?       @db.VarChar(50)
   modalityId          String?       @map("modality_id") @db.Uuid
@@ -248,6 +251,7 @@ model TheatreRequest {
   requestingUser      User          @relation("UserTheatreRequests", fields: [requestingUserId], references: [id])
 
   @@index([scheduledTime])
+  @@index([accessionNumber])
   @@map("theatre_requests")
 }
 
@@ -265,6 +269,7 @@ model EmergencyRequest {
   requestedModality String?     @map("requested_modality") @db.VarChar(50)
   notes             String?
   patientId         String?     @map("patient_id") @db.VarChar(50)
+  accessionNumber   String?     @map("accession_number") @db.VarChar(100)
   location          String?     @db.VarChar(255)
   modality          String?     @db.VarChar(50)
   modalityId        String?     @map("modality_id") @db.Uuid
@@ -282,6 +287,7 @@ model EmergencyRequest {
 
   @@index([patientIdentifier])
   @@index([emergencyNumber])
+  @@index([accessionNumber])
   @@index([status])
   @@map("emergency_requests")
 }

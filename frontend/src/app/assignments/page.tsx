@@ -16,6 +16,7 @@ interface StaffProfile {
 
 interface TheatreRequest {
   id: string;
+  accessionNumber?: string;
   scheduledTime: string;
   modality: string;
   status: string;
@@ -24,6 +25,7 @@ interface TheatreRequest {
 
 interface EmergencyRequest {
   id: string;
+  accessionNumber?: string;
   modality: string;
   status: string;
   durationMinutes: number;
@@ -381,6 +383,9 @@ export default function LiveAssignmentsTrackerPage() {
                             isEmergency ? 'bg-rose-500/20 text-rose-300' : 'bg-indigo-500/20 text-hospital-blue'
                           }`}>
                             {isEmergency ? 'Emergency' : 'Theatre'}
+                          </span>
+                          <span className="text-xs font-mono font-bold text-sky-400 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
+                            {activeRequest?.accessionNumber || `ACC-${assignment.id.slice(0, 8).toUpperCase()}`}
                           </span>
                           {isEscalated && (
                             <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white uppercase tracking-wider animate-bounce shadow-md shadow-rose-600/30">

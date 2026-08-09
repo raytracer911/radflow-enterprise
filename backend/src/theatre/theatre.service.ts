@@ -204,6 +204,7 @@ export class TheatreService implements OnModuleInit {
   // Book a Theatre Case
   async create(data: {
     patientId?: string;
+    accessionNumber?: string;
     location?: string;
     scheduledTime?: string;
     modality?: string;
@@ -241,6 +242,10 @@ export class TheatreService implements OnModuleInit {
       );
     }
 
+    const accessionNumber =
+      data.accessionNumber ||
+      `ACC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+
     const modalityName = data.modality || 'XR';
     let modalityId: string | undefined = undefined;
     if (modalityName) {
@@ -261,6 +266,7 @@ export class TheatreService implements OnModuleInit {
       const created = await tx.theatreRequest.create({
         data: {
           patientId: data.patientId || 'UNKNOWN',
+          accessionNumber,
           location: data.location || data.theatreRoom,
           scheduledTime: scheduledDate,
           modality: modalityName,

@@ -23,6 +23,7 @@ interface EmergencyRequest {
   id: string;
   patientId: string;
   patientIdentifier: string;
+  accessionNumber?: string;
   location: string;
   requestType: string;
   priority: 'Critical' | 'High' | 'Normal';
@@ -48,6 +49,7 @@ export default function EmergencyTriageDashboard() {
 
   // Form State matching hardened Volume 8 schema
   const [patientIdentifier, setPatientIdentifier] = useState('');
+  const [accessionNumber, setAccessionNumber] = useState('');
   const [location, setLocation] = useState('');
   const [requestType, setRequestType] = useState('');
   const [priority, setPriority] = useState<'Critical' | 'High' | 'Normal'>('Normal');
@@ -107,6 +109,7 @@ export default function EmergencyTriageDashboard() {
         },
         body: JSON.stringify({
           patientIdentifier,
+          accessionNumber: accessionNumber.trim() || undefined,
           location,
           requestType,
           priority,
@@ -117,6 +120,7 @@ export default function EmergencyTriageDashboard() {
 
       if (res.ok) {
         setPatientIdentifier('');
+        setAccessionNumber('');
         setLocation('');
         setRequestType('');
         setPriority('Normal');
@@ -321,6 +325,19 @@ export default function EmergencyTriageDashboard() {
                     value={patientIdentifier}
                     onChange={(e) => setPatientIdentifier(e.target.value)}
                     className="clay-input w-full px-3 py-2 text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">
+                    Accession # <span className="text-[10px] opacity-60 normal-case">(Auto-generated if empty)</span>
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="e.g. ACC-2026-8901"
+                    value={accessionNumber}
+                    onChange={(e) => setAccessionNumber(e.target.value)}
+                    className="clay-input w-full px-3 py-2 text-sm font-mono text-hospital-blue"
                   />
                 </div>
 
@@ -548,6 +565,9 @@ export default function EmergencyTriageDashboard() {
           <div className="flex flex-wrap items-center gap-3">
             {getPriorityBadge(req.priority)}
             {getStatusBadge(req.status)}
+            <span className="px-2 py-0.5 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono text-[11px] font-bold">
+              {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+            </span>
             {req.status === 'Escalated' && (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white uppercase tracking-wider animate-bounce">
                 SLA Breach
@@ -560,8 +580,9 @@ export default function EmergencyTriageDashboard() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1">
             <div>
-              <span className="block text-[10px] text-[var(--foreground)] opacity-60 uppercase font-semibold">Patient ID</span>
-              <span className="text-sm font-bold text-[var(--foreground)]">{req.patientIdentifier || req.patientId}</span>
+              <span className="block text-[10px] text-[var(--foreground)] opacity-60 uppercase font-semibold">Patient ID & Accession</span>
+              <span className="text-sm font-bold text-[var(--foreground)] block">{req.patientIdentifier || req.patientId}</span>
+              <span className="text-[11px] font-mono text-sky-400">{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
             </div>
             <div>
               <span className="block text-[10px] text-[var(--foreground)] opacity-60 uppercase font-semibold">Modality & Target</span>

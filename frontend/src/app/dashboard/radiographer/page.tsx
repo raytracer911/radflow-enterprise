@@ -22,6 +22,7 @@ interface StaffProfile {
 interface EmergencyRequest {
   id: string;
   patientId: string;
+  accessionNumber?: string;
   location: string;
   modality: string;
   triagePriority: number;
@@ -37,6 +38,7 @@ interface EmergencyRequest {
 interface TheatreRequest {
   id: string;
   patientId: string;
+  accessionNumber?: string;
   location: string;
   scheduledTime: string;
   modality: string;
@@ -368,11 +370,14 @@ export default function RadiographerDashboard() {
                     {myEmergencies.map((req) => (
                       <div key={req.id} className="p-4 bg-rose-500/10 border border-rose-500/30 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-black uppercase bg-rose-600 text-white px-2 py-0.5 rounded-md">
                               Emergency
                             </span>
                             <span className="text-xs font-semibold text-[var(--foreground)] opacity-70">Patient ID: {req.patientId}</span>
+                            <span className="text-xs font-mono font-bold text-sky-400 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
+                              {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+                            </span>
                           </div>
                           <p className="text-sm font-bold text-[var(--foreground)]">
                             Modality: {req.modality} @ {req.location}
@@ -382,14 +387,14 @@ export default function RadiographerDashboard() {
                           {!req.isAcknowledged ? (
                             <button
                               onClick={() => handleAcknowledge(req.id)}
-                              className="bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow"
+                              className="bg-hospital-blue hover:bg-sky-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow cursor-pointer"
                             >
                               Acknowledge
                             </button>
                           ) : (
                             <button
                               onClick={() => handleComplete(req.id)}
-                              className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow"
+                              className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2.5 rounded-lg shadow cursor-pointer"
                             >
                               Complete Scan
                             </button>
@@ -402,11 +407,14 @@ export default function RadiographerDashboard() {
                     {myTheatres.map((req) => (
                       <div key={req.id} className="p-4 bg-hospital-blue/5 border border-[var(--glass-border)] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
                         <div className="space-y-1">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <span className="text-[10px] font-black uppercase bg-hospital-blue text-white px-2 py-0.5 rounded-md">
                               Theatre Request
                             </span>
                             <span className="text-xs font-semibold text-[var(--foreground)] opacity-70">Patient ID: {req.patientId}</span>
+                            <span className="text-xs font-mono font-bold text-sky-400 px-2 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
+                              {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+                            </span>
                           </div>
                           <p className="text-sm font-bold text-[var(--foreground)]">
                             Modality: {req.modality} @ {req.location}

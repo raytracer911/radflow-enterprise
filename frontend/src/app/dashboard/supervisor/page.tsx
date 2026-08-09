@@ -24,6 +24,7 @@ interface StaffProfile {
 interface EmergencyRequest {
   id: string;
   patientId: string;
+  accessionNumber?: string;
   location: string;
   modality: string;
   triagePriority: number;
@@ -547,6 +548,9 @@ export default function SupervisorDashboard() {
                                     Priority {req.triagePriority}
                                   </span>
                                   <span className="ml-2 text-xs font-semibold text-[var(--foreground)]">Patient {req.patientId}</span>
+                                  <span className="ml-2 text-[11px] font-mono font-bold text-sky-400 px-1.5 py-0.5 rounded bg-sky-500/10 border border-sky-500/20">
+                                    {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+                                  </span>
                                 </div>
                                 <span className="text-[10px] text-[var(--foreground)] opacity-60 font-mono">
                                   {Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s elapsed
