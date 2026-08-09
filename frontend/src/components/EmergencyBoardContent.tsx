@@ -22,6 +22,7 @@ interface EmergencyRequest {
   id: string;
   patientId: string;
   patientIdentifier: string;
+  patientName?: string;
   accessionNumber?: string;
   location: string;
   requestType: string;
@@ -48,6 +49,7 @@ export function EmergencyBoardContent() {
 
   // Form State matching hardened Volume 8 schema
   const [patientIdentifier, setPatientIdentifier] = useState('');
+  const [patientName, setPatientName] = useState('');
   const [accessionNumber, setAccessionNumber] = useState('');
   const [location, setLocation] = useState('');
   const [requestType, setRequestType] = useState('');
@@ -108,6 +110,7 @@ export function EmergencyBoardContent() {
         },
         body: JSON.stringify({
           patientIdentifier,
+          patientName: patientName.trim() || undefined,
           accessionNumber: accessionNumber.trim() || undefined,
           location,
           requestType,
@@ -119,6 +122,7 @@ export function EmergencyBoardContent() {
 
       if (res.ok) {
         setPatientIdentifier('');
+        setPatientName('');
         setAccessionNumber('');
         setLocation('');
         setRequestType('');
@@ -322,7 +326,10 @@ export function EmergencyBoardContent() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-1">
             <div>
               <span className="block text-[10px] text-[var(--foreground)] opacity-60 uppercase font-semibold">Patient ID & Accession</span>
-              <span className="text-sm font-bold text-[var(--foreground)] block">{req.patientIdentifier || req.patientId}</span>
+              <span className="text-sm font-bold text-[var(--foreground)] block">
+                {req.patientIdentifier || req.patientId}
+                {req.patientName && <span className="block text-xs font-normal text-[var(--foreground)] opacity-75">{req.patientName}</span>}
+              </span>
               <span className="text-[11px] font-mono text-sky-400">{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
             </div>
             <div>
@@ -462,13 +469,28 @@ export function EmergencyBoardContent() {
             
             <form onSubmit={handleCreateRequest} className="space-y-4">
               <div>
-                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Patient Identifier</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-90 mb-1.5 uppercase font-bold tracking-wider">
+                  Patient ID <span className="text-rose-500 font-black">*</span>
+                </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. PT-98042"
                   value={patientIdentifier}
                   onChange={(e) => setPatientIdentifier(e.target.value)}
+                  className="clay-input w-full px-3 py-2 text-sm font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">
+                  Patient Name <span className="text-[10px] opacity-60 normal-case">(Optional)</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. John Doe"
+                  value={patientName}
+                  onChange={(e) => setPatientName(e.target.value)}
                   className="clay-input w-full px-3 py-2 text-sm"
                 />
               </div>
