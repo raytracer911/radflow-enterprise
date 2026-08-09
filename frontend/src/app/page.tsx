@@ -229,7 +229,7 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Extra Large Top-Centered + NEW PATIENT Button */}
+            {/* Extra Large Top-Centered + NEW PATIENT Button with Dropdown Chevron */}
             <button
               onClick={() => setShowNewPatientForm(!showNewPatientForm)}
               className="px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
@@ -238,6 +238,14 @@ export default function Home() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
               </svg>
               <span>{showNewPatientForm ? 'Close Intake Form' : 'NEW PATIENT'}</span>
+              <svg
+                className={`h-5 w-5 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
+              </svg>
             </button>
           </div>
 
@@ -251,34 +259,35 @@ export default function Home() {
             </div>
           )}
 
-          {/* Centered Extra Large New Patient Intake Modal */}
+          {/* In-Page Drop-Down Patient Intake Drawer Module */}
           {showNewPatientForm && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-8 bg-black/80 backdrop-blur-lg overflow-y-auto animate-fade-in">
+            <div className="w-full max-w-5xl mx-auto animate-fade-in transition-all duration-300">
               <form
                 onSubmit={handleRegisterPatient}
-                className="clay-card p-8 md:p-12 rounded-3xl border border-[var(--glass-border)] shadow-2xl max-w-5xl w-full bg-[var(--clay-bg)] space-y-8 my-auto"
+                className="clay-card p-6 md:p-10 rounded-3xl border border-hospital-blue/40 shadow-2xl bg-[var(--clay-bg)] space-y-8"
               >
-                {/* Modal Header */}
-                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-6">
+                {/* Drop-Down Panel Header */}
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-5">
                   <div className="flex items-center gap-4">
-                    <div className="h-14 w-14 rounded-2xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-xl shadow-hospital-blue/15 shrink-0">
-                      <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div className="h-12 w-12 rounded-2xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center shadow-lg shadow-hospital-blue/15 shrink-0">
+                      <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                       </svg>
                     </div>
                     <div>
-                      <h3 className="text-2xl md:text-3xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
+                      <h3 className="text-xl md:text-2xl font-black text-[var(--foreground)] rf-font-display tracking-tight">
                         Register New Patient Intake
                       </h3>
-                      <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-1 font-medium">
-                        Enter patient demographics, modality, priority level, and VIP status
+                      <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-0.5 font-medium">
+                        Fill in patient details below to add directly to today's intake queue
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setShowNewPatientForm(false)}
-                    className="h-11 w-11 rounded-2xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-xl font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
+                    className="h-10 w-10 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-lg font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
+                    title="Close drop-down form"
                   >
                     ✕
                   </button>
@@ -387,8 +396,6 @@ export default function Home() {
                         <option value="Mammography">Mammography</option>
                         <option value="DEXA">DEXA</option>
                       </select>
-                      {/* Custom chevron — the native arrow sits flush against the edge
-                          and misaligns against this field's large padding. */}
                       <svg
                         className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[var(--foreground)] opacity-60"
                         fill="none"
@@ -469,7 +476,7 @@ export default function Home() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex items-center justify-end gap-4 border-t border-[var(--glass-border)] pt-8">
+                <div className="flex items-center justify-end gap-4 border-t border-[var(--glass-border)] pt-6">
                   <button
                     type="button"
                     onClick={() => setShowNewPatientForm(false)}
