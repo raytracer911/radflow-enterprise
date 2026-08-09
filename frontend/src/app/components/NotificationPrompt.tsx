@@ -16,18 +16,24 @@ export default function NotificationPrompt() {
 
     let token = '';
     try {
-      if (permissionGranted && 'serviceWorker' in navigator) {
+      const configuredVapidKey = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
+      const isValidVapidKey =
+        configuredVapidKey &&
+        configuredVapidKey.length > 50 &&
+        !configuredVapidKey.includes('DUMMY');
+
+      if (permissionGranted && 'serviceWorker' in navigator && isValidVapidKey) {
         // Dynamically import Firebase Client SDKs to prevent SSR compilation errors
         const { initializeApp } = await import('firebase/app');
         const { getMessaging, getToken } = await import('firebase/messaging');
 
         const firebaseConfig = {
-          apiKey: "mock-api-key-value-radflow-enterprise",
-          authDomain: "radflow-enterprise.firebaseapp.com",
-          projectId: "radflow-enterprise",
-          storageBucket: "radflow-enterprise.appspot.com",
-          messagingSenderId: "1234567890",
-          appId: "1:1234567890:web:abcdef123456"
+          apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || "mock-api-key-value-radflow-enterprise",
+          authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "radflow-enterprise.firebaseapp.com",
+          projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "radflow-enterprise",
+          storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET || "radflow-enterprise.appspot.com",
+          messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID || "1234567890",
+          appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || "1:1234567890:web:abcdef123456"
         };
 
         const app = initializeApp(firebaseConfig);
@@ -38,7 +44,7 @@ export default function NotificationPrompt() {
         
         token = await getToken(messaging, {
           serviceWorkerRegistration: reg,
-          vapidKey: 'BD8V7-G41t-3h-9s-DUMMY-VAPID-KEY-RADFLOW'
+          vapidKey: configuredVapidKey
         }).catch((err) => {
           console.warn("[FCM] Failed to get real FCM token, falling back to mock:", err);
           return '';

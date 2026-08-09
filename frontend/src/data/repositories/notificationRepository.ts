@@ -4,6 +4,10 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1
 
 export const notificationRepository = {
   fetchNotifications: async (accessToken: string | null): Promise<SystemNotification[]> => {
+    if (!accessToken || accessToken === 'null' || accessToken === 'undefined') {
+      return [];
+    }
+
     try {
       const response = await fetch(`${API_URL}/notifications`, {
         headers: {
@@ -12,8 +16,12 @@ export const notificationRepository = {
         },
       });
 
+      if (response.status === 401 || response.status === 403) {
+        return [];
+      }
+
       if (!response.ok) {
-        throw new Error('Failed to fetch notifications');
+        throw new Error(`Failed to fetch notifications: ${response.statusText}`);
       }
 
       const data = await response.json();
