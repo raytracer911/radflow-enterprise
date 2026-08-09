@@ -803,7 +803,7 @@ export default function Home() {
         <div className="absolute top-0 right-0 -z-10 h-64 w-64 rounded-full bg-hospital-blue/10 blur-3xl" />
         <div className="max-w-2xl">
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[var(--foreground)] mb-3">
-            Welcome back, {user.username}!
+            {user.username === 'er_user' ? 'Welcome ER user' : `Welcome back, ${user.username}!`}
           </h1>
           <p className="text-[var(--foreground)] opacity-70 leading-relaxed text-sm md:text-base">
             You are signed in as a <span className="text-hospital-blue font-semibold">{user.roles.join(', ')}</span>. Below is your specialized workspace showing authorization status and available system capabilities.

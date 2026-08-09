@@ -432,12 +432,12 @@ export function EmergencyBoardContent() {
       {/* Header Title Section */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-6">
         <div>
-          <h1 className="text-2xl font-black text-[var(--foreground)] uppercase tracking-wider flex items-center gap-3">
-            <span className="h-3 w-3 rounded-full bg-rose-500 animate-ping" />
-            ED Trauma Triage Board
+          <h1 className="text-2xl md:text-3xl font-black text-[var(--foreground)] tracking-tight flex items-center gap-3">
+            <span className="h-3.5 w-3.5 rounded-full bg-rose-500 animate-ping" />
+            Welcome ER User
           </h1>
-          <p className="text-xs text-[var(--foreground)] opacity-70 mt-1">
-            Live Priority Intake & Autonomous Emergency Routing Console
+          <p className="text-xs md:text-sm text-[var(--foreground)] opacity-70 mt-1 font-medium">
+            ED Trauma Triage Board • Live Priority Intake & Autonomous Emergency Routing Console
           </p>
         </div>
 
