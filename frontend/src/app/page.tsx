@@ -241,7 +241,7 @@ export default function Home() {
                 <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
                 </svg>
-                <span>{showNewPatientForm ? 'CLOSE INTAKE' : '+ NEW PATIENT'}</span>
+                <span>{showNewPatientForm ? 'CLOSE INTAKE' : 'NEW PATIENT'}</span>
                 <svg
                   className={`h-5 w-5 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
                   fill="none"
