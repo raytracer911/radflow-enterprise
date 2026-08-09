@@ -81,4 +81,15 @@ export class EquipmentController {
     const actorId = req?.user?.sub || 'admin';
     return this.equipmentService.remove(actorId, id);
   }
+
+  @RequirePermissions('config.edit')
+  @Post('clear-all')
+  @ApiOperation({
+    summary: 'Clear all machines and scanners from fleet inventory (Admin/Supervisor Only)',
+  })
+  @ApiResponse({ status: 200, description: 'All machines cleared successfully' })
+  async clearAll(@Req() req: any) {
+    const actorId = req?.user?.sub || 'admin';
+    return this.equipmentService.clearAll(actorId);
+  }
 }

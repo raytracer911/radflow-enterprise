@@ -39,333 +39,6 @@ const MODALITY_OPTIONS = [
   { id: 'Fluoroscopy', label: 'Fluoroscopy (GI/Interventional)', icon: '📺', color: 'border-sky-500/40 text-sky-400 bg-sky-500/10' },
 ];
 
-const DEFAULT_EQUIPMENT_FALLBACK: EquipmentItem[] = [
-  {
-    id: 'eq-carm-01',
-    name: 'Siemens Artis zee Surgical C-Arm',
-    modality: 'C-Arm',
-    room: 'OR Suite 2 (Orthopedics)',
-    manufacturer: 'Siemens Healthineers',
-    model: 'Artis zee MP',
-    serialNumber: 'SN-CARM-40192',
-    aeTitle: 'CARM_OR2_01',
-    ipAddress: '192.168.12.11',
-    port: 104,
-    status: 'Operational',
-    isPortable: true,
-    department: 'Theatre Support',
-    lastServiceDate: '2026-07-15T00:00:00Z',
-    nextServiceDate: '2026-10-15T00:00:00Z',
-    notes: 'Primary surgical fluoroscopy unit with high-definition flat detector.',
-  },
-  {
-    id: 'eq-carm-02',
-    name: 'Ziehm Solo FD Mobile C-Arm',
-    modality: 'C-Arm',
-    room: 'Trauma OR Suite 3',
-    manufacturer: 'Ziehm Imaging',
-    model: 'Solo FD',
-    serialNumber: 'SN-CARM-88321',
-    aeTitle: 'CARM_TRAUMA_01',
-    ipAddress: '192.168.12.12',
-    port: 104,
-    status: 'Operational',
-    isPortable: true,
-    department: 'Theatre Support',
-    lastServiceDate: '2026-06-20T00:00:00Z',
-    nextServiceDate: '2026-09-20T00:00:00Z',
-    notes: 'Compact mobile C-Arm optimized for vascular and trauma interventions.',
-  },
-  {
-    id: 'eq-cbct-01',
-    name: 'Planmeca ProMax 3D CBCT',
-    modality: 'CBCT',
-    room: 'ENT & Dental Imaging Suite 4',
-    manufacturer: 'Planmeca',
-    model: 'ProMax 3D Mid',
-    serialNumber: 'SN-CBCT-10294',
-    aeTitle: 'CBCT_DENTAL_01',
-    ipAddress: '192.168.14.20',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-07-01T00:00:00Z',
-    nextServiceDate: '2026-11-01T00:00:00Z',
-    notes: 'High-resolution cone-beam CT for maxillofacial, ENT, and dental 3D scans.',
-  },
-  {
-    id: 'eq-cbct-02',
-    name: 'Carestream CS 9600 Multi-Field CBCT',
-    modality: 'CBCT',
-    room: 'Maxillofacial Clinic Rm B',
-    manufacturer: 'Carestream Dental',
-    model: 'CS 9600 3D',
-    serialNumber: 'SN-CBCT-55120',
-    aeTitle: 'CBCT_MAX_02',
-    ipAddress: '192.168.14.21',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-05-18T00:00:00Z',
-    nextServiceDate: '2026-08-18T00:00:00Z',
-    notes: 'Intelligent positioning system with smart dose reduction algorithm.',
-  },
-  {
-    id: 'eq-xr-01',
-    name: 'Siemens Multix Impact Digital Radiography',
-    modality: 'X-Ray',
-    room: 'Static Diagnostic Bay XR-1',
-    manufacturer: 'Siemens Healthineers',
-    model: 'Multix Impact DR',
-    serialNumber: 'SN-XR-77291',
-    aeTitle: 'XRAY_STATIC_01',
-    ipAddress: '192.168.10.15',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-08-01T00:00:00Z',
-    nextServiceDate: '2026-12-01T00:00:00Z',
-    notes: 'Floor-mounted high-throughput digital x-ray room with automated tracking.',
-  },
-  {
-    id: 'eq-xr-02',
-    name: 'Carestream DRX-Revolution Mobile X-Ray',
-    modality: 'X-Ray',
-    room: 'Mobile Bedside Unit - ED',
-    manufacturer: 'Carestream Health',
-    model: 'DRX-Revolution',
-    serialNumber: 'SN-XR-33829',
-    aeTitle: 'XRAY_MOBILE_01',
-    ipAddress: '192.168.10.16',
-    port: 104,
-    status: 'Operational',
-    isPortable: true,
-    department: 'Emergency Imaging',
-    lastServiceDate: '2026-07-10T00:00:00Z',
-    nextServiceDate: '2026-10-10T00:00:00Z',
-    notes: 'Mobile DR x-ray unit with collapsible column for bedside and ICU imaging.',
-  },
-  {
-    id: 'eq-ct-01',
-    name: 'Siemens SOMATOM Force Dual-Source CT',
-    modality: 'CT',
-    room: 'ED Trauma Bay CT Suite',
-    manufacturer: 'Siemens Healthineers',
-    model: 'SOMATOM Force',
-    serialNumber: 'SN-CT-982341',
-    aeTitle: 'CT_TRAUMA_01',
-    ipAddress: '192.168.10.45',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Emergency Imaging',
-    lastServiceDate: '2026-08-01T00:00:00Z',
-    nextServiceDate: '2026-11-01T00:00:00Z',
-    notes: 'STAT Trauma dual-source scanner with ultra-fast whole-body trauma presets.',
-  },
-  {
-    id: 'eq-ct-02',
-    name: 'GE Revolution EVO 128-Slice CT',
-    modality: 'CT',
-    room: 'Main Radiology CT Suite 2',
-    manufacturer: 'GE Healthcare',
-    model: 'Revolution EVO',
-    serialNumber: 'SN-CT-664120',
-    aeTitle: 'CT_ROUTINE_02',
-    ipAddress: '192.168.10.46',
-    port: 104,
-    status: 'In Use',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-06-12T00:00:00Z',
-    nextServiceDate: '2026-09-12T00:00:00Z',
-    notes: '128-slice high resolution diagnostic body and neuro imaging CT scanner.',
-  },
-  {
-    id: 'eq-mri-01',
-    name: 'Philips Ingenia 3.0T High-Field MRI',
-    modality: 'MRI',
-    room: 'Radiology MRI Suite 1',
-    manufacturer: 'Philips Healthcare',
-    model: 'Ingenia 3.0T dStream',
-    serialNumber: 'SN-MRI-30019',
-    aeTitle: 'MRI_INGENIA_01',
-    ipAddress: '192.168.11.30',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-07-22T00:00:00Z',
-    nextServiceDate: '2026-10-22T00:00:00Z',
-    notes: 'Fully digital 3.0T MRI system with dStream RF architecture and neuro imaging package.',
-  },
-  {
-    id: 'eq-mri-02',
-    name: 'Siemens MAGNETOM Sola 1.5T MRI',
-    modality: 'MRI',
-    room: 'Radiology MRI Suite 2',
-    manufacturer: 'Siemens Healthineers',
-    model: 'MAGNETOM Sola 1.5T',
-    serialNumber: 'SN-MRI-15024',
-    aeTitle: 'MRI_SOLA_02',
-    ipAddress: '192.168.11.31',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-05-30T00:00:00Z',
-    nextServiceDate: '2026-08-30T00:00:00Z',
-    notes: 'BioMatrix technology with automated patient positioning and respiratory sensors.',
-  },
-  {
-    id: 'eq-us-01',
-    name: 'GE LOGIQ E10 High-End Ultrasound',
-    modality: 'Ultrasound',
-    room: 'ED US Suite 1',
-    manufacturer: 'GE Healthcare',
-    model: 'LOGIQ E10',
-    serialNumber: 'SN-US-99120',
-    aeTitle: 'US_TRAUMA_01',
-    ipAddress: '192.168.13.10',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Emergency Imaging',
-    lastServiceDate: '2026-07-05T00:00:00Z',
-    nextServiceDate: '2026-11-05T00:00:00Z',
-    notes: 'Dedicated emergency Doppler and trauma vascular ultrasound suite.',
-  },
-  {
-    id: 'eq-us-02',
-    name: 'Philips Lumify Bedside FAST Ultrasound',
-    modality: 'Ultrasound',
-    room: 'ED Resus Bay Mobile',
-    manufacturer: 'Philips Healthcare',
-    model: 'Lumify Point-of-Care',
-    serialNumber: 'SN-US-44021',
-    aeTitle: 'US_POCUS_01',
-    ipAddress: '192.168.13.11',
-    port: 104,
-    status: 'Operational',
-    isPortable: true,
-    department: 'Emergency Imaging',
-    lastServiceDate: '2026-08-05T00:00:00Z',
-    nextServiceDate: '2026-12-05T00:00:00Z',
-    notes: 'Handheld emergency POCUS unit with phased, curved, and linear transducers.',
-  },
-  {
-    id: 'eq-bmd-01',
-    name: 'Hologic Horizon W DEXA / BMD Scanner',
-    modality: 'BMD',
-    room: 'Bone Densitometry Rm 108',
-    manufacturer: 'Hologic Inc.',
-    model: 'Horizon W',
-    serialNumber: 'SN-BMD-20184',
-    aeTitle: 'BMD_DEXA_01',
-    ipAddress: '192.168.15.10',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-06-15T00:00:00Z',
-    nextServiceDate: '2026-12-15T00:00:00Z',
-    notes: 'Dual-energy X-ray absorptiometry (DEXA) for bone density, fracture risk, and body composition.',
-  },
-  {
-    id: 'eq-bmd-02',
-    name: 'GE Lunar Prodigy Bone Densitometer',
-    modality: 'BMD',
-    room: "Specialized Women's Clinic BMD-2",
-    manufacturer: 'GE Healthcare',
-    model: 'Lunar Prodigy Pro',
-    serialNumber: 'SN-BMD-67290',
-    aeTitle: 'BMD_LUNAR_02',
-    ipAddress: '192.168.15.11',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-07-18T00:00:00Z',
-    nextServiceDate: '2026-11-18T00:00:00Z',
-    notes: 'Direct-digital fan-beam technology with pediatric and vertebral assessment software.',
-  },
-  {
-    id: 'eq-mammo-01',
-    name: 'Hologic Selenia Dimensions 3D Mammogram',
-    modality: 'Mammogram',
-    room: "Women's Breast Care Suite 1",
-    manufacturer: 'Hologic Inc.',
-    model: 'Selenia Dimensions 3D',
-    serialNumber: 'SN-MAM-10492',
-    aeTitle: 'MAMMO_3D_01',
-    ipAddress: '192.168.16.10',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-08-02T00:00:00Z',
-    nextServiceDate: '2026-11-02T00:00:00Z',
-    notes: 'Digital breast tomosynthesis (DBT) 3D scanner with low-dose Affirm biopsy system.',
-  },
-  {
-    id: 'eq-mammo-02',
-    name: 'GE Senographe Pristina Digital Mammography',
-    modality: 'Mammogram',
-    room: 'Breast Screening Rm 2',
-    manufacturer: 'GE Healthcare',
-    model: 'Senographe Pristina',
-    serialNumber: 'SN-MAM-78103',
-    aeTitle: 'MAMMO_GE_02',
-    ipAddress: '192.168.16.11',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-06-25T00:00:00Z',
-    nextServiceDate: '2026-10-25T00:00:00Z',
-    notes: 'Ergonomic breast imaging with patient-assisted compression controls.',
-  },
-  {
-    id: 'eq-fluoro-01',
-    name: 'Siemens Luminos dRF Max Universal Fluoroscopy',
-    modality: 'Fluoroscopy',
-    room: 'Interventional Fluoro Suite 1',
-    manufacturer: 'Siemens Healthineers',
-    model: 'Luminos dRF Max',
-    serialNumber: 'SN-FL-90214',
-    aeTitle: 'FLUORO_DRF_01',
-    ipAddress: '192.168.17.10',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Interventional Radiology',
-    lastServiceDate: '2026-07-28T00:00:00Z',
-    nextServiceDate: '2026-10-28T00:00:00Z',
-    notes: '2-in-1 digital fluoroscopy and radiography with 43x43 cm flat panel dynamic detector.',
-  },
-  {
-    id: 'eq-fluoro-02',
-    name: 'Canon Ultimax-i Multipurpose Fluoroscopy',
-    modality: 'Fluoroscopy',
-    room: 'GI & Barium Fluoroscopy Rm 3',
-    manufacturer: 'Canon Medical Systems',
-    model: 'Ultimax-i FPD',
-    serialNumber: 'SN-FL-33810',
-    aeTitle: 'FLUORO_CANON_02',
-    ipAddress: '192.168.17.11',
-    port: 104,
-    status: 'Operational',
-    isPortable: false,
-    department: 'Diagnostic Radiology',
-    lastServiceDate: '2026-05-14T00:00:00Z',
-    nextServiceDate: '2026-09-14T00:00:00Z',
-    notes: 'Tilting C-Arm table design supporting full gastrointestinal examinations and ERCP.',
-  },
-];
-
 export default function EquipmentManagementPage() {
   const { user } = useAuthStore();
   const [equipmentList, setEquipmentList] = useState<EquipmentItem[]>([]);
@@ -408,14 +81,14 @@ export default function EquipmentManagementPage() {
       });
 
       if (!res.ok) {
-        throw new Error('API fetch failed, falling back to local registry');
+        throw new Error('API fetch failed');
       }
 
       const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         setEquipmentList(data);
       } else {
-        setEquipmentList(DEFAULT_EQUIPMENT_FALLBACK);
+        setEquipmentList([]);
       }
       setErrorMsg(null);
     } catch {
@@ -425,10 +98,10 @@ export default function EquipmentManagementPage() {
         try {
           setEquipmentList(JSON.parse(saved));
         } catch {
-          setEquipmentList(DEFAULT_EQUIPMENT_FALLBACK);
+          setEquipmentList([]);
         }
       } else {
-        setEquipmentList(DEFAULT_EQUIPMENT_FALLBACK);
+        setEquipmentList([]);
       }
     } finally {
       setIsLoading(false);
@@ -441,9 +114,7 @@ export default function EquipmentManagementPage() {
 
   // Save to localStorage as secondary backup
   useEffect(() => {
-    if (equipmentList.length > 0) {
-      localStorage.setItem('radflow_equipment_inventory', JSON.stringify(equipmentList));
-    }
+    localStorage.setItem('radflow_equipment_inventory', JSON.stringify(equipmentList));
   }, [equipmentList]);
 
   // Modality quick presets for Add Machine form
@@ -484,6 +155,12 @@ export default function EquipmentManagementPage() {
       isPortable: isPortableDefault,
       aeTitle: `${modality.slice(0, 4).toUpperCase()}_${Math.floor(10 + Math.random() * 90)}`,
     }));
+  };
+
+  // Open Add modal pre-populated with a specific modality
+  const handleOpenAddForModality = (modalityId: string) => {
+    handleModalityChange(modalityId);
+    setIsAddDrawerOpen(true);
   };
 
   // Add new machine handler
@@ -586,7 +263,7 @@ export default function EquipmentManagementPage() {
     }
   };
 
-  // Delete / Remove Machine Handler
+  // Delete / Remove Single Machine Handler
   const handleRemoveEquipment = async (item: EquipmentItem) => {
     const confirmed = await confirmDialog(
       `Are you sure you want to remove and decommission ${item.name} (${item.modality} - ${item.serialNumber}) from the active hospital imaging fleet?`
@@ -608,6 +285,32 @@ export default function EquipmentManagementPage() {
       // Local fallback removal
       setEquipmentList((prev) => prev.filter((e) => e.id !== item.id));
       notify(`Machine "${item.name}" removed.`, 'success');
+    }
+  };
+
+  // Clear All Machines Handler
+  const handleClearAllEquipment = async () => {
+    const confirmed = await confirmDialog(
+      'Are you sure you want to remove all machines and scanners from the fleet inventory? This will clear the entire list.'
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const token = getAuthToken();
+      const baseUrl = getApiBaseUrl();
+      await fetch(`${baseUrl}/equipment/clear-all`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      setEquipmentList([]);
+      localStorage.removeItem('radflow_equipment_inventory');
+      notify('All machines and scanners have been removed from the fleet.', 'success');
+    } catch {
+      setEquipmentList([]);
+      localStorage.removeItem('radflow_equipment_inventory');
+      notify('All machines cleared.', 'success');
     }
   };
 
@@ -666,6 +369,20 @@ export default function EquipmentManagementPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            {equipmentList.length > 0 && (
+              <button
+                type="button"
+                onClick={handleClearAllEquipment}
+                className="clay-btn text-rose-400 hover:text-white bg-rose-500/10 hover:bg-rose-600 border border-rose-500/30 px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                title="Remove All Machines"
+              >
+                <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Clear All</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={fetchEquipment}
@@ -1029,83 +746,132 @@ export default function EquipmentManagementPage() {
           </div>
         )}
 
-        {/* Filter Toolbar & Search */}
-        <div className="clay-card p-5 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* Modality Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
-              <button
-                type="button"
-                onClick={() => setSelectedModality('ALL')}
-                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
-                  selectedModality === 'ALL'
-                    ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
-                    : 'bg-[var(--background)]/70 text-[var(--foreground)] opacity-70 hover:opacity-100 border border-[var(--glass-border)]'
-                }`}
-              >
-                All Modalities ({equipmentList.length})
-              </button>
+        {/* Filter Toolbar & Search (Visible when machines exist) */}
+        {equipmentList.length > 0 && (
+          <div className="clay-card p-5 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              {/* Modality Filter Pills */}
+              <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
+                <button
+                  type="button"
+                  onClick={() => setSelectedModality('ALL')}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                    selectedModality === 'ALL'
+                      ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
+                      : 'bg-[var(--background)]/70 text-[var(--foreground)] opacity-70 hover:opacity-100 border border-[var(--glass-border)]'
+                  }`}
+                >
+                  All Modalities ({equipmentList.length})
+                </button>
 
-              {MODALITY_OPTIONS.map((m) => {
-                const count = equipmentList.filter((e) => e.modality.toLowerCase() === m.id.toLowerCase()).length;
-                const isSelected = selectedModality.toLowerCase() === m.id.toLowerCase();
-                return (
-                  <button
-                    type="button"
-                    key={m.id}
-                    onClick={() => setSelectedModality(m.id)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
-                      isSelected
-                        ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
-                        : 'bg-[var(--background)]/70 text-[var(--foreground)] opacity-70 hover:opacity-100 border border-[var(--glass-border)]'
-                    }`}
-                  >
-                    <span>{m.icon}</span>
-                    <span>{m.id}</span>
-                    <span className="opacity-70 font-mono text-[10px]">({count})</span>
-                  </button>
-                );
-              })}
-            </div>
+                {MODALITY_OPTIONS.map((m) => {
+                  const count = equipmentList.filter((e) => e.modality.toLowerCase() === m.id.toLowerCase()).length;
+                  const isSelected = selectedModality.toLowerCase() === m.id.toLowerCase();
+                  return (
+                    <button
+                      type="button"
+                      key={m.id}
+                      onClick={() => setSelectedModality(m.id)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                        isSelected
+                          ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
+                          : 'bg-[var(--background)]/70 text-[var(--foreground)] opacity-70 hover:opacity-100 border border-[var(--glass-border)]'
+                      }`}
+                    >
+                      <span>{m.icon}</span>
+                      <span>{m.id}</span>
+                      <span className="opacity-70 font-mono text-[10px]">({count})</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            {/* Status Filter & Search */}
-            <div className="flex items-center gap-3 shrink-0">
-              <select
-                value={selectedStatus}
-                onChange={(e) => setSelectedStatus(e.target.value)}
-                className="px-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="Operational">Operational 🟢</option>
-                <option value="In Use">In Use 🟡</option>
-                <option value="Maintenance">Maintenance 🔧</option>
-                <option value="Calibrating">Calibrating ⚙️</option>
-                <option value="Offline">Offline ⚪</option>
-              </select>
+              {/* Status Filter & Search */}
+              <div className="flex items-center gap-3 shrink-0">
+                <select
+                  value={selectedStatus}
+                  onChange={(e) => setSelectedStatus(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue"
+                >
+                  <option value="ALL">All Statuses</option>
+                  <option value="Operational">Operational 🟢</option>
+                  <option value="In Use">In Use 🟡</option>
+                  <option value="Maintenance">Maintenance 🔧</option>
+                  <option value="Calibrating">Calibrating ⚙️</option>
+                  <option value="Offline">Offline ⚪</option>
+                </select>
 
-              <div className="relative w-full sm:w-64">
-                <input
-                  type="text"
-                  placeholder="Search scanners, rooms, AE titles..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue w-full shadow-inner"
-                />
-                <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
+                <div className="relative w-full sm:w-64">
+                  <input
+                    type="text"
+                    placeholder="Search scanners, rooms, AE titles..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue w-full shadow-inner"
+                  />
+                  <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
-        {/* Machine & Scanner Cards Grid */}
-        {filteredEquipment.length === 0 ? (
+        {/* Empty Fleet State or Filtered Empty State */}
+        {equipmentList.length === 0 ? (
+          <div className="clay-card p-12 text-center rounded-3xl border border-[var(--glass-border)] space-y-6 bg-gradient-to-b from-[var(--glass-bg)] to-transparent">
+            <div className="h-20 w-20 rounded-3xl bg-hospital-blue/10 border border-hospital-blue/20 text-hospital-blue flex items-center justify-center text-4xl mx-auto shadow-xl">
+              🏥
+            </div>
+            <div className="space-y-2 max-w-lg mx-auto">
+              <h3 className="text-xl font-black text-[var(--foreground)] tracking-tight">
+                No Machines or Scanners in Fleet
+              </h3>
+              <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed">
+                The hardware registry is currently empty. You can register machines and scanners (C-Arm, CBCT, X-Ray, CT, MRI, Ultrasound, BMD, Mammogram, Fluoroscopy) for your hospital.
+              </p>
+            </div>
+
+            {/* Quick Modality Registration Presets */}
+            <div className="space-y-3 pt-2">
+              <div className="text-[11px] font-black uppercase tracking-wider text-[var(--foreground)] opacity-60">
+                Click a Modality to Register a New Machine:
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto">
+                {MODALITY_OPTIONS.map((m) => (
+                  <button
+                    type="button"
+                    key={m.id}
+                    onClick={() => handleOpenAddForModality(m.id)}
+                    className="px-3.5 py-2 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] hover:border-hospital-blue hover:scale-105 text-xs font-bold text-[var(--foreground)] flex items-center gap-2 cursor-pointer transition-all shadow-md"
+                  >
+                    <span>{m.icon}</span>
+                    <span>+ Add {m.id}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setIsAddDrawerOpen(true)}
+                className="clay-btn clay-btn-primary px-6 py-3 rounded-2xl text-xs font-black uppercase tracking-wider inline-flex items-center gap-2 shadow-xl shadow-hospital-blue/30 cursor-pointer hover:scale-105 transition-all"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Add Scanner / Machine</span>
+              </button>
+            </div>
+          </div>
+        ) : filteredEquipment.length === 0 ? (
           <div className="clay-card p-12 text-center rounded-3xl border border-[var(--glass-border)] space-y-3">
             <div className="text-4xl">🔍</div>
             <h3 className="text-base font-bold text-[var(--foreground)]">No Scanners Found</h3>
             <p className="text-xs text-[var(--foreground)] opacity-60 max-w-md mx-auto">
-              No imaging machines match the selected filter criteria ({selectedModality !== 'ALL' ? selectedModality : 'All Modalities'}). Try adjusting the search query or registering a new machine.
+              No imaging machines match the selected filter criteria ({selectedModality !== 'ALL' ? selectedModality : 'All Modalities'}). Try adjusting the search query or resetting filters.
             </p>
             <button
               type="button"
