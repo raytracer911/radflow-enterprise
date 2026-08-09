@@ -871,12 +871,6 @@ export default function Home() {
                 Live Assignments Tracker &rarr;
               </button>
               <button
-                onClick={() => router.push('/emergency')}
-                className="clay-btn clay-btn-danger px-4 py-2.5 text-sm"
-              >
-                ED Trauma Board &rarr;
-              </button>
-              <button
                 onClick={() => router.push('/scheduler')}
                 className="clay-btn clay-btn-outline px-4 py-2.5 text-sm"
               >

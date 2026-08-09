@@ -1,13 +1,14 @@
 "use client";
 
-import React from 'react';
-import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
-import { EmergencyBoardContent } from '@/components/EmergencyBoardContent';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
-export default function EmergencyTriageDashboard() {
-  return (
-    <AuthenticatedLayout>
-      <EmergencyBoardContent />
-    </AuthenticatedLayout>
-  );
+export default function EmergencyRedirectPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    router.replace('/');
+  }, [router]);
+
+  return null;
 }
