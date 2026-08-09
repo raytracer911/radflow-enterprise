@@ -244,12 +244,27 @@ export default function SupervisorDashboard() {
 
   return (
     <AuthenticatedLayout>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase flex items-center gap-2">
-          Supervisor Command Console
-        </h1>
-        <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/20 border border-emerald-900/50 px-3 py-1.5 rounded-full">
-          Realtime Analytics
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-[var(--foreground)] uppercase flex items-center gap-2">
+            Supervisor Command Console
+          </h1>
+          <p className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">
+            Operational Telemetry, Workload Balancing & Resource Orchestration
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.push('/equipment')}
+            className="clay-btn clay-btn-primary px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shadow-md shadow-hospital-blue/20"
+          >
+            <span>🏥</span>
+            <span>Scanners & Fleet</span>
+          </button>
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-950/20 border border-emerald-900/50 px-3 py-1.5 rounded-full">
+            Realtime Analytics
+          </div>
         </div>
       </div>
         {errorMsg && (

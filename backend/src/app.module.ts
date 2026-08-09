@@ -36,6 +36,7 @@ import { MigrationModule } from './migration/migration.module';
 import { GoLiveModule } from './go-live/go-live.module';
 import { RedisModule } from './redis/redis.module';
 import { WorkflowModule } from './workflow/workflow.module';
+import { EquipmentModule } from './equipment/equipment.module';
 
 @Module({
   imports: [
@@ -56,6 +57,7 @@ import { WorkflowModule } from './workflow/workflow.module';
     EmergencyModule,
     TheatreModule,
     ConfigModule,
+    EquipmentModule,
     NotificationModule,
     AnalyticsModule,
     ReportModule,
