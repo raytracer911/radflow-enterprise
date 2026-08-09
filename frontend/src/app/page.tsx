@@ -235,15 +235,15 @@ export default function Home() {
                 type="button"
                 id="patient-intake-dropdown-btn"
                 onClick={() => setShowNewPatientForm(!showNewPatientForm)}
-                className="px-8 py-3.5 md:py-4 text-sm md:text-base font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
+                className="px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-hospital-blue via-blue-600 to-indigo-600 text-white shadow-2xl shadow-hospital-blue/35 hover:shadow-hospital-blue/50 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/30"
                 aria-expanded={showNewPatientForm}
               >
-                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d={showNewPatientForm ? "M6 18L18 6M6 6l12 12" : "M12 4v16m8-8H4"} />
                 </svg>
-                <span>{showNewPatientForm ? 'Close Dropdown' : 'Add New Patient (Dropdown)'}</span>
+                <span>{showNewPatientForm ? 'CLOSE INTAKE' : '+ NEW PATIENT'}</span>
                 <svg
-                  className={`h-4 w-4 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
+                  className={`h-5 w-5 transition-transform duration-300 ${showNewPatientForm ? 'rotate-180' : 'rotate-0'}`}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
