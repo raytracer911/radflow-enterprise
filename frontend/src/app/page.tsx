@@ -29,6 +29,7 @@ export default function Home() {
     gender: 'Male',
     age: '',
     modality: 'CT Scan',
+    isPortable: false,
     urgency: 'Normal',
     isVip: false,
     notes: '',
@@ -147,6 +148,10 @@ export default function Home() {
       patientForm.accessionNumber.trim() ||
       `ACC-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
     const finalPatientName = patientForm.patientName.trim() || 'Anonymous Patient';
+    const finalModality = patientForm.isPortable && (patientForm.modality === 'X-Ray' || patientForm.modality === 'Ultrasound')
+      ? (patientForm.modality === 'X-Ray' ? 'Portable X-Ray' : 'Portable Ultrasound')
+      : patientForm.modality;
+
     const newCase = {
       id: targetPatientId,
       patientId: targetPatientId,
@@ -155,8 +160,8 @@ export default function Home() {
       patientName: finalPatientName,
       gender: patientForm.gender,
       age: patientForm.age ? `${patientForm.age}y` : 'N/A',
-      modality: patientForm.modality,
-      requestedModality: patientForm.modality,
+      modality: finalModality,
+      requestedModality: finalModality,
       priority: patientForm.urgency,
       urgencyLevel: patientForm.urgency,
       isVip: patientForm.isVip,
@@ -179,7 +184,7 @@ export default function Home() {
           accessionNumber: finalAccession,
           gender: patientForm.gender,
           age: patientForm.age,
-          requestedModality: patientForm.modality,
+          requestedModality: finalModality,
           urgencyLevel: patientForm.urgency,
           isVip: patientForm.isVip,
           clinicalNotes: patientForm.notes,
@@ -201,6 +206,7 @@ export default function Home() {
         gender: 'Male',
         age: '',
         modality: 'CT Scan',
+        isPortable: false,
         urgency: 'Normal',
         isVip: false,
         notes: '',
@@ -397,7 +403,14 @@ export default function Home() {
                       <div className="relative">
                         <select
                           value={patientForm.modality}
-                          onChange={(e) => setPatientForm({ ...patientForm, modality: e.target.value })}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setPatientForm({
+                              ...patientForm,
+                              modality: val,
+                              isPortable: (val === 'X-Ray' || val === 'Ultrasound') ? patientForm.isPortable : false,
+                            });
+                          }}
                           className="w-full appearance-none px-4 pr-12 py-3 rounded-xl bg-[var(--background)]/80 border border-[var(--glass-border)] text-sm font-bold text-[var(--foreground)] focus:outline-none focus:border-hospital-blue transition-colors cursor-pointer shadow-inner"
                         >
                           <option value="CT Scan">CT Scan</option>
@@ -418,6 +431,32 @@ export default function Home() {
                         </svg>
                       </div>
                     </div>
+
+                    {/* Portable Modality Toggle for Reception */}
+                    {(patientForm.modality === 'X-Ray' || patientForm.modality === 'Ultrasound') && (
+                      <div className="sm:col-span-2 lg:col-span-4 animate-fade-in p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 shadow-sm">
+                        <div className="flex items-center gap-3">
+                          <span className="text-2xl">🛞</span>
+                          <div className="text-left">
+                            <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] block">
+                              {patientForm.modality === 'X-Ray' ? 'Request Portable X-Ray' : 'Request Portable Ultrasound'}
+                            </span>
+                            <span className="text-[11px] text-[var(--foreground)] opacity-70">
+                              Dispatch mobile diagnostic equipment directly to patient bedside / ward
+                            </span>
+                          </div>
+                        </div>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={patientForm.isPortable || false}
+                            onChange={(e) => setPatientForm({ ...patientForm, isPortable: e.target.checked })}
+                            className="sr-only peer"
+                          />
+                          <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                        </label>
+                      </div>
+                    )}
 
                     {/* Urgency / Emergency Level */}
                     <div className="sm:col-span-1 lg:col-span-2 text-left">
@@ -735,7 +774,16 @@ export default function Home() {
                           <td className="px-5 py-4 text-xs opacity-80">
                             {c.gender || 'M'}, {c.age || 'N/A'}
                           </td>
-                          <td className="px-5 py-4 font-semibold">{c.modality || c.requestedModality || 'Diagnostic'}</td>
+                          <td className="px-5 py-4 font-semibold">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{c.modality || c.requestedModality || 'Diagnostic'}</span>
+                              {(c.modality || c.requestedModality || '').toLowerCase().includes('portable') && (
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center gap-0.5">
+                                  <span>🛞</span> Portable
+                                </span>
+                              )}
+                            </div>
+                          </td>
                           <td className="px-5 py-4">
                             <span
                               className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${

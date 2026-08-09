@@ -55,6 +55,7 @@ export function EmergencyBoardContent() {
   const [requestType, setRequestType] = useState('');
   const [priority, setPriority] = useState<'Critical' | 'High' | 'Normal'>('Normal');
   const [requestedModality, setRequestedModality] = useState('CT');
+  const [isPortable, setIsPortable] = useState(false);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -102,6 +103,10 @@ export function EmergencyBoardContent() {
     setIsSubmitting(true);
     try {
       const token = getAuthToken();
+      const finalModality = isPortable
+        ? (requestedModality === 'X-RAY' ? 'Portable X-Ray' : 'Portable Ultrasound')
+        : requestedModality;
+
       const res = await fetch(`${getApiBaseUrl()}/emergency`, {
         method: 'POST',
         headers: {
@@ -113,9 +118,9 @@ export function EmergencyBoardContent() {
           patientName: patientName.trim() || undefined,
           accessionNumber: accessionNumber.trim() || undefined,
           location,
-          requestType,
+          requestType: isPortable && !requestType.toLowerCase().includes('portable') ? `${requestType} (Portable)` : requestType,
           priority,
-          requestedModality,
+          requestedModality: finalModality,
           notes,
         }),
       });
@@ -128,6 +133,7 @@ export function EmergencyBoardContent() {
         setRequestType('');
         setPriority('Normal');
         setRequestedModality('CT');
+        setIsPortable(false);
         setNotes('');
         await fetchRequests();
       } else {
@@ -316,6 +322,11 @@ export function EmergencyBoardContent() {
             {req.status === 'Escalated' && (
               <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-black bg-rose-600 text-white uppercase tracking-wider animate-bounce">
                 SLA Breach
+              </span>
+            )}
+            {((req.requestedModality || req.modality || '').toLowerCase().includes('portable')) && (
+              <span className="px-2 py-0.5 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-400 text-[10px] font-black uppercase tracking-wider flex items-center gap-1">
+                <span>🛞</span> PORTABLE
               </span>
             )}
             <span className="text-xs font-mono text-[var(--foreground)] opacity-70">
@@ -550,16 +561,48 @@ export function EmergencyBoardContent() {
                   <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Requested Modality</label>
                   <select
                     value={requestedModality}
-                    onChange={(e) => setRequestedModality(e.target.value)}
-                    className="clay-input w-full px-3 py-2 text-sm"
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setRequestedModality(val);
+                      if (val !== 'X-RAY' && val !== 'ULTRASOUND') {
+                        setIsPortable(false);
+                      }
+                    }}
+                    className="clay-input w-full px-3 py-2 text-sm font-semibold"
                   >
-                    <option value="CT">CT</option>
+                    <option value="CT">CT Scan</option>
                     <option value="X-RAY">X-Ray</option>
                     <option value="ULTRASOUND">Ultrasound</option>
                     <option value="MRI">MRI</option>
                   </select>
                 </div>
               </div>
+
+              {/* Portable Modality Request Option */}
+              {(requestedModality === 'X-RAY' || requestedModality === 'ULTRASOUND') && (
+                <div className="animate-fade-in p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-3 shadow-inner">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-xl">🛞</span>
+                    <div className="text-left">
+                      <span className="text-xs font-bold text-[var(--foreground)] block">
+                        {requestedModality === 'X-RAY' ? 'Request Portable X-Ray' : 'Request Portable Ultrasound'}
+                      </span>
+                      <span className="text-[10px] text-[var(--foreground)] opacity-70 block">
+                        Dispatch mobile equipment for bedside scan in emergency bay
+                      </span>
+                    </div>
+                  </div>
+                  <label className="relative inline-flex items-center cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={isPortable}
+                      onChange={(e) => setIsPortable(e.target.checked)}
+                      className="sr-only peer"
+                    />
+                    <div className="w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-amber-500"></div>
+                  </label>
+                </div>
+              )}
 
               <div>
                 <label className="block text-xs text-[var(--foreground)] opacity-80 mb-1.5 uppercase font-semibold">Clinical Notes</label>
