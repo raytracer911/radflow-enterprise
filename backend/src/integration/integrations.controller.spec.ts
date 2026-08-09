@@ -21,7 +21,16 @@ describe('IntegrationsController', () => {
       messagesProcessed: 8,
       failedMessages: 2,
       retryAttempts: 1,
-      connectionStatus: 'Connected',
+      connectionStatus: 'Not Configured',
+      connected: false,
+    }),
+    getTelemetrySnapshot: jest.fn().mockResolvedValue({
+      messagesReceived: 10,
+      messagesProcessed: 8,
+      failedMessages: 2,
+      retryAttempts: 1,
+      connectionStatus: 'Not Configured',
+      connected: false,
     }),
     retryFailedMessage: jest.fn().mockResolvedValue({ success: true }),
   };
@@ -67,7 +76,8 @@ describe('IntegrationsController', () => {
     it('should return telemetry from Hl7IntegrationService', async () => {
       const result = await controller.getTelemetry();
       expect(result.messagesReceived).toBe(10);
-      expect(mockHl7Service.getTelemetry).toHaveBeenCalled();
+      expect(result.connectionStatus).not.toBe('Connected');
+      expect(mockHl7Service.getTelemetrySnapshot).toHaveBeenCalled();
     });
   });
 
@@ -93,41 +103,45 @@ describe('IntegrationsController', () => {
   });
 
   describe('getRisStatus', () => {
-    it('should return connected status if ris_enabled is true', async () => {
+    it('reports Not Configured (never "Connected") while no connector exists', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       const result = await controller.getRisStatus();
-      expect(result.status).toBe('Connected');
+      expect(result.status).toBe('Not Configured');
+      expect(result.connected).toBe(false);
     });
 
     it('should return standalone status if ris_enabled is false', async () => {
       mockConfigService.getBoolean.mockResolvedValue(false);
       const result = await controller.getRisStatus();
       expect(result.status).toContain('Standalone');
+      expect(result.connected).toBe(false);
     });
   });
 
   describe('syncRis', () => {
-    it('should return success sync in standalone mode', async () => {
+    it('does not claim a successful sync when nothing is connected', async () => {
       mockConfigService.getBoolean.mockResolvedValue(false);
       const result = await controller.syncRis();
-      expect(result.success).toBe(true);
-      expect(result.message).toContain('Standalone');
+      expect(result.success).toBe(false);
+      expect(result.syncedCount).toBe(0);
     });
   });
 
   describe('getRisPatients', () => {
-    it('should return mock patients', async () => {
+    it('never returns fabricated patient records', async () => {
       mockConfigService.getBoolean.mockResolvedValue(false);
       const result = await controller.getRisPatients();
-      expect(result[0].patientId).toBe('STANDALONE-001');
+      expect(result.patients).toEqual([]);
+      expect(result.message).toBeDefined();
     });
   });
 
   describe('getHl7Status', () => {
-    it('should return active status if hl7_enabled is true', async () => {
+    it('does not advertise a listener that is not running', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
       const result = await controller.getHl7Status();
-      expect(result.status).toBe('Active');
+      expect(result.status).toBe('Not Configured');
+      expect(result.listening).toBe(false);
     });
   });
 });

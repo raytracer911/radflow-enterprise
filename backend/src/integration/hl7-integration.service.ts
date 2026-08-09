@@ -59,14 +59,32 @@ export class Hl7IntegrationService implements OnModuleInit {
     }
   }
 
-  getTelemetry() {
+  /**
+   * connectionStatus was previously hardcoded to 'Connected', which is why the
+   * admin panel could show a green "ACTIVE" link next to a FAILED badge. There
+   * is no inbound transport yet, so the only honest states are Disabled (toggle
+   * off) or Not Configured (toggle on, but no connector wired up).
+   */
+  getTelemetry(risEnabled?: boolean) {
     return {
       messagesReceived: this.receivedCount,
       messagesProcessed: this.processedCount,
       failedMessages: this.failedCount,
       retryAttempts: this.retryAttemptsCount,
-      connectionStatus: 'Connected',
+      connectionStatus: risEnabled === false ? 'Disabled' : 'Not Configured',
+      connected: false,
     };
+  }
+
+  /** Telemetry with the live toggle state resolved from config. */
+  async getTelemetrySnapshot() {
+    let risEnabled = true;
+    try {
+      risEnabled = await this.configService.getBoolean('ris_enabled');
+    } catch {
+      // Fall back to the neutral 'Not Configured' reading.
+    }
+    return this.getTelemetry(risEnabled);
   }
 
   broadcastTelemetry() {

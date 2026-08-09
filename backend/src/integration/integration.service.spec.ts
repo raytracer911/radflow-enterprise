@@ -2,11 +2,9 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { IntegrationService } from './integration.service';
 import { ConfigService } from '../config/config.service';
 import { AppLogger } from '../logger/app-logger.service';
-import { InternalServerErrorException } from '@nestjs/common';
 
 describe('IntegrationService', () => {
   let service: IntegrationService;
-  let configService: ConfigService;
   let logger: AppLogger;
 
   const mockConfigService = {
@@ -15,10 +13,12 @@ describe('IntegrationService', () => {
 
   const mockAppLogger = {
     integration: jest.fn(),
+    warn: jest.fn(),
     critical: jest.fn(),
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         IntegrationService,
@@ -28,7 +28,6 @@ describe('IntegrationService', () => {
     }).compile();
 
     service = module.get<IntegrationService>(IntegrationService);
-    configService = module.get<ConfigService>(ConfigService);
     logger = module.get<AppLogger>(AppLogger);
   });
 
@@ -37,7 +36,7 @@ describe('IntegrationService', () => {
   });
 
   describe('syncWithRIS', () => {
-    it('should bypass external sync if RIS is disabled (standalone fallback)', async () => {
+    it('bypasses external sync when RIS is disabled (standalone fallback)', async () => {
       mockConfigService.getBoolean.mockResolvedValue(false);
       await service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' });
       expect(logger.integration).toHaveBeenCalledWith(
@@ -47,28 +46,32 @@ describe('IntegrationService', () => {
       );
     });
 
-    it("should execute successfully if RIS is enabled and random doesn't fail", async () => {
+    it('reports honestly that no outbound connector is configured when RIS is enabled', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
-      jest.spyOn(Math, 'random').mockReturnValue(0.5); // bypass 10% fail
       await service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' });
-      expect(logger.integration).toHaveBeenCalledWith(
-        expect.stringContaining('Dispatched ADT^A08'),
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('no outbound connector is configured'),
         expect.any(String),
-        expect.any(Object),
+      );
+      // It must not claim a dispatch happened.
+      expect(logger.integration).not.toHaveBeenCalledWith(
+        expect.stringContaining('Dispatched'),
+        expect.anything(),
+        expect.anything(),
       );
     });
 
-    it('should throw InternalServerErrorException if RIS is enabled and random triggers failure', async () => {
-      mockConfigService.getBoolean.mockResolvedValue(true);
-      jest.spyOn(Math, 'random').mockReturnValue(0.01); // trigger 10% fail
+    it('never throws to the clinical caller, even if the config lookup fails', async () => {
+      mockConfigService.getBoolean.mockRejectedValue(new Error('db down'));
       await expect(
         service.syncWithRIS('emergency', { id: 'req-1', patientId: 'P-1' }),
-      ).rejects.toThrow(InternalServerErrorException);
+      ).resolves.toBeUndefined();
+      expect(logger.critical).toHaveBeenCalled();
     });
   });
 
   describe('dispatchHL7Event', () => {
-    it('should bypass dispatch if HL7 is disabled', async () => {
+    it('bypasses dispatch when HL7 is disabled', async () => {
       mockConfigService.getBoolean.mockResolvedValue(false);
       await service.dispatchHL7Event('ADT_A08', { payload: {} });
       expect(logger.integration).toHaveBeenCalledWith(
@@ -78,23 +81,26 @@ describe('IntegrationService', () => {
       );
     });
 
-    it("should dispatch successfully if HL7 is enabled and random doesn't fail", async () => {
+    it('reports honestly that no outbound connector is configured when HL7 is enabled', async () => {
       mockConfigService.getBoolean.mockResolvedValue(true);
-      jest.spyOn(Math, 'random').mockReturnValue(0.5);
       await service.dispatchHL7Event('ADT_A08', { payload: {} });
-      expect(logger.integration).toHaveBeenCalledWith(
-        expect.stringContaining('MLLP ACK received'),
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.stringContaining('no outbound connector is configured'),
         expect.any(String),
-        expect.any(Object),
+      );
+      expect(logger.integration).not.toHaveBeenCalledWith(
+        expect.stringContaining('MLLP ACK received'),
+        expect.anything(),
+        expect.anything(),
       );
     });
 
-    it('should throw InternalServerErrorException if HL7 is enabled and random triggers failure', async () => {
-      mockConfigService.getBoolean.mockResolvedValue(true);
-      jest.spyOn(Math, 'random').mockReturnValue(0.01);
+    it('never throws to the clinical caller, even if the config lookup fails', async () => {
+      mockConfigService.getBoolean.mockRejectedValue(new Error('db down'));
       await expect(
         service.dispatchHL7Event('ADT_A08', { payload: {} }),
-      ).rejects.toThrow(InternalServerErrorException);
+      ).resolves.toBeUndefined();
+      expect(logger.critical).toHaveBeenCalled();
     });
   });
 });

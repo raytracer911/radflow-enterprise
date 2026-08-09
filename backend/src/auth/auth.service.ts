@@ -319,8 +319,18 @@ export class AuthService {
         (rp) => rp.permission.code || rp.permission.name,
       ) || [];
 
+    // Caching permissions is an optimisation only: they are also embedded in the
+    // JWT below, and PermissionGuard falls back to the database on a cache miss.
+    // A Redis hiccup must therefore never prevent a user from logging in.
     const redisKey = `permissions:${userId}`;
-    await this.redis.set(redisKey, JSON.stringify(permissions), 'EX', 900);
+    try {
+      await this.redis.set(redisKey, JSON.stringify(permissions), 'EX', 900);
+    } catch (err: any) {
+      this.logger.warn(
+        `Could not cache permissions for user ${userId}: ${err?.message || err}. Continuing without cache.`,
+        'AuthService',
+      );
+    }
 
     const roleName = userWithPermissions?.role?.name || roles[0] || 'Staff';
 

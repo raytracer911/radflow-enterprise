@@ -33,6 +33,17 @@ import RedisMock from 'ioredis-mock';
             console.warn('[Redis] Connection error, using fallback mock:', err.message);
           });
 
+          // Connect eagerly. With lazyConnect + enableOfflineQueue:false the very
+          // first command after start-up was rejected with "Stream isn't writeable"
+          // because the socket had not opened yet — which made the first login
+          // after every backend restart fail with a 500.
+          client.connect().catch((err) => {
+            console.warn(
+              '[Redis] Initial connection failed; cache-backed features will degrade gracefully:',
+              err?.message || err,
+            );
+          });
+
           return client;
         } catch {
           return new RedisMock();

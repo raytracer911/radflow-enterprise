@@ -1,7 +1,19 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '../config/config.service';
 import { AppLogger } from '../logger/app-logger.service';
 
+/**
+ * Outbound integration dispatch (RadFlow -> external RIS / HL7 engine).
+ *
+ * There is currently no outbound connector wired up: no MLLP client, no REST
+ * client, no vendor interface. Until an adapter is configured (Stage 3 of the
+ * RIS integration work), these methods record intent and report honestly that
+ * dispatch is not configured — they no longer claim messages were delivered.
+ *
+ * Contract: these methods NEVER throw. Outbound integration is a side channel;
+ * a broken or unconfigured RIS link must never fail a clinical operation such
+ * as creating an emergency or theatre request.
+ */
 @Injectable()
 export class IntegrationService {
   constructor(
@@ -9,74 +21,74 @@ export class IntegrationService {
     private readonly logger: AppLogger,
   ) {}
 
-  // Sync procedure request with external Radiology Information System (RIS)
-  async syncWithRIS(requestType: 'theatre' | 'emergency', request: any) {
-    const risEnabled = await this.configService.getBoolean('ris_enabled');
-    if (risEnabled) {
-      this.logger.integration(
-        `Attempting connection to external RIS for ${requestType} request ${request.id}...`,
-        'IntegrationService',
-        { requestId: request.id, requestType, patientId: request.patientId },
-      );
+  /** True once a real outbound connector has been configured (Stage 3). */
+  private isOutboundConnectorConfigured(): boolean {
+    return false;
+  }
 
-      // Simulate physical/network flakiness: 10% chance of mock gateway failure to validate standalone mode robustness
-      if (Math.random() < 0.1) {
-        const errorMsg =
-          'RIS Integration Gateway Timeout: Failed to dispatch HL7 segment.';
-        this.logger.critical(
-          `Connection refused by external HL7/RIS broker for ${requestType} request ${request.id}.`,
+  async syncWithRIS(requestType: 'theatre' | 'emergency', request: any) {
+    try {
+      const risEnabled = await this.configService.getBoolean('ris_enabled');
+
+      if (!risEnabled) {
+        this.logger.integration(
+          `RIS integration disabled. Bypassing external sync for request ${request?.id}. Local transaction isolated (Standalone Mode Fallback).`,
           'IntegrationService',
-          undefined,
-          { requestId: request.id, error: errorMsg },
+          { requestId: request?.id },
         );
-        throw new InternalServerErrorException(errorMsg);
+        return;
       }
 
-      this.logger.integration(
-        `Dispatched ADT^A08 & ORU^R01 segments for patient ${request.patientId} successfully.`,
+      if (!this.isOutboundConnectorConfigured()) {
+        this.logger.warn(
+          `RIS integration is enabled but no outbound connector is configured. ` +
+            `Nothing was dispatched for ${requestType} request ${request?.id}.`,
+          'IntegrationService',
+        );
+        return;
+      }
+
+      // Stage 3: hand off to the configured outbound adapter here.
+    } catch (err: any) {
+      // Never surface integration problems to the clinical caller.
+      this.logger.critical(
+        `Outbound RIS sync failed for ${requestType} request ${request?.id}: ${err?.message || err}`,
         'IntegrationService',
-        { requestId: request.id, patientId: request.patientId },
-      );
-    } else {
-      this.logger.integration(
-        `RIS integration disabled. Bypassing external sync for request ${request.id}. Local transaction isolated (Standalone Mode Fallback).`,
-        'IntegrationService',
-        { requestId: request.id },
+        undefined,
+        { requestId: request?.id, requestType },
       );
     }
   }
 
-  // Sync clinical event with HL7 engine
   async dispatchHL7Event(event: string, payload: any) {
-    const hl7Enabled = await this.configService.getBoolean('hl7_enabled');
-    if (hl7Enabled) {
-      this.logger.integration(
-        `Event ${event} triggered. Encoding HL7 message...`,
-        'IntegrationService',
-        { event, payload },
-      );
+    try {
+      const hl7Enabled = await this.configService.getBoolean('hl7_enabled');
 
-      if (Math.random() < 0.05) {
-        const errorMsg = 'HL7 Transmission Error: MLLP handshake failed.';
-        this.logger.critical(
-          `MLLP socket closed unexpectedly for event ${event}.`,
+      if (!hl7Enabled) {
+        this.logger.integration(
+          `HL7 engine disabled. Bypassing external dispatch for event ${event} (Standalone Mode Fallback).`,
           'IntegrationService',
-          undefined,
-          { event, error: errorMsg },
+          { event },
         );
-        throw new InternalServerErrorException(errorMsg);
+        return;
       }
 
-      this.logger.integration(
-        `MLLP ACK received for event ${event} successfully.`,
+      if (!this.isOutboundConnectorConfigured()) {
+        this.logger.warn(
+          `HL7 dispatch is enabled but no outbound connector is configured. ` +
+            `Event ${event} was not transmitted.`,
+          'IntegrationService',
+        );
+        return;
+      }
+
+      // Stage 3: encode and transmit via the configured outbound adapter here.
+    } catch (err: any) {
+      this.logger.critical(
+        `Outbound HL7 dispatch failed for event ${event}: ${err?.message || err}`,
         'IntegrationService',
-        { event },
-      );
-    } else {
-      this.logger.integration(
-        `HL7 engine disabled. Bypassing external dispatch for event ${event} (Standalone Mode Fallback).`,
-        'IntegrationService',
-        { event },
+        undefined,
+        { event, payload },
       );
     }
   }

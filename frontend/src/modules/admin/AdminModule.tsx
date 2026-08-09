@@ -94,6 +94,9 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
     messagesProcessed: 0,
     failedMessages: 0,
     retryAttempts: 0,
+    // Reported by the backend: 'Disabled' | 'Not Configured' | (later) 'Connected'.
+    connectionStatus: 'Unknown',
+    connected: false,
   });
   const [errorQueue, setErrorQueue] = useState<IntegrationError[]>([]);
   const [selectedError, setSelectedError] = useState<IntegrationError | null>(null);
@@ -783,6 +786,10 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
 
   const getHealthState = () => {
     if (!risEnabled || !hl7Enabled) return 'Failed';
+    // The backend is the authority on whether a RIS/HL7 connector is actually
+    // linked. Previously this reported "Connected" purely because the toggles
+    // were on and RadFlow's own WebSocket was up, which is unrelated.
+    if (!telemetry.connected) return 'NotConfigured';
     if (!wsConnected) return 'Disconnected';
     if (telemetry.failedMessages > 0 || errorQueue.some(e => e.status !== 'Resolved')) return 'Warning';
     return 'Connected';
@@ -797,6 +804,12 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
           container: 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30',
           dot: 'bg-emerald-400 animate-pulse',
           desc: 'Pipeline is online. Live HL7 and RIS synchronizer is operating with nominal parameters.',
+        };
+      case 'NotConfigured':
+        return {
+          container: 'bg-amber-500/10 text-amber-500 border border-amber-500/30',
+          dot: 'bg-amber-500',
+          desc: 'No RIS connector (HL7, REST or database) has been configured yet, so no examinations can be received. RadFlow is running in manual mode: cases are created by Reception.',
         };
       case 'Disconnected':
         return {
@@ -1013,9 +1026,9 @@ export default function AdminModule({ subView = 'config' }: AdminModuleProps) {
                 {/* Telemetry Grid */}
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="rf-bg-900 p-4 rounded-xl border border-[var(--glass-border)] flex flex-col justify-between">
-                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">Connection Status</span>
-                    <span className={`text-md font-extrabold mt-2 ${wsConnected ? 'text-emerald-400' : 'text-[var(--foreground)] opacity-70'}`}>
-                      {wsConnected ? 'ACTIVE' : 'OFFLINE'}
+                    <span className="text-[10px] font-bold text-[var(--foreground)] opacity-60 uppercase tracking-wide">RIS Link</span>
+                    <span className={`text-md font-extrabold mt-2 ${telemetry.connected ? 'text-emerald-400' : 'text-amber-500'}`}>
+                      {(telemetry.connectionStatus || 'Unknown').toUpperCase()}
                     </span>
                   </div>
 
