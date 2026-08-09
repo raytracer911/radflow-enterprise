@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 import { notify, confirmDialog } from '@/utils/dialog';
@@ -43,10 +43,98 @@ interface EmergencyRequest {
   assignment?: Assignment | null;
 }
 
+export interface ModalityStation {
+  id: string;
+  name: string;
+  code: 'CT' | 'X-RAY' | 'ULTRASOUND' | 'MRI' | 'PORTABLE_XRAY' | 'PORTABLE_US' | 'CARM';
+  category: string;
+  room: string;
+  icon: string;
+  typicalDurationMinutes: number;
+}
+
+export const MODALITY_STATIONS: ModalityStation[] = [
+  {
+    id: 'MOD-CT-01',
+    name: 'CT Scanner 1 (Trauma STAT)',
+    code: 'CT',
+    category: 'Computed Tomography',
+    room: 'ED Trauma Bay CT Suite',
+    icon: '☢️',
+    typicalDurationMinutes: 15,
+  },
+  {
+    id: 'MOD-CT-02',
+    name: 'CT Scanner 2 (Dual Energy)',
+    code: 'CT',
+    category: 'Computed Tomography',
+    room: 'Main Radiology CT-2',
+    icon: '☢️',
+    typicalDurationMinutes: 20,
+  },
+  {
+    id: 'MOD-XR-01',
+    name: 'Static X-Ray Suite 1',
+    code: 'X-RAY',
+    category: 'Digital Radiography',
+    room: 'ED Diagnostic Bay XR-1',
+    icon: '🦴',
+    typicalDurationMinutes: 10,
+  },
+  {
+    id: 'MOD-XR-PORT-01',
+    name: 'Mobile Portable X-Ray 1',
+    code: 'PORTABLE_XRAY',
+    category: 'Bedside Mobile DR',
+    room: 'ED Ward / Bedside Unit',
+    icon: '🛞',
+    typicalDurationMinutes: 12,
+  },
+  {
+    id: 'MOD-US-01',
+    name: 'Trauma Ultrasound Suite',
+    code: 'ULTRASOUND',
+    category: 'Ultrasound / Doppler',
+    room: 'ED US Suite 1',
+    icon: '📡',
+    typicalDurationMinutes: 15,
+  },
+  {
+    id: 'MOD-US-PORT-01',
+    name: 'Mobile Bedside US (POCUS)',
+    code: 'PORTABLE_US',
+    category: 'Point-of-Care FAST US',
+    room: 'ED Resus Bay Mobile',
+    icon: '🛞',
+    typicalDurationMinutes: 10,
+  },
+  {
+    id: 'MOD-MRI-01',
+    name: 'MRI 3.0T Scanner Suite',
+    code: 'MRI',
+    category: 'Magnetic Resonance',
+    room: 'Radiology MRI Suite 1',
+    icon: '🧲',
+    typicalDurationMinutes: 35,
+  },
+  {
+    id: 'MOD-CARM-01',
+    name: 'Emergency C-Arm Fluoroscopy',
+    code: 'CARM',
+    category: 'Fluoroscopy / Surgical',
+    room: 'ED Trauma OR Suite 3',
+    icon: '🔬',
+    typicalDurationMinutes: 25,
+  },
+];
+
 export function EmergencyBoardContent() {
   const { user } = useAuthStore();
   const [requests, setRequests] = useState<EmergencyRequest[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [activeMainTab, setActiveMainTab] = useState<'QUEUE' | 'MODALITIES'>('QUEUE');
+  const [modalityFilter, setModalityFilter] = useState<'ALL' | 'AVAILABLE' | 'BUSY' | 'CT' | 'X-RAY' | 'ULTRASOUND' | 'MRI'>('ALL');
+  const [modalitySearchQuery, setModalitySearchQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewEmergencyForm, setShowNewEmergencyForm] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -315,6 +403,152 @@ export function EmergencyBoardContent() {
   const completedRequests = requests.filter(r => 
     r.status === 'Completed' || r.status === 'Closed' || r.status === 'Cancelled' || r.status === 'Stable'
   );
+
+  // Active in-progress/accepted emergency requests
+  const activeCases = useMemo(() => {
+    return requests.filter((r) =>
+      ['Accepted', 'In Progress', 'Processing', 'In Resus', 'Assigned'].includes(r.status)
+    );
+  }, [requests]);
+
+  const pendingRequests = useMemo(() => {
+    return requests.filter((r) =>
+      ['Created', 'Pending', 'Awaiting Triage'].includes(r.status)
+    );
+  }, [requests]);
+
+  // Group active cases by matching modality station
+  const stationStatusMap = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        isBusy: boolean;
+        activeCase?: EmergencyRequest;
+        waitingQueueCount: number;
+      }
+    > = {};
+
+    const activeByCode: Record<string, EmergencyRequest[]> = {
+      CT: [],
+      'X-RAY': [],
+      PORTABLE_XRAY: [],
+      ULTRASOUND: [],
+      PORTABLE_US: [],
+      MRI: [],
+      CARM: [],
+    };
+
+    const waitingByCode: Record<string, number> = {
+      CT: 0,
+      'X-RAY': 0,
+      PORTABLE_XRAY: 0,
+      ULTRASOUND: 0,
+      PORTABLE_US: 0,
+      MRI: 0,
+      CARM: 0,
+    };
+
+    const getCode = (mod: string = '', reqType: string = ''): keyof typeof activeByCode => {
+      const lower = `${mod} ${reqType}`.toLowerCase();
+      if (lower.includes('portable') && (lower.includes('x-ray') || lower.includes('xray') || lower.includes('xr'))) return 'PORTABLE_XRAY';
+      if (lower.includes('portable') && (lower.includes('ultrasound') || lower.includes('us'))) return 'PORTABLE_US';
+      if (lower.includes('ct')) return 'CT';
+      if (lower.includes('x-ray') || lower.includes('xray') || lower.includes('xr')) return 'X-RAY';
+      if (lower.includes('ultrasound') || lower.includes('us')) return 'ULTRASOUND';
+      if (lower.includes('mri')) return 'MRI';
+      if (lower.includes('c-arm') || lower.includes('carm') || lower.includes('fluoro')) return 'CARM';
+      return 'CT';
+    };
+
+    activeCases.forEach((req) => {
+      const code = getCode(req.requestedModality || req.modality, req.requestType);
+      activeByCode[code].push(req);
+    });
+
+    pendingRequests.forEach((req) => {
+      const code = getCode(req.requestedModality || req.modality, req.requestType);
+      waitingByCode[code] = (waitingByCode[code] || 0) + 1;
+    });
+
+    let ctIndex = 0;
+    MODALITY_STATIONS.forEach((station) => {
+      let activeCase: EmergencyRequest | undefined;
+      if (station.code === 'CT') {
+        activeCase = activeByCode.CT[ctIndex];
+        ctIndex++;
+      } else {
+        activeCase = activeByCode[station.code]?.[0];
+      }
+
+      map[station.id] = {
+        isBusy: Boolean(activeCase),
+        activeCase,
+        waitingQueueCount: waitingByCode[station.code] || 0,
+      };
+    });
+
+    return map;
+  }, [requests, activeCases, pendingRequests]);
+
+  const availableStationsCount = useMemo(() => {
+    return MODALITY_STATIONS.filter((s) => !stationStatusMap[s.id]?.isBusy).length;
+  }, [stationStatusMap]);
+
+  const busyStationsCount = useMemo(() => {
+    return MODALITY_STATIONS.filter((s) => stationStatusMap[s.id]?.isBusy).length;
+  }, [stationStatusMap]);
+
+  // Filtered Modality Stations
+  const filteredModalityStations = useMemo(() => {
+    return MODALITY_STATIONS.filter((station) => {
+      const status = stationStatusMap[station.id];
+      const isBusy = status?.isBusy;
+
+      if (modalityFilter === 'AVAILABLE' && isBusy) return false;
+      if (modalityFilter === 'BUSY' && !isBusy) return false;
+      if (modalityFilter === 'CT' && station.code !== 'CT') return false;
+      if (modalityFilter === 'X-RAY' && station.code !== 'X-RAY' && station.code !== 'PORTABLE_XRAY') return false;
+      if (modalityFilter === 'ULTRASOUND' && station.code !== 'ULTRASOUND' && station.code !== 'PORTABLE_US') return false;
+      if (modalityFilter === 'MRI' && station.code !== 'MRI' && station.code !== 'CARM') return false;
+
+      if (!modalitySearchQuery.trim()) return true;
+      const q = modalitySearchQuery.toLowerCase();
+      const matchName = station.name.toLowerCase().includes(q);
+      const matchRoom = station.room.toLowerCase().includes(q);
+      const matchCat = station.category.toLowerCase().includes(q);
+      const matchPatient = status?.activeCase?.patientIdentifier?.toLowerCase().includes(q) ||
+        status?.activeCase?.patientName?.toLowerCase().includes(q) ||
+        status?.activeCase?.requestType?.toLowerCase().includes(q);
+      return matchName || matchRoom || matchCat || matchPatient;
+    });
+  }, [stationStatusMap, modalityFilter, modalitySearchQuery]);
+
+  const handleQuickIntakeForModality = (code: string) => {
+    if (code === 'PORTABLE_XRAY') {
+      setRequestedModality('X-RAY');
+      setIsPortable(true);
+    } else if (code === 'PORTABLE_US') {
+      setRequestedModality('ULTRASOUND');
+      setIsPortable(true);
+    } else if (code === 'CT') {
+      setRequestedModality('CT');
+      setIsPortable(false);
+    } else if (code === 'X-RAY') {
+      setRequestedModality('X-RAY');
+      setIsPortable(false);
+    } else if (code === 'ULTRASOUND') {
+      setRequestedModality('ULTRASOUND');
+      setIsPortable(false);
+    } else if (code === 'MRI') {
+      setRequestedModality('MRI');
+      setIsPortable(false);
+    } else {
+      setRequestedModality('CT');
+      setIsPortable(false);
+    }
+    setShowNewEmergencyForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Filter requests based on search query
   const filteredRequests = requests.filter((r) => {
@@ -613,341 +847,711 @@ export function EmergencyBoardContent() {
           </div>
         </div>
       )}
+      {/* Primary Navigation Tabs for ER Dashboard */}
+      <div className="flex items-center justify-center pt-2">
+        <div className="inline-flex p-1.5 rounded-2xl bg-[var(--background)]/90 border border-[var(--glass-border)] shadow-2xl backdrop-blur-xl gap-2">
+          <button
+            type="button"
+            id="er-tab-trauma-roster"
+            onClick={() => setActiveMainTab('QUEUE')}
+            className={`px-6 py-3 rounded-xl text-xs md:text-sm font-black uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer ${
+              activeMainTab === 'QUEUE'
+                ? 'bg-gradient-to-r from-rose-600 to-rose-500 text-white shadow-lg shadow-rose-500/30 scale-102'
+                : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
+            }`}
+          >
+            <span className="text-base">🚨</span>
+            <span>Trauma Triage Queue</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+              activeMainTab === 'QUEUE' ? 'bg-white/20 text-white' : 'bg-[var(--glass-border)] text-[var(--foreground)]'
+            }`}>
+              {requests.length}
+            </span>
+          </button>
 
-      {/* 4 KPI Stat Cards Row matching Reception Dashboard */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Card 1: Open Emergencies */}
-        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-          <div className="h-14 w-14 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/10">
-            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
-              {openRequests.length}
-            </div>
-            <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
-              Open Emergencies
-            </div>
-            <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
-              Awaiting triage
-            </div>
-          </div>
-        </div>
-
-        {/* Card 2: Active Cases */}
-        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-          <div className="h-14 w-14 rounded-full bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center shrink-0 shadow-lg shadow-hospital-blue/10">
-            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
-              {activeRequests.length}
-            </div>
-            <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
-              In Resus / Active
-            </div>
-            <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
-              Scans in progress
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: SLA Escalations */}
-        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-          <div className="h-14 w-14 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
-            <svg className="h-7 w-7 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-3xl font-black tracking-tight text-rose-500 rf-font-display leading-none flex items-center gap-2">
-              {escalatedRequests.length}
-              {escalatedRequests.length > 0 && (
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping inline-block" />
-              )}
-            </div>
-            <div className="text-sm font-bold text-rose-400 mt-1 truncate">
-              SLA Escalated
-            </div>
-            <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
-              Response breach alerts
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Total Completed */}
-        <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-          <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
-            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
-              {completedRequests.length}
-            </div>
-            <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
-              Total Completed
-            </div>
-            <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
-              Finished cases
-            </div>
-          </div>
+          <button
+            type="button"
+            id="er-tab-modality-availability"
+            onClick={() => setActiveMainTab('MODALITIES')}
+            className={`px-6 py-3 rounded-xl text-xs md:text-sm font-black uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer ${
+              activeMainTab === 'MODALITIES'
+                ? 'bg-gradient-to-r from-hospital-blue to-sky-500 text-white shadow-lg shadow-hospital-blue/30 scale-102'
+                : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
+            }`}
+          >
+            <span className="text-base">⚡</span>
+            <span>Modality & Scanner Availability</span>
+            <span className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+              activeMainTab === 'MODALITIES'
+                ? 'bg-white/20 text-white'
+                : availableStationsCount > 0 ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400'
+            }`}>
+              {availableStationsCount} Available
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* Main Interactive Trauma Triage Roster & Queue Table */}
-      <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-5">
-          <div>
-            <h3 className="text-lg font-bold text-[var(--foreground)] rf-font-display flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping" />
-              Live Trauma Triage Roster & Emergency Queue
-            </h3>
-            <p className="text-xs text-[var(--foreground)] opacity-60 mt-0.5">
-              Live monitoring, priority timers, and instant technologist dispatch actions
-            </p>
+      {activeMainTab === 'QUEUE' ? (
+        <>
+          {/* 4 KPI Stat Cards Row matching Reception Dashboard */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* Card 1: Open Emergencies */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0 shadow-lg shadow-sky-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {openRequests.length}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Open Emergencies
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Awaiting triage
+                </div>
+              </div>
+            </div>
+
+            {/* Card 2: Active Cases */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center shrink-0 shadow-lg shadow-hospital-blue/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {activeRequests.length}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  In Resus / Active
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Scans in progress
+                </div>
+              </div>
+            </div>
+
+            {/* Card 3: SLA Escalations */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-500 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
+                <svg className="h-7 w-7 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-rose-500 rf-font-display leading-none flex items-center gap-2">
+                  {escalatedRequests.length}
+                  {escalatedRequests.length > 0 && (
+                    <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping inline-block" />
+                  )}
+                </div>
+                <div className="text-sm font-bold text-rose-400 mt-1 truncate">
+                  SLA Escalated
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Response breach alerts
+                </div>
+              </div>
+            </div>
+
+            {/* Card 4: Total Completed */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
+                <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {completedRequests.length}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Total Completed
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Finished cases
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Search Input */}
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Search patient, bay, accession..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-rose-500 w-full sm:w-64 shadow-inner"
-            />
-            <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
-          </div>
-        </div>
+          {/* Main Interactive Trauma Triage Roster & Queue Table */}
+          <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-5">
+              <div>
+                <h3 className="text-lg font-bold text-[var(--foreground)] rf-font-display flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full bg-rose-500 animate-ping" />
+                  Live Trauma Triage Roster & Emergency Queue
+                </h3>
+                <p className="text-xs text-[var(--foreground)] opacity-60 mt-0.5">
+                  Live monitoring, priority timers, and instant technologist dispatch actions
+                </p>
+              </div>
 
-        {/* Live Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--glass-border)] text-[11px] uppercase tracking-wider text-[var(--foreground)] opacity-60">
-                <th className="px-4 py-3">Patient ID</th>
-                <th className="px-4 py-3">Accession #</th>
-                <th className="px-4 py-3">Patient Name</th>
-                <th className="px-4 py-3">Location / Bay</th>
-                <th className="px-4 py-3">Modality & Target</th>
-                <th className="px-4 py-3">Priority</th>
-                <th className="px-4 py-3">Elapsed & SLA</th>
-                <th className="px-4 py-3">Assigned Tech</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--glass-border)]">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={10} className="px-5 py-12 text-center text-xs opacity-60">
-                    Loading live emergency queue...
-                  </td>
-                </tr>
-              ) : filteredRequests.length === 0 ? (
-                <tr>
-                  <td colSpan={10} className="px-5 py-12 text-center text-xs opacity-50 italic">
-                    No emergency cases found matching the selected criteria.
-                  </td>
-                </tr>
-              ) : (
-                filteredRequests.map((req) => {
-                  const createdAtDate = new Date(req.createdAt);
-                  const elapsedSeconds = Math.max(0, Math.floor((new Date().getTime() - createdAtDate.getTime()) / 1000));
-                  const isCritical = req.priority === 'Critical';
-                  const isUnacknowledged = !req.isAcknowledged && req.status !== 'Completed' && req.status !== 'Closed' && req.status !== 'Cancelled';
-                  const elapsedMinutes = elapsedSeconds / 60;
-                  const isLevel1Warning = isCritical && isUnacknowledged && elapsedMinutes >= 2.5 && elapsedMinutes < 5.0;
-                  const isLevel3Escalation = (isCritical && isUnacknowledged && elapsedMinutes >= 5.0) || (req.status === 'Escalated');
-                  const isStandardEscalation = !isCritical && isUnacknowledged && elapsedMinutes >= 15.0;
+              {/* Search Input */}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search patient, bay, accession..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-rose-500 w-full sm:w-64 shadow-inner"
+                />
+                <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
 
-                  return (
-                    <tr
-                      key={req.id}
-                      className={`hover:bg-white/[0.02] transition-colors ${
-                        isLevel3Escalation || isStandardEscalation ? 'bg-rose-500/5' : isLevel1Warning ? 'bg-amber-500/5' : ''
-                      }`}
-                    >
-                      {/* Patient ID */}
-                      <td className="px-4 py-3.5 font-mono font-bold text-hospital-blue">
-                        {req.patientIdentifier || req.patientId}
-                      </td>
-
-                      {/* Accession */}
-                      <td className="px-4 py-3.5 font-mono text-xs font-bold text-sky-400">
-                        <span className="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/20">
-                          {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
-                        </span>
-                      </td>
-
-                      {/* Patient Name & Notes */}
-                      <td className="px-4 py-3.5 font-semibold text-[var(--foreground)]">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span>{req.patientName || 'Anonymous / Unregistered'}</span>
-                          {req.isVip && (
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1">
-                              <svg className="h-3 w-3 fill-amber-400" viewBox="0 0 20 20">
-                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                              </svg>
-                              VIP
-                            </span>
-                          )}
-                        </div>
-                        {req.notes && (
-                          <div className="text-[10px] text-[var(--foreground)] opacity-60 truncate max-w-[180px]" title={req.notes}>
-                            📝 {req.notes}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Location / Bay */}
-                      <td className="px-4 py-3.5 text-xs font-medium text-[var(--foreground)] opacity-90">
-                        {req.location}
-                      </td>
-
-                      {/* Modality & Target */}
-                      <td className="px-4 py-3.5 font-semibold text-xs">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span>{req.requestedModality || req.modality}</span>
-                          {((req.requestedModality || req.modality || '').toLowerCase().includes('portable')) && (
-                            <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center gap-0.5">
-                              <span>🛞</span> Portable
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[10px] text-[var(--foreground)] opacity-60">{req.requestType}</div>
-                      </td>
-
-                      {/* Priority */}
-                      <td className="px-4 py-3.5">
-                        {getPriorityBadge(req.priority)}
-                      </td>
-
-                      {/* Elapsed & SLA Warning */}
-                      <td className="px-4 py-3.5 font-mono text-xs">
-                        <div className="font-bold text-[var(--foreground)]">
-                          {Math.floor(elapsedSeconds / 60)}m {elapsedSeconds % 60}s
-                        </div>
-                        {isUnacknowledged && (
-                          <div className="text-[10px]">
-                            {isLevel3Escalation ? (
-                              <span className="text-rose-500 font-bold animate-pulse">🔴 SLA Breach</span>
-                            ) : isLevel1Warning ? (
-                              <span className="text-amber-500 font-bold animate-pulse">⚠️ SLA Warning</span>
-                            ) : (
-                              <span className="text-[var(--foreground)] opacity-50">
-                                ⏱️ {Math.max(0, (isCritical ? 300 : 900) - elapsedSeconds)}s left
-                              </span>
-                            )}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Assigned Tech */}
-                      <td className="px-4 py-3.5 text-xs">
-                        {req.assignment?.staff ? (
-                          <span className="text-hospital-blue font-bold">
-                            {req.assignment.staff.firstName} {req.assignment.staff.lastName}
-                          </span>
-                        ) : (
-                          <span className="text-[var(--foreground)] opacity-40 italic">Unassigned</span>
-                        )}
-                      </td>
-
-                      {/* Status */}
-                      <td className="px-4 py-3.5">
-                        {getStatusBadge(req.status)}
-                      </td>
-
-                      {/* Actions */}
-                      <td className="px-4 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                          {/* Acknowledge Action */}
-                          {isUnacknowledged && (
-                            <button
-                              type="button"
-                              onClick={() => handleAcknowledge(req.id)}
-                              className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider rounded-lg bg-hospital-blue hover:bg-blue-600 text-white transition-all shadow-md cursor-pointer"
-                            >
-                              Acknowledge
-                            </button>
-                          )}
-
-                          {/* Complete scan Action */}
-                          {(req.status === 'Accepted' || req.status === 'In Progress' || req.status === 'Processing') && (
-                            <button
-                              type="button"
-                              onClick={() => handleComplete(req.id)}
-                              className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md cursor-pointer"
-                            >
-                              Complete
-                            </button>
-                          )}
-
-                          {/* Archive / Close Action */}
-                          {isSupervisorOrAdmin && req.status === 'Completed' && (
-                            <button
-                              type="button"
-                              onClick={() => handleClose(req.id)}
-                              className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-lg border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 transition-all cursor-pointer"
-                            >
-                              Close
-                            </button>
-                          )}
-
-                          {/* Cancel Action */}
-                          {isSupervisorOrAdmin && 
-                            ['Created', 'Pending', 'Assigned', 'Sent', 'Accepted', 'In Progress', 'Processing', 'Escalated'].includes(req.status) && (
-                            <button
-                              type="button"
-                              onClick={() => handleCancel(req.id)}
-                              className="px-2 py-1 text-[11px] font-bold uppercase rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
-                            >
-                              Cancel
-                            </button>
-                          )}
-                        </div>
+            {/* Live Table */}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead>
+                  <tr className="border-b border-[var(--glass-border)] text-[11px] uppercase tracking-wider text-[var(--foreground)] opacity-60">
+                    <th className="px-4 py-3">Patient ID</th>
+                    <th className="px-4 py-3">Accession #</th>
+                    <th className="px-4 py-3">Patient Name</th>
+                    <th className="px-4 py-3">Location / Bay</th>
+                    <th className="px-4 py-3">Modality & Target</th>
+                    <th className="px-4 py-3">Priority</th>
+                    <th className="px-4 py-3">Elapsed & SLA</th>
+                    <th className="px-4 py-3">Assigned Tech</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--glass-border)]">
+                  {isLoading ? (
+                    <tr>
+                      <td colSpan={10} className="px-5 py-12 text-center text-xs opacity-60">
+                        Loading live emergency queue...
                       </td>
                     </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  ) : filteredRequests.length === 0 ? (
+                    <tr>
+                      <td colSpan={10} className="px-5 py-12 text-center text-xs opacity-50 italic">
+                        No emergency cases found matching the selected criteria.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRequests.map((req) => {
+                      const elapsedMinutes = Math.floor((Date.now() - new Date(req.createdAt).getTime()) / 60000);
+                      const elapsedSeconds = Math.floor(((Date.now() - new Date(req.createdAt).getTime()) % 60000) / 1000);
+                      const isUnacknowledged = !req.isAcknowledged && req.status !== 'Completed' && req.status !== 'Closed' && req.status !== 'Cancelled';
+                      
+                      // Critical SLA escalations (Section 10)
+                      const isLevel1Warning = req.priority === 'Critical' && isUnacknowledged && elapsedMinutes >= 2.5 && elapsedMinutes < 5.0;
+                      const isLevel3Escalation = req.priority === 'Critical' && isUnacknowledged && elapsedMinutes >= 5.0;
+                      const isStandardEscalation = req.priority !== 'Critical' && isUnacknowledged && elapsedMinutes >= 15.0;
 
-      {/* Response SLA Guidelines Footer */}
-      <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-        <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-3">
-          Emergency Response Protocol & SLA Thresholds
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
-          <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-            <span className="text-[var(--foreground)] opacity-70">Critical Level 1 Warning:</span>
-            <span className="text-amber-400 font-bold">2.5 Minutes</span>
+                      return (
+                        <tr
+                          key={req.id}
+                          className={`hover:bg-white/[0.02] transition-colors ${
+                            isLevel3Escalation || isStandardEscalation ? 'bg-rose-500/5' : isLevel1Warning ? 'bg-amber-500/5' : ''
+                          }`}
+                        >
+                          {/* Patient ID */}
+                          <td className="px-4 py-3.5 font-mono font-bold text-hospital-blue">
+                            {req.patientIdentifier || req.patientId}
+                          </td>
+
+                          {/* Accession */}
+                          <td className="px-4 py-3.5 font-mono text-xs font-bold text-sky-400">
+                            <span className="px-2 py-0.5 rounded-lg bg-sky-500/10 border border-sky-500/20">
+                              {req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}
+                            </span>
+                          </td>
+
+                          {/* Patient Name & Notes */}
+                          <td className="px-4 py-3.5 font-semibold text-[var(--foreground)]">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{req.patientName || 'Anonymous / Unregistered'}</span>
+                              {req.isVip && (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center gap-1">
+                                  <svg className="h-3 w-3 fill-amber-400" viewBox="0 0 20 20">
+                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                  </svg>
+                                  VIP
+                                </span>
+                              )}
+                            </div>
+                            {req.notes && (
+                              <div className="text-[10px] text-[var(--foreground)] opacity-60 truncate max-w-[180px]" title={req.notes}>
+                                📝 {req.notes}
+                              </div>
+                            )}
+                          </td>
+
+                          {/* Location / Bay */}
+                          <td className="px-4 py-3.5 text-xs font-medium text-[var(--foreground)] opacity-90">
+                            {req.location}
+                          </td>
+
+                          {/* Modality & Target */}
+                          <td className="px-4 py-3.5 font-semibold text-xs">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span>{req.requestedModality || req.modality}</span>
+                              {((req.requestedModality || req.modality || '').toLowerCase().includes('portable')) && (
+                                <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center gap-0.5">
+                                  <span>🛞</span> Portable
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-[var(--foreground)] opacity-60">{req.requestType}</div>
+                          </td>
+
+                          {/* Priority */}
+                          <td className="px-4 py-3.5">
+                            {getPriorityBadge(req.priority)}
+                          </td>
+
+                          {/* Elapsed & SLA Warnings */}
+                          <td className="px-4 py-3.5 font-mono text-xs">
+                            <div className="flex items-center gap-2">
+                              <span className="font-bold">
+                                {elapsedMinutes}m {elapsedSeconds}s
+                              </span>
+                              {isLevel3Escalation && (
+                                <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse">
+                                  L3 BREACH
+                                </span>
+                              )}
+                              {isLevel1Warning && (
+                                <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                                  L1 WARN
+                                </span>
+                              )}
+                              {isStandardEscalation && (
+                                <span className="px-2 py-0.5 rounded text-[9px] font-black uppercase bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                                  ESCALATED
+                                </span>
+                              )}
+                            </div>
+                          </td>
+
+                          {/* Assigned Technologist */}
+                          <td className="px-4 py-3.5 text-xs font-semibold">
+                            {req.assignment?.staff ? (
+                              <div className="flex items-center gap-1.5 text-emerald-400">
+                                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                                <span>{req.assignment.staff.firstName} {req.assignment.staff.lastName}</span>
+                              </div>
+                            ) : (
+                              <span className="text-[var(--foreground)] opacity-40 italic">Unassigned / Auto-Routing</span>
+                            )}
+                          </td>
+
+                          {/* Status */}
+                          <td className="px-4 py-3.5">
+                            {getStatusBadge(req.status)}
+                          </td>
+
+                          {/* Actions */}
+                          <td className="px-4 py-3.5 text-right">
+                            <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                              {/* Acknowledge Action */}
+                              {isUnacknowledged && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleAcknowledge(req.id)}
+                                  className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider rounded-lg bg-hospital-blue hover:bg-blue-600 text-white transition-all shadow-md cursor-pointer"
+                                >
+                                  Acknowledge
+                                </button>
+                              )}
+
+                              {/* Complete scan Action */}
+                              {(req.status === 'Accepted' || req.status === 'In Progress' || req.status === 'Processing') && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleComplete(req.id)}
+                                  className="px-2.5 py-1 text-[11px] font-black uppercase tracking-wider rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition-all shadow-md cursor-pointer"
+                                >
+                                  Complete
+                                </button>
+                              )}
+
+                              {/* Archive / Close Action */}
+                              {isSupervisorOrAdmin && req.status === 'Completed' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleClose(req.id)}
+                                  className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-lg border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 transition-all cursor-pointer"
+                                >
+                                  Close
+                                </button>
+                              )}
+
+                              {/* Cancel Action */}
+                              {isSupervisorOrAdmin && 
+                                ['Created', 'Pending', 'Assigned', 'Sent', 'Accepted', 'In Progress', 'Processing', 'Escalated'].includes(req.status) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancel(req.id)}
+                                  className="px-2 py-1 text-[11px] font-bold uppercase rounded-lg border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition-all cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-          <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-            <span className="text-[var(--foreground)] opacity-70">Critical Level 3 Escalation:</span>
-            <span className="text-rose-500 font-black">5.0 Minutes</span>
+
+          {/* Response SLA Guidelines Footer */}
+          <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-3">
+              Emergency Response Protocol & SLA Thresholds
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">Critical Level 1 Warning:</span>
+                <span className="text-amber-400 font-bold">2.5 Minutes</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">Critical Level 3 Escalation:</span>
+                <span className="text-rose-500 font-black">5.0 Minutes</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">Standard Urgency Escalation:</span>
+                <span className="text-rose-400 font-bold">15.0 Minutes</span>
+              </div>
+            </div>
+            <p className="text-[11px] text-[var(--foreground)] opacity-60 mt-3">
+              If a Critical Trauma request is not acknowledged within 2.5 minutes, Level 1 warning fires. At 5.0 minutes, the case automatically escalates with visual SLA breach indicators.
+            </p>
           </div>
-          <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-            <span className="text-[var(--foreground)] opacity-70">Standard Urgency Escalation:</span>
-            <span className="text-rose-400 font-bold">15.0 Minutes</span>
+        </>
+      ) : (
+        /* Modality & Scanner Availability View */
+        <div className="space-y-8 animate-fade-in">
+          {/* 4 KPI Stat Cards for Modalities */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {/* KPI 1: Total Units */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center shrink-0 shadow-lg shadow-hospital-blue/10">
+                <span className="text-2xl">🏥</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {MODALITY_STATIONS.length}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Diagnostic Units
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  ED suites & mobile units
+                </div>
+              </div>
+            </div>
+
+            {/* KPI 2: Available Now */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-emerald-500/40 shadow-xl shadow-emerald-500/5 relative overflow-hidden bg-emerald-500/[0.03]">
+              <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
+                <span className="text-2xl">🟢</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-emerald-400 rf-font-display leading-none">
+                  {availableStationsCount}
+                </div>
+                <div className="text-sm font-bold text-emerald-300 mt-1 truncate">
+                  Available Now
+                </div>
+                <div className="text-xs text-emerald-400/70 mt-0.5 font-medium">
+                  Ready to take patient
+                </div>
+              </div>
+            </div>
+
+            {/* KPI 3: Busy / In Scan */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-amber-500/40 shadow-xl shadow-amber-500/5 relative overflow-hidden bg-amber-500/[0.03]">
+              <div className="h-14 w-14 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
+                <span className="text-2xl">🟡</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-amber-400 rf-font-display leading-none flex items-center gap-2">
+                  {busyStationsCount}
+                  {busyStationsCount > 0 && <span className="h-2.5 w-2.5 rounded-full bg-amber-400 animate-ping" />}
+                </div>
+                <div className="text-sm font-bold text-amber-300 mt-1 truncate">
+                  Busy / In Scan
+                </div>
+                <div className="text-xs text-amber-400/70 mt-0.5 font-medium">
+                  Active patient imaging
+                </div>
+              </div>
+            </div>
+
+            {/* KPI 4: Pending Backlog Queue */}
+            <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+              <div className="h-14 w-14 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
+                <span className="text-2xl">⏱️</span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
+                  {pendingRequests.length}
+                </div>
+                <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
+                  Queued Requests
+                </div>
+                <div className="text-xs text-[var(--foreground)] opacity-50 mt-0.5 font-medium">
+                  Awaiting scan slot
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Modality Toolbar: Filter Pills & Search */}
+          <div className="clay-card p-5 rounded-2xl border border-[var(--glass-border)] shadow-xl space-y-4">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              {/* Category Filter Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: 'ALL', label: 'All Units (8)' },
+                    { id: 'AVAILABLE', label: `Available (${availableStationsCount})` },
+                    { id: 'BUSY', label: `Busy (${busyStationsCount})` },
+                    { id: 'CT', label: 'CT Scanners' },
+                    { id: 'X-RAY', label: 'X-Ray & Mobile' },
+                    { id: 'ULTRASOUND', label: 'Ultrasound' },
+                    { id: 'MRI', label: 'MRI & C-Arm' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setModalityFilter(tab.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
+                      modalityFilter === tab.id
+                        ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/25 scale-105'
+                        : 'bg-[var(--background)]/60 text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-[var(--background)] border border-[var(--glass-border)]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Search Bar */}
+              <div className="relative">
+                <input
+                  type="text"
+                  placeholder="Search scanner, room, or patient..."
+                  value={modalitySearchQuery}
+                  onChange={(e) => setModalitySearchQuery(e.target.value)}
+                  className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue w-full lg:w-72 shadow-inner"
+                />
+                <svg className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Modality Scanner Stations Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {filteredModalityStations.map((station) => {
+              const status = stationStatusMap[station.id];
+              const isBusy = Boolean(status?.isBusy);
+              const activeCase = status?.activeCase;
+
+              let elapsedMinutes = 0;
+              let elapsedSeconds = 0;
+              let progress = 0;
+              let remainingMinutes = station.typicalDurationMinutes;
+
+              if (activeCase) {
+                const diffMs = Date.now() - new Date(activeCase.createdAt).getTime();
+                elapsedMinutes = Math.floor(diffMs / 60000);
+                elapsedSeconds = Math.floor((diffMs % 60000) / 1000);
+                progress = Math.min(100, Math.round((elapsedMinutes / station.typicalDurationMinutes) * 100));
+                remainingMinutes = Math.max(1, station.typicalDurationMinutes - elapsedMinutes);
+              }
+
+              return (
+                <div
+                  key={station.id}
+                  className={`clay-card p-6 rounded-2xl border transition-all duration-300 hover:scale-[1.015] shadow-xl relative overflow-hidden flex flex-col justify-between ${
+                    isBusy
+                      ? 'border-amber-500/40 bg-gradient-to-b from-amber-500/[0.04] to-transparent'
+                      : 'border-emerald-500/40 bg-gradient-to-b from-emerald-500/[0.04] to-transparent'
+                  }`}
+                >
+                  {/* Top Status Header */}
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`h-12 w-12 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-lg ${
+                            isBusy
+                              ? 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
+                              : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
+                          }`}
+                        >
+                          {station.icon}
+                        </div>
+                        <div className="text-left">
+                          <h4 className="text-sm font-black text-[var(--foreground)] tracking-tight leading-snug">
+                            {station.name}
+                          </h4>
+                          <span className="text-[11px] text-[var(--foreground)] opacity-60 font-mono block mt-0.5">
+                            {station.category}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Status Pill Badge */}
+                      {isBusy ? (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 shrink-0 shadow-sm">
+                          <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
+                          BUSY
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shrink-0 shadow-sm">
+                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                          AVAILABLE
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Location / Room Tag */}
+                    <div className="flex items-center gap-1.5 text-xs text-[var(--foreground)] opacity-80">
+                      <span>📍</span>
+                      <span className="font-semibold">{station.room}</span>
+                    </div>
+
+                    {/* Active State / Content Inset */}
+                    {isBusy && activeCase ? (
+                      <div className="p-3.5 rounded-xl bg-[var(--background)]/80 border border-amber-500/20 space-y-2.5 shadow-inner text-left">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-black font-mono text-hospital-blue">
+                            {activeCase.patientIdentifier || activeCase.patientId}
+                          </span>
+                          <span className="text-[10px] font-mono text-sky-400 font-bold px-1.5 py-0.5 rounded bg-sky-500/10">
+                            {activeCase.accessionNumber || 'ACC-LIVE'}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="text-xs font-bold text-[var(--foreground)] truncate">
+                            {activeCase.patientName || 'Anonymous Emergency Patient'}
+                          </div>
+                          <div className="text-[11px] text-[var(--foreground)] opacity-70 truncate mt-0.5">
+                            {activeCase.requestType}
+                          </div>
+                        </div>
+
+                        {/* Assigned Technologist */}
+                        <div className="text-[11px] flex items-center gap-1.5 text-[var(--foreground)] opacity-90 font-medium">
+                          <span className="text-emerald-400">👤</span>
+                          <span>
+                            {activeCase.assignment?.staff
+                              ? `${activeCase.assignment.staff.firstName} ${activeCase.assignment.staff.lastName}`
+                              : 'Assigned Technologist'}
+                          </span>
+                        </div>
+
+                        {/* Progress Bar & Timers */}
+                        <div className="space-y-1 pt-1 border-t border-[var(--glass-border)]">
+                          <div className="w-full bg-slate-700/40 h-1.5 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-1000"
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-[10px] font-mono text-[var(--foreground)] opacity-70">
+                            <span>⏱️ {elapsedMinutes}m {elapsedSeconds}s elapsed</span>
+                            <span className="text-amber-400 font-bold">~{remainingMinutes}m left</span>
+                          </div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20 space-y-2 text-left">
+                        <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                          <span>✓</span>
+                          <span>Ready for Immediate Intake</span>
+                        </div>
+                        <p className="text-[11px] text-[var(--foreground)] opacity-70 leading-relaxed">
+                          Scanner is idle, prepped, and staff is available. Zero wait time for emergency trauma cases.
+                        </p>
+                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-emerald-500/20 text-emerald-400/90 font-semibold">
+                          <span>Est. Wait:</span>
+                          <span className="text-emerald-300 font-black">0 Mins (STAT)</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Bottom Action Footer */}
+                  <div className="pt-4 mt-4 border-t border-[var(--glass-border)] space-y-2">
+                    <div className="flex items-center justify-between text-[11px] text-[var(--foreground)] opacity-70">
+                      <span>Waiting in Queue:</span>
+                      <span className="font-mono font-bold text-rose-400">
+                        {status?.waitingQueueCount || 0} Cases
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleQuickIntakeForModality(station.code)}
+                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md active:scale-95 ${
+                        isBusy
+                          ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40'
+                          : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white shadow-emerald-600/25'
+                      }`}
+                    >
+                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+                      </svg>
+                      <span>{isBusy ? 'Queue Patient for Slot' : 'Dispatch to this Modality'}</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Modality Operational Protocol Guidelines Box */}
+          <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
+            <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-3">
+              ED Modality Turnaround Times & Emergency Routing Protocol
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono text-xs">
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">CT Trauma STAT:</span>
+                <span className="text-hospital-blue font-bold">~15 Mins</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">Bedside Portable X-Ray:</span>
+                <span className="text-amber-400 font-bold">~12 Mins</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">FAST Bedside US:</span>
+                <span className="text-emerald-400 font-bold">~10 Mins</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
+                <span className="text-[var(--foreground)] opacity-70">Emergency MRI 3.0T:</span>
+                <span className="text-sky-400 font-bold">~35 Mins</span>
+              </div>
+            </div>
+            <p className="text-[11px] text-[var(--foreground)] opacity-60 mt-3">
+              Available modalities indicate idle scanners with on-duty technologist coverage. Dispatched emergency requests are immediately routed to the highest-priority radiographer on shift.
+            </p>
           </div>
         </div>
-        <p className="text-[11px] text-[var(--foreground)] opacity-60 mt-3">
-          If a Critical Trauma request is not acknowledged within 2.5 minutes, Level 1 warning fires. At 5.0 minutes, the case automatically escalates with visual SLA breach indicators.
-        </p>
-      </div>
+      )}
     </div>
   );
 }
