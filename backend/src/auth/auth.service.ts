@@ -395,7 +395,7 @@ export class AuthService {
 
     const accessToken = await this.jwtService.signAsync(payload, {
       secret: this.jwtSecret,
-      expiresIn: '1h',
+      expiresIn: '24h',
     });
 
     const refreshToken = await this.jwtService.signAsync(

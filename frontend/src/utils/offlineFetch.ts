@@ -63,7 +63,47 @@ export async function customFetch(
 
   // Otherwise, proceed with the normal fetch request
   try {
-    return await fetch(url, options);
+    let res = await fetch(url, options);
+
+    // Auto token refresh on 401 Unauthorized
+    if (res.status === 401 && typeof window !== 'undefined' && !url.includes('/auth/refresh') && !url.includes('/auth/login')) {
+      const refreshToken = localStorage.getItem('refresh_token') || sessionStorage.getItem('refresh_token');
+      if (refreshToken) {
+        try {
+          const apiBase = url.includes('/api/v1') ? url.substring(0, url.indexOf('/api/v1') + 7) : 'http://localhost:3001/api/v1';
+          const refreshRes = await fetch(`${apiBase}/auth/refresh`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refreshToken }),
+          });
+
+          if (refreshRes.ok) {
+            const refreshData = await refreshRes.json();
+            const newAccess = refreshData.data?.accessToken || refreshData.accessToken;
+            const newRefresh = refreshData.data?.refreshToken || refreshData.refreshToken;
+
+            if (newAccess) {
+              if (localStorage.getItem('access_token') || localStorage.getItem('refresh_token')) {
+                localStorage.setItem('access_token', newAccess);
+                if (newRefresh) localStorage.setItem('refresh_token', newRefresh);
+              } else {
+                sessionStorage.setItem('access_token', newAccess);
+                if (newRefresh) sessionStorage.setItem('refresh_token', newRefresh);
+              }
+
+              // Retry original request with renewed access token
+              const retryHeaders = new Headers(options.headers || {});
+              retryHeaders.set('Authorization', `Bearer ${newAccess}`);
+              res = await fetch(url, { ...options, headers: retryHeaders });
+            }
+          }
+        } catch {
+          // Token refresh failure, return original 401
+        }
+      }
+    }
+
+    return res;
   } catch (err) {
     // Capture silent network drops where navigator.onLine is true but fetch fails
     if (['POST', 'PUT', 'DELETE'].includes(method.toUpperCase())) {

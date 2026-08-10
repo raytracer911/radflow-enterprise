@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuthStore } from '@/store/authStore';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
+import { customFetch } from '@/utils/offlineFetch';
 import { notify, confirmDialog } from '@/utils/dialog';
 
 interface Department {
@@ -107,11 +108,14 @@ export default function LeaveModule() {
       setError(null);
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      const res = await fetch(`${baseUrl}/leave?limit=200`, {
+      const res = await customFetch(`${baseUrl}/leave?limit=200`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
-      if (!res.ok) throw new Error('Failed to fetch leave requests');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || errData.message || 'Failed to fetch leave requests');
+      }
       const result = await res.json();
       const data = result.data || result;
       setRequests(Array.isArray(data) ? data : []);
@@ -130,10 +134,13 @@ export default function LeaveModule() {
       const start = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1).toISOString().split('T')[0];
       const end = new Date(currentDate.getFullYear(), currentDate.getMonth() + 2, 0).toISOString().split('T')[0];
       
-      const res = await fetch(`${baseUrl}/leave/calendar?startDate=${start}&endDate=${end}`, {
+      const res = await customFetch(`${baseUrl}/leave/calendar?startDate=${start}&endDate=${end}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-      if (!res.ok) throw new Error('Failed to fetch leave calendar');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || errData.message || 'Failed to fetch leave calendar');
+      }
       const raw = await res.json();
       const data = raw.data || raw;
       setCalendarLeaves(Array.isArray(data) ? data : []);
@@ -147,7 +154,7 @@ export default function LeaveModule() {
     try {
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      const res = await fetch(`${baseUrl}/staff?limit=100`, {
+      const res = await customFetch(`${baseUrl}/staff?limit=100`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       if (res.ok) {
@@ -215,14 +222,17 @@ export default function LeaveModule() {
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
 
-      const res = await fetch(`${baseUrl}/leave`, {
+      const userStaffId = (user as any)?.staffId || (user as any)?.staff?.id;
+      const targetStaffId = selectedStaffId || userStaffId || undefined;
+
+      const res = await customFetch(`${baseUrl}/leave`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          staffId: selectedStaffId || undefined,
+          staffId: targetStaffId,
           startDate,
           endDate,
           reason,
@@ -231,8 +241,9 @@ export default function LeaveModule() {
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.message || 'Failed to submit leave request');
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData.error?.message || errData.message || 'Failed to submit leave request';
+        throw new Error(msg);
       }
 
       notify(`Leave request submitted successfully (${days} days)!`, 'success');
@@ -264,14 +275,15 @@ export default function LeaveModule() {
       setLoading(true);
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      const res = await fetch(`${baseUrl}/leave/${req.id}/review`, {
+      const res = await customFetch(`${baseUrl}/leave/${req.id}/review`, {
         method: 'PATCH',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.message || 'Failed to move leave to review');
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData.error?.message || errData.message || 'Failed to move leave to review';
+        throw new Error(msg);
       }
 
       notify(`Leave request for ${staffName} is now Pending Review.`, 'success');
@@ -299,14 +311,15 @@ export default function LeaveModule() {
       setLoading(true);
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      const res = await fetch(`${baseUrl}/leave/${req.id}/approve`, {
+      const res = await customFetch(`${baseUrl}/leave/${req.id}/approve`, {
         method: 'PATCH',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.message || 'Failed to approve leave request');
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData.error?.message || errData.message || 'Failed to approve leave request';
+        throw new Error(msg);
       }
 
       notify(`Leave request for ${staffName} successfully APPROVED!`, 'success');
@@ -337,7 +350,7 @@ export default function LeaveModule() {
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
 
-      const res = await fetch(`${baseUrl}/leave/${rejectingRequest.id}/reject`, {
+      const res = await customFetch(`${baseUrl}/leave/${rejectingRequest.id}/reject`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -349,8 +362,9 @@ export default function LeaveModule() {
       });
 
       if (!res.ok) {
-        const errData = await res.json();
-        throw new Error(errData.message || 'Failed to reject leave request');
+        const errData = await res.json().catch(() => ({}));
+        const msg = errData.error?.message || errData.message || 'Failed to reject leave request';
+        throw new Error(msg);
       }
 
       notify(`Leave request for ${staffName} has been REJECTED with logged note.`, 'info');
