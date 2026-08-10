@@ -330,10 +330,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
               return (
                 <div
                   key={notif.id}
-                  onClick={() => isUnread && !assignmentId && markAsRead(notif.id)}
-                  className={`p-4 rounded-2xl border backdrop-blur-xl transition-all duration-200 relative overflow-hidden group ${
-                    isUnread && !assignmentId ? 'cursor-pointer' : ''
-                  } ${cardStyle}`}
+                  className={`p-4 rounded-2xl border backdrop-blur-xl transition-all duration-200 relative overflow-hidden group ${cardStyle}`}
                 >
                   {/* Flashing visual banner for escalated items */}
                   {isEscalated && isUnread && (
@@ -417,14 +414,25 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
                     </div>
                   )}
 
-                  {isUnread && !assignmentId && (
-                    <div className="mt-2.5 flex justify-end">
-                      <span className="text-[10px] text-sky-400 font-bold group-hover:underline flex items-center gap-1">
-                        <span>Mark read</span>
-                        <span>→</span>
-                      </span>
-                    </div>
-                  )}
+                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between">
+                    <span className="text-[10px] text-slate-400 font-medium">
+                      {isUnread ? 'Status: Unread' : 'Status: Read'}
+                    </span>
+                    {isUnread && !assignmentId ? (
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          markAsRead(notif.id);
+                        }}
+                        className="px-2.5 py-1 text-[10px] bg-white/10 hover:bg-white/20 text-sky-300 hover:text-white font-bold rounded-lg border border-white/10 transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                      >
+                        <span>Mark as Read</span>
+                        <span>✓</span>
+                      </button>
+                    ) : (
+                      <span className="text-[10px] text-emerald-400 font-bold">✓ Read</span>
+                    )}
+                  </div>
                 </div>
               );
             })

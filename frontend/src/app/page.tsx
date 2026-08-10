@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { EmergencyBoardContent } from '@/components/EmergencyBoardContent';
+import { RadiographerDashboardContent } from '@/components/RadiographerDashboardContent';
 
 export default function Home() {
   const router = useRouter();
@@ -90,6 +91,19 @@ export default function Home() {
     return low === 'er user' || low.includes('emergency') || low === 'er' || low.includes('trauma');
   }) || (typeof user?.role === 'string' && (user.role.toLowerCase() === 'er user' || user.role.toLowerCase().includes('emergency') || user.role.toLowerCase() === 'er')) ||
   Boolean(user?.username?.toLowerCase().includes('er_user'));
+
+  const isSupervisorOrAdmin = roleList.some((r: string) => {
+    const low = r.toLowerCase();
+    return low.includes('admin') || low.includes('supervisor');
+  });
+
+  const isRadiographerOrStaff = !isSupervisorOrAdmin && !isReception && !isER && (
+    roleList.some((r: string) => {
+      const low = r.toLowerCase();
+      return low.includes('staff') || low.includes('radiograph') || low.includes('technologist') || low.includes('rt') || low.includes('technician');
+    }) ||
+    Boolean(user?.username?.toLowerCase().includes('radiographer') || user?.username?.toLowerCase().includes('staff') || user?.username?.toLowerCase().includes('sarah') || user?.username?.toLowerCase().includes('tech'))
+  );
 
   useEffect(() => {
     if (!isReception || !accessToken) return;
@@ -840,6 +854,15 @@ export default function Home() {
     return (
       <AuthenticatedLayout>
         <EmergencyBoardContent />
+      </AuthenticatedLayout>
+    );
+  }
+
+  // If Radiographer / Staff user, render dedicated Radiographer Operations Console directly on home page
+  if (isRadiographerOrStaff) {
+    return (
+      <AuthenticatedLayout>
+        <RadiographerDashboardContent />
       </AuthenticatedLayout>
     );
   }

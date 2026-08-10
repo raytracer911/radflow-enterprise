@@ -1,4 +1,5 @@
 import { SystemNotification } from '../../domain/models/notification';
+import { customFetch } from '@/utils/offlineFetch';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -9,7 +10,7 @@ export const notificationRepository = {
     }
 
     try {
-      const response = await fetch(`${API_URL}/notifications`, {
+      const response = await customFetch(`${API_URL}/notifications`, {
         headers: {
           'Authorization': `Bearer ${accessToken}`,
           'Content-Type': 'application/json',
@@ -46,7 +47,7 @@ export const notificationRepository = {
       // Convert backend structure to SystemNotification
       return rawList.map((n: any) => {
         const isRead = ['Viewed', 'Acknowledged', 'Read'].includes(n.status) || !!n.readAt;
-        
+
         let type: 'info' | 'success' | 'warning' | 'error' = 'info';
         if (
           n.status === 'Escalated' ||
@@ -83,7 +84,7 @@ export const notificationRepository = {
 
   markAsRead: async (accessToken: string | null, id: string): Promise<void> => {
     try {
-      const response = await fetch(`${API_URL}/notifications/${id}/mark-read`, {
+      const response = await customFetch(`${API_URL}/notifications/${id}/mark-read`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`,
@@ -103,7 +104,7 @@ export const notificationRepository = {
     await Promise.all(
       unreadIds.map(async (id) => {
         try {
-          const response = await fetch(`${API_URL}/notifications/${id}/mark-read`, {
+          const response = await customFetch(`${API_URL}/notifications/${id}/mark-read`, {
             method: 'POST',
             headers: {
               'Authorization': `Bearer ${accessToken}`,
@@ -126,7 +127,7 @@ export const notificationRepository = {
     platform: string,
     deviceName: string
   ): Promise<void> => {
-    const response = await fetch(`${API_URL}/devices/register`, {
+    const response = await customFetch(`${API_URL}/devices/register`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
@@ -141,7 +142,7 @@ export const notificationRepository = {
   },
 
   triggerTestAlert: async (accessToken: string | null): Promise<void> => {
-    const response = await fetch(`${API_URL}/notifications/test`, {
+    const response = await customFetch(`${API_URL}/notifications/test`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
@@ -161,7 +162,7 @@ export const notificationRepository = {
     action: 'Accept' | 'Reject',
     reason?: string
   ): Promise<void> => {
-    const response = await fetch(`${API_URL}/notifications/${id}/acknowledge`, {
+    const response = await customFetch(`${API_URL}/notifications/${id}/acknowledge`, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${accessToken}`,
