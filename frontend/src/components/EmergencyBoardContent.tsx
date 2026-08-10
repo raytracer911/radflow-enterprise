@@ -43,97 +43,43 @@ interface EmergencyRequest {
   assignment?: Assignment | null;
 }
 
-export interface ModalityStation {
+/** A diagnostic unit as registered in the Equipment section (shared, live). */
+export interface DiagnosticUnit {
   id: string;
   name: string;
-  code: 'CT' | 'X-RAY' | 'ULTRASOUND' | 'MRI' | 'PORTABLE_XRAY' | 'PORTABLE_US' | 'CARM';
-  category: string;
-  room: string;
-  icon: string;
-  typicalDurationMinutes: number;
+  modality: string;
+  status: string; // Operational | In Use | Maintenance | Calibrating | Offline
 }
 
-export const MODALITY_STATIONS: ModalityStation[] = [
-  {
-    id: 'MOD-CT-01',
-    name: 'CT Scanner 1 (Trauma STAT)',
-    code: 'CT',
-    category: 'Computed Tomography',
-    room: 'ED Trauma Bay CT Suite',
-    icon: '☢️',
-    typicalDurationMinutes: 15,
-  },
-  {
-    id: 'MOD-CT-02',
-    name: 'CT Scanner 2 (Dual Energy)',
-    code: 'CT',
-    category: 'Computed Tomography',
-    room: 'Main Radiology CT-2',
-    icon: '☢️',
-    typicalDurationMinutes: 20,
-  },
-  {
-    id: 'MOD-XR-01',
-    name: 'Static X-Ray Suite 1',
-    code: 'X-RAY',
-    category: 'Digital Radiography',
-    room: 'ED Diagnostic Bay XR-1',
-    icon: '🦴',
-    typicalDurationMinutes: 10,
-  },
-  {
-    id: 'MOD-XR-PORT-01',
-    name: 'Mobile Portable X-Ray 1',
-    code: 'PORTABLE_XRAY',
-    category: 'Bedside Mobile DR',
-    room: 'ED Ward / Bedside Unit',
-    icon: '🛞',
-    typicalDurationMinutes: 12,
-  },
-  {
-    id: 'MOD-US-01',
-    name: 'Trauma Ultrasound Suite',
-    code: 'ULTRASOUND',
-    category: 'Ultrasound / Doppler',
-    room: 'ED US Suite 1',
-    icon: '📡',
-    typicalDurationMinutes: 15,
-  },
-  {
-    id: 'MOD-US-PORT-01',
-    name: 'Mobile Bedside US (POCUS)',
-    code: 'PORTABLE_US',
-    category: 'Point-of-Care FAST US',
-    room: 'ED Resus Bay Mobile',
-    icon: '🛞',
-    typicalDurationMinutes: 10,
-  },
-  {
-    id: 'MOD-MRI-01',
-    name: 'MRI 3.0T Scanner Suite',
-    code: 'MRI',
-    category: 'Magnetic Resonance',
-    room: 'Radiology MRI Suite 1',
-    icon: '🧲',
-    typicalDurationMinutes: 35,
-  },
-  {
-    id: 'MOD-CARM-01',
-    name: 'Emergency C-Arm Fluoroscopy',
-    code: 'CARM',
-    category: 'Fluoroscopy / Surgical',
-    room: 'ED Trauma OR Suite 3',
-    icon: '🔬',
-    typicalDurationMinutes: 25,
-  },
-];
+type AvailabilityTone = 'available' | 'inuse' | 'down';
+
+/** Maps an equipment status to a display label + colour tone. */
+export function unitAvailability(status: string | undefined): { label: string; tone: AvailabilityTone } {
+  switch ((status || '').toLowerCase()) {
+    case 'operational':
+      return { label: 'Available', tone: 'available' };
+    case 'in use':
+      return { label: 'In Use', tone: 'inuse' };
+    case 'maintenance':
+      return { label: 'Maintenance', tone: 'down' };
+    case 'calibrating':
+      return { label: 'Calibrating', tone: 'down' };
+    case 'offline':
+      return { label: 'Offline', tone: 'down' };
+    default:
+      return { label: status || 'Unknown', tone: 'down' };
+  }
+}
 
 export function EmergencyBoardContent() {
   const { user } = useAuthStore();
   const [requests, setRequests] = useState<EmergencyRequest[]>([]);
+  // Diagnostic units come from the shared Equipment inventory, so every login
+  // sees the same machines and the same live availability.
+  const [equipmentUnits, setEquipmentUnits] = useState<DiagnosticUnit[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeMainTab, setActiveMainTab] = useState<'QUEUE' | 'MODALITIES'>('QUEUE');
-  const [modalityFilter, setModalityFilter] = useState<'ALL' | 'AVAILABLE' | 'BUSY' | 'CT' | 'X-RAY' | 'ULTRASOUND' | 'MRI'>('ALL');
+  const [modalityFilter, setModalityFilter] = useState<'ALL' | 'AVAILABLE' | 'IN_USE' | 'DOWN'>('ALL');
   const [modalitySearchQuery, setModalitySearchQuery] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showNewEmergencyForm, setShowNewEmergencyForm] = useState(false);
@@ -173,9 +119,38 @@ export function EmergencyBoardContent() {
     }
   };
 
+  const fetchEquipment = async () => {
+    try {
+      const token = getAuthToken();
+      const res = await fetch(`${getApiBaseUrl()}/equipment`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const items = data.data ?? data ?? [];
+        const units: DiagnosticUnit[] = (Array.isArray(items) ? items : [])
+          .filter((e: any) => e && typeof e.name === 'string' && e.name)
+          .map((e: any) => ({
+            id: String(e.id),
+            name: e.name,
+            modality: typeof e.modality === 'string' ? e.modality : '',
+            status: typeof e.status === 'string' ? e.status : 'Operational',
+          }));
+        setEquipmentUnits(units);
+      }
+    } catch (err) {
+      console.warn('Failed to fetch diagnostic units:', err);
+    }
+  };
+
   useEffect(() => {
     fetchRequests();
-    const pollInterval = setInterval(fetchRequests, 5000);
+    fetchEquipment();
+    // Poll so availability stays in sync with the Equipment section and across users.
+    const pollInterval = setInterval(() => {
+      fetchRequests();
+      fetchEquipment();
+    }, 5000);
     return () => clearInterval(pollInterval);
   }, []);
 
@@ -404,151 +379,38 @@ export function EmergencyBoardContent() {
     r.status === 'Completed' || r.status === 'Closed' || r.status === 'Cancelled' || r.status === 'Stable'
   );
 
-  // Active in-progress/accepted emergency requests
-  const activeCases = useMemo(() => {
-    return requests.filter((r) =>
-      ['Accepted', 'In Progress', 'Processing', 'In Resus', 'Assigned'].includes(r.status)
-    );
-  }, [requests]);
-
   const pendingRequests = useMemo(() => {
     return requests.filter((r) =>
       ['Created', 'Pending', 'Awaiting Triage'].includes(r.status)
     );
   }, [requests]);
 
-  // Group active cases by matching modality station
-  const stationStatusMap = useMemo(() => {
-    const map: Record<
-      string,
-      {
-        isBusy: boolean;
-        activeCase?: EmergencyRequest;
-        waitingQueueCount: number;
-      }
-    > = {};
+  // Availability counts derived from the shared Equipment inventory.
+  const availableStationsCount = useMemo(
+    () => equipmentUnits.filter((u) => unitAvailability(u.status).tone === 'available').length,
+    [equipmentUnits],
+  );
+  const busyStationsCount = useMemo(
+    () => equipmentUnits.filter((u) => unitAvailability(u.status).tone === 'inuse').length,
+    [equipmentUnits],
+  );
+  const downStationsCount = useMemo(
+    () => equipmentUnits.filter((u) => unitAvailability(u.status).tone === 'down').length,
+    [equipmentUnits],
+  );
 
-    const activeByCode: Record<string, EmergencyRequest[]> = {
-      CT: [],
-      'X-RAY': [],
-      PORTABLE_XRAY: [],
-      ULTRASOUND: [],
-      PORTABLE_US: [],
-      MRI: [],
-      CARM: [],
-    };
-
-    const waitingByCode: Record<string, number> = {
-      CT: 0,
-      'X-RAY': 0,
-      PORTABLE_XRAY: 0,
-      ULTRASOUND: 0,
-      PORTABLE_US: 0,
-      MRI: 0,
-      CARM: 0,
-    };
-
-    const getCode = (mod: string = '', reqType: string = ''): keyof typeof activeByCode => {
-      const lower = `${mod} ${reqType}`.toLowerCase();
-      if (lower.includes('portable') && (lower.includes('x-ray') || lower.includes('xray') || lower.includes('xr'))) return 'PORTABLE_XRAY';
-      if (lower.includes('portable') && (lower.includes('ultrasound') || lower.includes('us'))) return 'PORTABLE_US';
-      if (lower.includes('ct')) return 'CT';
-      if (lower.includes('x-ray') || lower.includes('xray') || lower.includes('xr')) return 'X-RAY';
-      if (lower.includes('ultrasound') || lower.includes('us')) return 'ULTRASOUND';
-      if (lower.includes('mri')) return 'MRI';
-      if (lower.includes('c-arm') || lower.includes('carm') || lower.includes('fluoro')) return 'CARM';
-      return 'CT';
-    };
-
-    activeCases.forEach((req) => {
-      const code = getCode(req.requestedModality || req.modality, req.requestType);
-      activeByCode[code].push(req);
-    });
-
-    pendingRequests.forEach((req) => {
-      const code = getCode(req.requestedModality || req.modality, req.requestType);
-      waitingByCode[code] = (waitingByCode[code] || 0) + 1;
-    });
-
-    let ctIndex = 0;
-    MODALITY_STATIONS.forEach((station) => {
-      let activeCase: EmergencyRequest | undefined;
-      if (station.code === 'CT') {
-        activeCase = activeByCode.CT[ctIndex];
-        ctIndex++;
-      } else {
-        activeCase = activeByCode[station.code]?.[0];
-      }
-
-      map[station.id] = {
-        isBusy: Boolean(activeCase),
-        activeCase,
-        waitingQueueCount: waitingByCode[station.code] || 0,
-      };
-    });
-
-    return map;
-  }, [requests, activeCases, pendingRequests]);
-
-  const availableStationsCount = useMemo(() => {
-    return MODALITY_STATIONS.filter((s) => !stationStatusMap[s.id]?.isBusy).length;
-  }, [stationStatusMap]);
-
-  const busyStationsCount = useMemo(() => {
-    return MODALITY_STATIONS.filter((s) => stationStatusMap[s.id]?.isBusy).length;
-  }, [stationStatusMap]);
-
-  // Filtered Modality Stations
-  const filteredModalityStations = useMemo(() => {
-    return MODALITY_STATIONS.filter((station) => {
-      const status = stationStatusMap[station.id];
-      const isBusy = status?.isBusy;
-
-      if (modalityFilter === 'AVAILABLE' && isBusy) return false;
-      if (modalityFilter === 'BUSY' && !isBusy) return false;
-      if (modalityFilter === 'CT' && station.code !== 'CT') return false;
-      if (modalityFilter === 'X-RAY' && station.code !== 'X-RAY' && station.code !== 'PORTABLE_XRAY') return false;
-      if (modalityFilter === 'ULTRASOUND' && station.code !== 'ULTRASOUND' && station.code !== 'PORTABLE_US') return false;
-      if (modalityFilter === 'MRI' && station.code !== 'MRI' && station.code !== 'CARM') return false;
-
+  // Diagnostic units filtered by availability + search.
+  const filteredUnits = useMemo(() => {
+    return equipmentUnits.filter((unit) => {
+      const tone = unitAvailability(unit.status).tone;
+      if (modalityFilter === 'AVAILABLE' && tone !== 'available') return false;
+      if (modalityFilter === 'IN_USE' && tone !== 'inuse') return false;
+      if (modalityFilter === 'DOWN' && tone !== 'down') return false;
       if (!modalitySearchQuery.trim()) return true;
       const q = modalitySearchQuery.toLowerCase();
-      const matchName = station.name.toLowerCase().includes(q);
-      const matchRoom = station.room.toLowerCase().includes(q);
-      const matchCat = station.category.toLowerCase().includes(q);
-      const matchPatient = status?.activeCase?.patientIdentifier?.toLowerCase().includes(q) ||
-        status?.activeCase?.patientName?.toLowerCase().includes(q) ||
-        status?.activeCase?.requestType?.toLowerCase().includes(q);
-      return matchName || matchRoom || matchCat || matchPatient;
+      return unit.name.toLowerCase().includes(q) || unit.modality.toLowerCase().includes(q);
     });
-  }, [stationStatusMap, modalityFilter, modalitySearchQuery]);
-
-  const handleQuickIntakeForModality = (code: string) => {
-    if (code === 'PORTABLE_XRAY') {
-      setRequestedModality('X-RAY');
-      setIsPortable(true);
-    } else if (code === 'PORTABLE_US') {
-      setRequestedModality('ULTRASOUND');
-      setIsPortable(true);
-    } else if (code === 'CT') {
-      setRequestedModality('CT');
-      setIsPortable(false);
-    } else if (code === 'X-RAY') {
-      setRequestedModality('X-RAY');
-      setIsPortable(false);
-    } else if (code === 'ULTRASOUND') {
-      setRequestedModality('ULTRASOUND');
-      setIsPortable(false);
-    } else if (code === 'MRI') {
-      setRequestedModality('MRI');
-      setIsPortable(false);
-    } else {
-      setRequestedModality('CT');
-      setIsPortable(false);
-    }
-    setShowNewEmergencyForm(true);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [equipmentUnits, modalityFilter, modalitySearchQuery]);
 
   // Filter requests based on search query
   const filteredRequests = requests.filter((r) => {
@@ -1244,7 +1106,7 @@ export function EmergencyBoardContent() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
-                  {MODALITY_STATIONS.length}
+                  {equipmentUnits.length}
                 </div>
                 <div className="text-sm font-bold text-[var(--foreground)] opacity-90 mt-1 truncate">
                   Diagnostic Units
@@ -1318,13 +1180,10 @@ export function EmergencyBoardContent() {
               <div className="flex flex-wrap items-center gap-1.5">
                 {(
                   [
-                    { id: 'ALL', label: 'All Units (8)' },
+                    { id: 'ALL', label: `All (${equipmentUnits.length})` },
                     { id: 'AVAILABLE', label: `Available (${availableStationsCount})` },
-                    { id: 'BUSY', label: `Busy (${busyStationsCount})` },
-                    { id: 'CT', label: 'CT Scanners' },
-                    { id: 'X-RAY', label: 'X-Ray & Mobile' },
-                    { id: 'ULTRASOUND', label: 'Ultrasound' },
-                    { id: 'MRI', label: 'MRI & C-Arm' },
+                    { id: 'IN_USE', label: `In Use (${busyStationsCount})` },
+                    { id: 'DOWN', label: `Out of Service (${downStationsCount})` },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -1346,7 +1205,7 @@ export function EmergencyBoardContent() {
               <div className="relative">
                 <input
                   type="text"
-                  placeholder="Search scanner, room, or patient..."
+                  placeholder="Search machine or modality..."
                   value={modalitySearchQuery}
                   onChange={(e) => setModalitySearchQuery(e.target.value)}
                   className="pl-8 pr-3 py-2 rounded-xl bg-[var(--background)]/70 border border-[var(--glass-border)] text-xs text-[var(--foreground)] focus:outline-none focus:border-hospital-blue w-full lg:w-72 shadow-inner"
@@ -1358,195 +1217,41 @@ export function EmergencyBoardContent() {
             </div>
           </div>
 
-          {/* Modality Scanner Stations Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            {filteredModalityStations.map((station) => {
-              const status = stationStatusMap[station.id];
-              const isBusy = Boolean(status?.isBusy);
-              const activeCase = status?.activeCase;
-
-              let elapsedMinutes = 0;
-              let elapsedSeconds = 0;
-              let progress = 0;
-              let remainingMinutes = station.typicalDurationMinutes;
-
-              if (activeCase) {
-                const diffMs = Date.now() - new Date(activeCase.createdAt).getTime();
-                elapsedMinutes = Math.floor(diffMs / 60000);
-                elapsedSeconds = Math.floor((diffMs % 60000) / 1000);
-                progress = Math.min(100, Math.round((elapsedMinutes / station.typicalDurationMinutes) * 100));
-                remainingMinutes = Math.max(1, station.typicalDurationMinutes - elapsedMinutes);
-              }
-
-              return (
-                <div
-                  key={station.id}
-                  className={`clay-card p-6 rounded-2xl border transition-all duration-300 hover:scale-[1.015] shadow-xl relative overflow-hidden flex flex-col justify-between ${
-                    isBusy
-                      ? 'border-amber-500/40 bg-gradient-to-b from-amber-500/[0.04] to-transparent'
-                      : 'border-emerald-500/40 bg-gradient-to-b from-emerald-500/[0.04] to-transparent'
-                  }`}
-                >
-                  {/* Top Status Header */}
-                  <div className="space-y-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`h-12 w-12 rounded-2xl flex items-center justify-center text-xl shrink-0 shadow-lg ${
-                            isBusy
-                              ? 'bg-amber-500/15 border border-amber-500/30 text-amber-400'
-                              : 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-400'
-                          }`}
-                        >
-                          {station.icon}
-                        </div>
-                        <div className="text-left">
-                          <h4 className="text-sm font-black text-[var(--foreground)] tracking-tight leading-snug">
-                            {station.name}
-                          </h4>
-                          <span className="text-[11px] text-[var(--foreground)] opacity-60 font-mono block mt-0.5">
-                            {station.category}
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Status Pill Badge */}
-                      {isBusy ? (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center gap-1.5 shrink-0 shadow-sm">
-                          <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-                          BUSY
-                        </span>
-                      ) : (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5 shrink-0 shadow-sm">
-                          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                          AVAILABLE
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Location / Room Tag */}
-                    <div className="flex items-center gap-1.5 text-xs text-[var(--foreground)] opacity-80">
-                      <span>📍</span>
-                      <span className="font-semibold">{station.room}</span>
-                    </div>
-
-                    {/* Active State / Content Inset */}
-                    {isBusy && activeCase ? (
-                      <div className="p-3.5 rounded-xl bg-[var(--background)]/80 border border-amber-500/20 space-y-2.5 shadow-inner text-left">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-black font-mono text-hospital-blue">
-                            {activeCase.patientIdentifier || activeCase.patientId}
-                          </span>
-                          <span className="text-[10px] font-mono text-sky-400 font-bold px-1.5 py-0.5 rounded bg-sky-500/10">
-                            {activeCase.accessionNumber || 'ACC-LIVE'}
-                          </span>
-                        </div>
-
-                        <div>
-                          <div className="text-xs font-bold text-[var(--foreground)] truncate">
-                            {activeCase.patientName || 'Anonymous Emergency Patient'}
-                          </div>
-                          <div className="text-[11px] text-[var(--foreground)] opacity-70 truncate mt-0.5">
-                            {activeCase.requestType}
-                          </div>
-                        </div>
-
-                        {/* Assigned Technologist */}
-                        <div className="text-[11px] flex items-center gap-1.5 text-[var(--foreground)] opacity-90 font-medium">
-                          <span className="text-emerald-400">👤</span>
-                          <span>
-                            {activeCase.assignment?.staff
-                              ? `${activeCase.assignment.staff.firstName} ${activeCase.assignment.staff.lastName}`
-                              : 'Assigned Technologist'}
-                          </span>
-                        </div>
-
-                        {/* Progress Bar & Timers */}
-                        <div className="space-y-1 pt-1 border-t border-[var(--glass-border)]">
-                          <div className="w-full bg-slate-700/40 h-1.5 rounded-full overflow-hidden">
-                            <div
-                              className="h-full bg-gradient-to-r from-amber-500 to-rose-500 transition-all duration-1000"
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] font-mono text-[var(--foreground)] opacity-70">
-                            <span>⏱️ {elapsedMinutes}m {elapsedSeconds}s elapsed</span>
-                            <span className="text-amber-400 font-bold">~{remainingMinutes}m left</span>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="p-4 rounded-xl bg-emerald-500/[0.06] border border-emerald-500/20 space-y-2 text-left">
-                        <div className="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
-                          <span>✓</span>
-                          <span>Ready for Immediate Intake</span>
-                        </div>
-                        <p className="text-[11px] text-[var(--foreground)] opacity-70 leading-relaxed">
-                          Scanner is idle, prepped, and staff is available. Zero wait time for emergency trauma cases.
-                        </p>
-                        <div className="flex items-center justify-between text-[11px] font-mono pt-1 border-t border-emerald-500/20 text-emerald-400/90 font-semibold">
-                          <span>Est. Wait:</span>
-                          <span className="text-emerald-300 font-black">0 Mins (STAT)</span>
-                        </div>
-                      </div>
-                    )}
+          {/* Diagnostic Units Grid - machine name + availability only, from the shared Equipment inventory */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            {filteredUnits.length === 0 ? (
+              <div className="col-span-full clay-card p-10 text-center border border-dashed border-[var(--glass-border)] rounded-2xl">
+                <p className="text-sm font-semibold text-[var(--foreground)] opacity-70">
+                  {equipmentUnits.length === 0
+                    ? 'No machines registered yet. Add them in the Equipment section.'
+                    : 'No machines match the current filter.'}
+                </p>
+              </div>
+            ) : (
+              filteredUnits.map((unit) => {
+                const avail = unitAvailability(unit.status);
+                const tone =
+                  avail.tone === 'available'
+                    ? { dot: 'bg-emerald-400 animate-pulse', badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', border: 'border-emerald-500/40' }
+                    : avail.tone === 'inuse'
+                    ? { dot: 'bg-amber-400 animate-ping', badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40', border: 'border-amber-500/40' }
+                    : { dot: 'bg-rose-400', badge: 'bg-rose-500/20 text-rose-300 border-rose-500/40', border: 'border-rose-500/30' };
+                return (
+                  <div
+                    key={unit.id}
+                    className={`clay-card p-5 rounded-2xl border ${tone.border} shadow-lg flex items-center justify-between gap-4`}
+                  >
+                    <h4 className="text-sm font-bold text-[var(--foreground)] leading-snug min-w-0 break-words">
+                      {unit.name}
+                    </h4>
+                    <span className={`shrink-0 px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider border flex items-center gap-1.5 ${tone.badge}`}>
+                      <span className={`h-2 w-2 rounded-full ${tone.dot}`} />
+                      {avail.label}
+                    </span>
                   </div>
-
-                  {/* Bottom Action Footer */}
-                  <div className="pt-4 mt-4 border-t border-[var(--glass-border)] space-y-2">
-                    <div className="flex items-center justify-between text-[11px] text-[var(--foreground)] opacity-70">
-                      <span>Waiting in Queue:</span>
-                      <span className="font-mono font-bold text-rose-400">
-                        {status?.waitingQueueCount || 0} Cases
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleQuickIntakeForModality(station.code)}
-                      className={`w-full py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-wider flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md active:scale-95 ${
-                        isBusy
-                          ? 'bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40'
-                          : 'bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white shadow-emerald-600/25'
-                      }`}
-                    >
-                      <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
-                      </svg>
-                      <span>{isBusy ? 'Queue Patient for Slot' : 'Dispatch to this Modality'}</span>
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Modality Operational Protocol Guidelines Box */}
-          <div className="clay-card p-6 rounded-2xl border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
-            <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-80 mb-3">
-              ED Modality Turnaround Times & Emergency Routing Protocol
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 font-mono text-xs">
-              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-                <span className="text-[var(--foreground)] opacity-70">CT Trauma STAT:</span>
-                <span className="text-hospital-blue font-bold">~15 Mins</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-                <span className="text-[var(--foreground)] opacity-70">Bedside Portable X-Ray:</span>
-                <span className="text-amber-400 font-bold">~12 Mins</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-                <span className="text-[var(--foreground)] opacity-70">FAST Bedside US:</span>
-                <span className="text-emerald-400 font-bold">~10 Mins</span>
-              </div>
-              <div className="p-3.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex justify-between items-center">
-                <span className="text-[var(--foreground)] opacity-70">Emergency MRI 3.0T:</span>
-                <span className="text-sky-400 font-bold">~35 Mins</span>
-              </div>
-            </div>
-            <p className="text-[11px] text-[var(--foreground)] opacity-60 mt-3">
-              Available modalities indicate idle scanners with on-duty technologist coverage. Dispatched emergency requests are immediately routed to the highest-priority radiographer on shift.
-            </p>
+                );
+              })
+            )}
           </div>
         </div>
       )}

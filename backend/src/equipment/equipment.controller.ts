@@ -25,10 +25,12 @@ import {
 export class EquipmentController {
   constructor(private readonly equipmentService: EquipmentService) {}
 
-  @RequirePermissions('config.view')
+  // Readable by any authenticated user: the machine list and its live availability
+  // are shown on shared dashboards (e.g. the ER modality board), so every role
+  // needs read access. Registering/editing/removing machines stays config.edit.
   @Get()
   @ApiOperation({
-    summary: 'Retrieve full inventory of hospital scanners and imaging machines (Admin/Supervisor)',
+    summary: 'Retrieve the inventory of hospital scanners and imaging machines with live availability',
   })
   @ApiResponse({
     status: 200,
@@ -38,7 +40,6 @@ export class EquipmentController {
     return this.equipmentService.getAll();
   }
 
-  @RequirePermissions('config.view')
   @Get(':id')
   @ApiOperation({ summary: 'Get details for a specific scanner/machine by ID' })
   async getById(@Param('id') id: string) {
