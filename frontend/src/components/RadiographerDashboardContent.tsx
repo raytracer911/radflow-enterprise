@@ -501,7 +501,7 @@ export function RadiographerDashboardContent() {
                   <span>{activeProfile ? `${activeProfile.firstName} ${activeProfile.lastName}` : 'Technologist Console'}</span>
                 </h1>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                  Radiography Officer
+                  Radiology Technician
                 </span>
               </div>
               <p className="text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-2">
