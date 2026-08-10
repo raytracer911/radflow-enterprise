@@ -967,7 +967,7 @@ export function RadiographerDashboardContent() {
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-white/10 flex justify-between items-center text-[11px] text-slate-400 font-semibold">
-                  <span>Break Slot: 12:30 - 13:00</span>
+                  <span>Shift Status: Active</span>
                   <span>Supervisor: On Call</span>
                 </div>
               </div>
