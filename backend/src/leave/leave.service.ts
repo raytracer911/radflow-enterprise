@@ -301,13 +301,19 @@ export class LeaveService {
 
     // 1. Notify all Supervisors and Administrators
     try {
+      const supervisorRoles = await this.prisma.role.findMany({
+        where: {
+          OR: [
+            { name: { contains: 'Supervisor', mode: 'insensitive' } },
+            { name: { contains: 'Admin', mode: 'insensitive' } },
+          ],
+        },
+      });
+      const supervisorRoleIds = supervisorRoles.map((r) => r.id);
+
       const supervisorUsers = await this.prisma.user.findMany({
         where: {
-          role: {
-            name: {
-              in: ['Supervisor', 'Administrator', 'Department Administrator'],
-            },
-          },
+          roleId: { in: supervisorRoleIds },
           isActive: true,
         },
       });

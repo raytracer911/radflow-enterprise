@@ -73,19 +73,32 @@ export function useWebSockets() {
           } else if (
             event === 'notification_sent' ||
             event === 'notification_created' ||
-            event === 'Notification Created'
+            event === 'Notification Created' ||
+            event === 'notification_updated' ||
+            event === 'Notification Updated' ||
+            event === 'escalation_triggered' ||
+            event === 'Escalation Triggered'
           ) {
             if (data && (!data.userId || data.userId === user.id)) {
-              const notifType = data.notificationType || data.eventType || '';
+              const notifType = (data.notificationType || data.eventType || data.category || data.priority || '').toUpperCase();
               let priority: 'emergency' | 'high' | 'info' = 'info';
 
-              if (notifType.includes('EMERGENCY') || notifType.includes('TRAUMA')) {
+              if (
+                notifType.includes('EMERGENCY') ||
+                notifType.includes('TRAUMA') ||
+                notifType.includes('CRITICAL') ||
+                notifType.includes('ESCALAT')
+              ) {
                 priority = 'emergency';
               } else if (
                 notifType.includes('ASSIGNMENT') ||
                 notifType.includes('THEATRE') ||
                 notifType.includes('C-ARM') ||
-                notifType.includes('CARM')
+                notifType.includes('CARM') ||
+                notifType.includes('LEAVE') ||
+                notifType.includes('SHIFT') ||
+                notifType.includes('WARNING') ||
+                notifType.includes('HIGH')
               ) {
                 priority = 'high';
               }
@@ -94,21 +107,15 @@ export function useWebSockets() {
               if (priority === 'emergency' || priority === 'high') {
                 playAlert(priority);
               } else {
-                const sound = user.soundEnabled !== false && user.sound_enabled !== false;
-                const vibrate = user.vibrationEnabled !== false && user.vibration_enabled !== false;
+                const sound = user.soundEnabled !== false && (user as any).sound_enabled !== false;
                 if (sound) {
                   playAlert('info');
-                }
-                if (vibrate && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-                  try {
-                    navigator.vibrate(200);
-                  } catch {}
                 }
               }
 
               useNotificationStore.getState().addNotification({
                 title: data.title || 'Notification',
-                message: data.body || '',
+                message: data.body || data.message || '',
                 type: priority === 'emergency' ? 'error' : priority === 'high' ? 'warning' : 'info',
               });
               useNotificationStore.getState().fetchNotifications();

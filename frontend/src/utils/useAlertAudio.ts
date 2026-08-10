@@ -3,87 +3,136 @@ import { create } from 'zustand';
 
 interface AlertAudioState {
   isAlarmActive: boolean;
+  volumeMultiplier: number; // 1.0 (Normal), 1.4 (Loud), 1.8 (Max Boost)
   setAlarmActive: (active: boolean) => void;
+  setVolumeMultiplier: (vol: number) => void;
 }
 
 export const useAlertAudioStore = create<AlertAudioState>((set) => ({
   isAlarmActive: false,
+  volumeMultiplier: 1.4, // Default to loud & clear
   setAlarmActive: (active) => set({ isAlarmActive: active }),
+  setVolumeMultiplier: (vol) => set({ volumeMultiplier: vol }),
 }));
 
 let audioCtx: AudioContext | null = null;
-let emergencyOscillators: { osc: OscillatorNode; lfo: OscillatorNode; lfoGain: GainNode; gainNode: GainNode }[] = [];
+let masterCompressor: DynamicsCompressorNode | null = null;
+let emergencyOscillators: {
+  osc: OscillatorNode;
+  lfo?: OscillatorNode;
+  lfoGain?: GainNode;
+  gainNode: GainNode;
+}[] = [];
 let emergencyVibrationInterval: NodeJS.Timeout | null = null;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === 'undefined') return null;
   if (!audioCtx) {
-    audioCtx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    audioCtx = new AudioContextClass();
   }
   if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
+    audioCtx.resume().catch(() => {});
   }
   return audioCtx;
 }
 
-function triggerVibration(priority: 'emergency' | 'high') {
+function getMasterOutput(ctx: AudioContext): AudioNode {
+  if (!masterCompressor) {
+    // Professional limiter & compressor to prevent clipping while maximizing perceived loudness
+    masterCompressor = ctx.createDynamicsCompressor();
+    masterCompressor.threshold.setValueAtTime(-12, ctx.currentTime);
+    masterCompressor.knee.setValueAtTime(10, ctx.currentTime);
+    masterCompressor.ratio.setValueAtTime(8, ctx.currentTime);
+    masterCompressor.attack.setValueAtTime(0.003, ctx.currentTime);
+    masterCompressor.release.setValueAtTime(0.25, ctx.currentTime);
+    masterCompressor.connect(ctx.destination);
+  }
+  return masterCompressor;
+}
+
+function triggerVibration(priority: 'emergency' | 'high' | 'info') {
   if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
     try {
-      // Pattern: vibrate 500ms, pause 200ms, repeat
-      navigator.vibrate([500, 200, 500, 200, 500]);
-      console.log(`[Vibration Engine] Dispatched tactile feedback for ${priority} alert.`);
+      if (priority === 'emergency') {
+        // Urgent 5-pulse tactile vibration
+        navigator.vibrate([600, 150, 600, 150, 600, 150, 600, 200, 1000]);
+      } else if (priority === 'high') {
+        // Distinct 3-pulse vibration
+        navigator.vibrate([400, 150, 400, 150, 600]);
+      } else {
+        // Standard notification ping
+        navigator.vibrate([250]);
+      }
     } catch (err) {
       console.warn('[Vibration Engine] Failed to dispatch vibration:', err);
     }
   }
 }
 
+/**
+ * High-urgency, loud, continuous hospital emergency alarm / trauma siren.
+ * Sweeps between 750Hz and 1100Hz with subharmonic resonance.
+ */
 function playEmergencySiren() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  // Prevent multiple sirens from playing at once
+  // Stop any ongoing siren first
   stopEmergencySiren();
 
-  const dest = ctx.destination;
+  const dest = getMasterOutput(ctx);
+  const now = ctx.currentTime;
+  const vol = useAlertAudioStore.getState().volumeMultiplier;
 
-  // Create nodes
+  // Primary Siren Oscillator (Sweeping pitch)
   const lfo = ctx.createOscillator();
-  lfo.frequency.value = 2; // 2 Hz sweep speed (warble warble)
+  lfo.frequency.setValueAtTime(2.5, now); // 2.5 Hz fast urgent warble
 
   const lfoGain = ctx.createGain();
-  lfoGain.gain.value = 150; // Pitch range modulation (750Hz +/- 150Hz = 600Hz - 900Hz)
+  lfoGain.gain.setValueAtTime(220, now); // Sweep +/- 220Hz (680Hz to 1120Hz)
 
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.value = 750; // Center pitch frequency
+  const oscMain = ctx.createOscillator();
+  oscMain.type = 'sawtooth'; // Sawtooth for rich, penetrating hospital emergency acoustic presence
+  oscMain.frequency.setValueAtTime(900, now);
 
-  const gainNode = ctx.createGain();
-  gainNode.gain.setValueAtTime(0.2, ctx.currentTime); // Standard warning volume
+  const gainMain = ctx.createGain();
+  gainMain.gain.setValueAtTime(Math.min(0.85 * vol, 1.0), now); // Louder volume
 
-  // Connect LFO -> LFO Gain -> Main Osc Frequency
   lfo.connect(lfoGain);
-  lfoGain.connect(osc.frequency);
+  lfoGain.connect(oscMain.frequency);
+  oscMain.connect(gainMain);
+  gainMain.connect(dest);
 
-  // Connect Main Osc -> Gain -> Output
-  osc.connect(gainNode);
-  gainNode.connect(dest);
+  // Subharmonic Oscillator (450Hz sine body for deeper acoustic punch)
+  const oscSub = ctx.createOscillator();
+  oscSub.type = 'sine';
+  oscSub.frequency.setValueAtTime(450, now);
 
-  // Start Nodes
+  const gainSub = ctx.createGain();
+  gainSub.gain.setValueAtTime(Math.min(0.5 * vol, 0.8), now);
+
+  oscSub.connect(gainSub);
+  gainSub.connect(dest);
+
+  // Start Oscillators
   lfo.start();
-  osc.start();
+  oscMain.start();
+  oscSub.start();
 
-  emergencyOscillators.push({ osc, lfo, lfoGain, gainNode });
+  emergencyOscillators.push(
+    { osc: oscMain, lfo, lfoGain, gainNode: gainMain },
+    { osc: oscSub, gainNode: gainSub },
+  );
 
-  // Initial vibration trigger
+  // Vibration
   triggerVibration('emergency');
-
-  // Set repeating vibration interval to match siren loops
   emergencyVibrationInterval = setInterval(() => {
     triggerVibration('emergency');
-  }, 4000);
+  }, 3500);
 
-  // Update global alert state
   useAlertAudioStore.getState().setAlarmActive(true);
 }
 
@@ -96,13 +145,13 @@ function stopEmergencySiren() {
   emergencyOscillators.forEach(({ osc, lfo, lfoGain, gainNode }) => {
     try {
       osc.stop();
-      lfo.stop();
+      if (lfo) lfo.stop();
       osc.disconnect();
-      lfo.disconnect();
-      lfoGain.disconnect();
+      if (lfo) lfo.disconnect();
+      if (lfoGain) lfoGain.disconnect();
       gainNode.disconnect();
-    } catch (err) {
-      console.warn('[Audio Service] Error stopping emergency oscillators:', err);
+    } catch {
+      // Ignore already stopped
     }
   });
 
@@ -110,69 +159,108 @@ function stopEmergencySiren() {
   useAlertAudioStore.getState().setAlarmActive(false);
 }
 
+/**
+ * Loud, extended 4-chord medical chime with resonant acoustic bell decay.
+ * Lasts 4.2 seconds.
+ * Notes: F5 (698.46 Hz) -> A5 (880.00 Hz) -> C6 (1046.50 Hz) -> F6 (1396.91 Hz)
+ */
 function playHospitalChime() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
+  const dest = getMasterOutput(ctx);
   const now = ctx.currentTime;
-  const dest = ctx.destination;
+  const vol = useAlertAudioStore.getState().volumeMultiplier;
 
-  // Note 1: Db5 (554.37 Hz)
-  const osc1 = ctx.createOscillator();
-  osc1.type = 'triangle';
-  osc1.frequency.setValueAtTime(554.37, now);
+  const chords = [
+    { freq: 698.46, time: 0.0, dur: 3.2, gain: 0.75 * vol },  // F5
+    { freq: 880.00, time: 0.25, dur: 3.5, gain: 0.80 * vol }, // A5
+    { freq: 1046.50, time: 0.50, dur: 3.8, gain: 0.85 * vol },// C6
+    { freq: 1396.91, time: 0.75, dur: 4.2, gain: 0.90 * vol },// F6
+  ];
 
-  const gain1 = ctx.createGain();
-  gain1.gain.setValueAtTime(0.2, now);
-  gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+  chords.forEach(({ freq, time, dur, gain }) => {
+    const noteTime = now + time;
 
-  osc1.connect(gain1);
-  gain1.connect(dest);
-  osc1.start(now);
-  osc1.stop(now + 1.2);
+    // Primary bell tone (triangle for warm clarity)
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, noteTime);
 
-  // Note 2: A4 (440.00 Hz) offset slightly for a dual chime chord effect
-  const osc2 = ctx.createOscillator();
-  osc2.type = 'triangle';
-  osc2.frequency.setValueAtTime(440.00, now + 0.3);
+    // Harmonic shimmer (sine octave harmonic for crystal clear projection)
+    const shimmer = ctx.createOscillator();
+    shimmer.type = 'sine';
+    shimmer.frequency.setValueAtTime(freq * 2, noteTime);
 
-  const gain2 = ctx.createGain();
-  gain2.gain.setValueAtTime(0, now);
-  gain2.gain.setValueAtTime(0.2, now + 0.3);
-  gain2.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+    const gainNode = ctx.createGain();
+    const peakGain = Math.min(gain, 1.0);
+    gainNode.gain.setValueAtTime(0.0001, noteTime);
+    gainNode.gain.exponentialRampToValueAtTime(peakGain, noteTime + 0.04);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
 
-  osc2.connect(gain2);
-  gain2.connect(dest);
-  osc2.start(now + 0.3);
-  osc2.stop(now + 1.5);
+    const shimmerGain = ctx.createGain();
+    shimmerGain.gain.setValueAtTime(0.0001, noteTime);
+    shimmerGain.gain.exponentialRampToValueAtTime(peakGain * 0.35, noteTime + 0.03);
+    shimmerGain.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur * 0.7);
 
-  // Trigger high priority vibration pattern
+    osc.connect(gainNode);
+    gainNode.connect(dest);
+    shimmer.connect(shimmerGain);
+    shimmerGain.connect(dest);
+
+    osc.start(noteTime);
+    shimmer.start(noteTime);
+    osc.stop(noteTime + dur);
+    shimmer.stop(noteTime + dur);
+  });
+
   triggerVibration('high');
 }
 
+/**
+ * Loud, distinct double-pulse clinical alert chime.
+ * Lasts 2.2 seconds.
+ * Notes: E5 (659.25 Hz) -> B5 (987.77 Hz) -> E6 (1318.51 Hz)
+ */
 function playSystemPing() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
+  const dest = getMasterOutput(ctx);
   const now = ctx.currentTime;
-  const dest = ctx.destination;
+  const vol = useAlertAudioStore.getState().volumeMultiplier;
 
-  const osc = ctx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(880, now); // A5 high pitch
+  const notes = [
+    { freq: 659.25, time: 0.0, dur: 1.8, gain: 0.7 * vol },   // E5
+    { freq: 987.77, time: 0.18, dur: 2.0, gain: 0.75 * vol }, // B5
+    { freq: 1318.51, time: 0.36, dur: 2.2, gain: 0.8 * vol }, // E6
+  ];
 
-  const gainNode = ctx.createGain();
-  gainNode.gain.setValueAtTime(0.12, now);
-  gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+  notes.forEach(({ freq, time, dur, gain }) => {
+    const noteTime = now + time;
 
-  osc.connect(gainNode);
-  gainNode.connect(dest);
-  osc.start(now);
-  osc.stop(now + 0.25);
+    const osc = ctx.createOscillator();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, noteTime);
+
+    const gainNode = ctx.createGain();
+    const peakGain = Math.min(gain, 1.0);
+    gainNode.gain.setValueAtTime(0.0001, noteTime);
+    gainNode.gain.exponentialRampToValueAtTime(peakGain, noteTime + 0.03);
+    gainNode.gain.exponentialRampToValueAtTime(0.0001, noteTime + dur);
+
+    osc.connect(gainNode);
+    gainNode.connect(dest);
+
+    osc.start(noteTime);
+    osc.stop(noteTime + dur);
+  });
+
+  triggerVibration('info');
 }
 
 export function useAlertAudio() {
-  const isAlarmActive = useAlertAudioStore((state) => state.isAlarmActive);
+  const { isAlarmActive, volumeMultiplier, setVolumeMultiplier } = useAlertAudioStore();
 
   const playAlert = useCallback((priority: 'emergency' | 'high' | 'info') => {
     try {
@@ -198,6 +286,8 @@ export function useAlertAudio() {
 
   return {
     isAlarmActive,
+    volumeMultiplier,
+    setVolumeMultiplier,
     playAlert,
     stopAllAlerts,
   };
