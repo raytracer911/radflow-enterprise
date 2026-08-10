@@ -512,7 +512,7 @@ export function RadiographerDashboardContent() {
             </div>
           </div>
 
-          {/* Live Clock & Profile Switcher Bar */}
+          {/* Live Clock Bar */}
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
             {/* Digital Time Ticker */}
             <div className="px-4 py-2 rounded-2xl bg-white/[0.04] border border-white/10 text-right backdrop-blur-md">
@@ -521,32 +521,16 @@ export function RadiographerDashboardContent() {
                 {currentTime ? currentTime.toLocaleTimeString([], { hour12: false }) : '--:--:--'}
               </div>
             </div>
-
-            {/* Technologist Profile Selector */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.05] border border-white/10">
-              <span className="text-[10px] font-black uppercase text-slate-400">Profile:</span>
-              <select
-                value={selectedStaffId}
-                onChange={(e) => setSelectedStaffId(e.target.value)}
-                className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer"
-              >
-                {staffList.map((s) => (
-                  <option key={s.id} value={s.id} className="bg-slate-900 text-white">
-                    {s.firstName} {s.lastName}
-                  </option>
-                ))}
-              </select>
-            </div>
           </div>
 
         </div>
 
-        {/* Availability Status Current Display & Quick-Switch */}
+        {/* Availability Status Current Display */}
         <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
             <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Duty Status:</span>
             
-            {/* Active Status Display Badge with Quick Selector */}
+            {/* Active Status Display Badge */}
             {(() => {
               const currentStatus = activeProfile?.availability || 'Available';
               const statusConfig: Record<string, { label: string; icon: string; bg: string; text: string; border: string; glow: string }> = {
@@ -558,27 +542,9 @@ export function RadiographerDashboardContent() {
               const activeCfg = statusConfig[currentStatus] || statusConfig['Available'];
 
               return (
-                <div className="flex items-center gap-2 flex-wrap">
-                  {/* Current Active Status Pill */}
-                  <div className={`flex items-center gap-2 px-3.5 py-1.5 rounded-2xl ${activeCfg.bg} ${activeCfg.text} border ${activeCfg.border} shadow-lg ${activeCfg.glow} backdrop-blur-md`}>
-                    <span className="text-xs">{activeCfg.icon}</span>
-                    <span className="text-xs font-black tracking-wide uppercase">{activeCfg.label}</span>
-                  </div>
-
-                  {/* Status Dropdown Switcher */}
-                  <div className="relative">
-                    <select
-                      value={currentStatus}
-                      onChange={(e) => handleUpdateStatus(e.target.value)}
-                      disabled={actionInProgress?.startsWith('status-')}
-                      className="bg-white/[0.06] hover:bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/10 focus:outline-none cursor-pointer transition-all"
-                    >
-                      <option value="Available" className="bg-slate-900 text-emerald-300">🟢 Available</option>
-                      <option value="In Procedure" className="bg-slate-900 text-purple-300">🟣 In Procedure</option>
-                      <option value="Break" className="bg-slate-900 text-amber-300">🟡 On Break</option>
-                      <option value="Off Duty" className="bg-slate-900 text-slate-300">⚪ Off Duty</option>
-                    </select>
-                  </div>
+                <div className={`flex items-center gap-2 px-3.5 py-1.5 rounded-2xl ${activeCfg.bg} ${activeCfg.text} border ${activeCfg.border} shadow-lg ${activeCfg.glow} backdrop-blur-md`}>
+                  <span className="text-xs">{activeCfg.icon}</span>
+                  <span className="text-xs font-black tracking-wide uppercase">{activeCfg.label}</span>
                 </div>
               );
             })()}
