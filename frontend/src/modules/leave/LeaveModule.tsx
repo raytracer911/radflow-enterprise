@@ -5,6 +5,7 @@ import { useAuthStore } from '@/store/authStore';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 import { customFetch } from '@/utils/offlineFetch';
 import { notify, confirmDialog } from '@/utils/dialog';
+import { extractArrayData } from '@/utils/responseHelper';
 
 interface Department {
   name: string;
@@ -126,8 +127,8 @@ export default function LeaveModule() {
         throw new Error(errData.error?.message || errData.message || 'Failed to fetch leave requests');
       }
       const result = await res.json();
-      const data = result.data || result;
-      setRequests(Array.isArray(data) ? data : []);
+      const list = extractArrayData<LeaveRequest>(result);
+      setRequests(list);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error loading leave requests');
     } finally {
@@ -151,8 +152,8 @@ export default function LeaveModule() {
         throw new Error(errData.error?.message || errData.message || 'Failed to fetch leave calendar');
       }
       const raw = await res.json();
-      const data = raw.data || raw;
-      setCalendarLeaves(Array.isArray(data) ? data : []);
+      const list = extractArrayData<LeaveRequest>(raw);
+      setCalendarLeaves(list);
     } catch (err: unknown) {
       console.warn('Error loading calendar data:', err);
     }
@@ -168,8 +169,8 @@ export default function LeaveModule() {
       });
       if (res.ok) {
         const raw = await res.json();
-        const data = Array.isArray(raw) ? raw : raw?.data || [];
-        setStaffList(data);
+        const list = extractArrayData<Staff>(raw);
+        setStaffList(list);
       }
     } catch {
       // Ignore

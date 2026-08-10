@@ -7,6 +7,7 @@ import { customFetch } from '@/utils/offlineFetch';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 import { notify, confirmDialog } from '@/utils/dialog';
+import { extractArrayData } from '@/utils/responseHelper';
 
 interface StaffProfile {
   id: string;
@@ -116,7 +117,7 @@ export default function StaffDirectoryPage() {
       const staffRes = await fetch(`${baseUrl}/staff`, { headers }).catch(() => null);
       if (staffRes && staffRes.ok) {
         const staffData = await staffRes.json();
-        const list = Array.isArray(staffData.data) ? staffData.data : Array.isArray(staffData) ? staffData : [];
+        const list = extractArrayData<StaffProfile>(staffData);
         setStaffList(list);
       } else if (staffRes) {
         const errJson = await staffRes.json().catch(() => ({}));
@@ -130,14 +131,16 @@ export default function StaffDirectoryPage() {
       const leavesRes = await fetch(`${baseUrl}/leave`, { headers }).catch(() => null);
       if (leavesRes && leavesRes.ok) {
         const leavesData = await leavesRes.json();
-        setLeavesList(Array.isArray(leavesData.data) ? leavesData.data : Array.isArray(leavesData) ? leavesData : []);
+        const list = extractArrayData<LeaveRequest>(leavesData);
+        setLeavesList(list);
       }
 
       // Fetch qualifications list
       const qualRes = await fetch(`${baseUrl}/qualifications`, { headers }).catch(() => null);
       if (qualRes && qualRes.ok) {
         const qualData = await qualRes.json();
-        setQualificationsList(Array.isArray(qualData) ? qualData : Array.isArray(qualData.data) ? qualData.data : []);
+        const list = extractArrayData(qualData);
+        setQualificationsList(list);
       }
     } catch (err) {
       console.error('[StaffDirectory] Error fetching data:', err);

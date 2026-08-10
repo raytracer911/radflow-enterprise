@@ -7,6 +7,7 @@ import { customFetch } from '@/utils/offlineFetch';
 import { getQueuedCount, syncOfflineQueue } from '@/services/offlineQueue';
 import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { notify } from '@/utils/dialog';
+import { extractArrayData } from '@/utils/responseHelper';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
@@ -95,7 +96,7 @@ export default function RadiographerDashboard() {
       });
       if (!staffRes.ok) throw new Error('Failed to load technologist profiles');
       const staffRaw = await staffRes.json();
-      const staffData: StaffProfile[] = Array.isArray(staffRaw.data) ? staffRaw.data : (Array.isArray(staffRaw) ? staffRaw : []);
+      const staffData = extractArrayData<StaffProfile>(staffRaw);
       setStaffList(staffData);
 
       // Auto-select logged-in user's profile if it matches, otherwise select first active
@@ -117,7 +118,7 @@ export default function RadiographerDashboard() {
       });
       if (!emRes.ok) throw new Error('Failed to load emergency tasks');
       const emRaw = await emRes.json();
-      const emData: EmergencyRequest[] = Array.isArray(emRaw.data) ? emRaw.data : (Array.isArray(emRaw) ? emRaw : []);
+      const emData = extractArrayData<EmergencyRequest>(emRaw);
 
       // 3. Fetch theatre requests
       const thRes = await fetch(`${API_BASE_URL}/theatre`, {
@@ -125,7 +126,7 @@ export default function RadiographerDashboard() {
       });
       if (!thRes.ok) throw new Error('Failed to load theatre tasks');
       const thRaw = await thRes.json();
-      const thData: TheatreRequest[] = Array.isArray(thRaw.data) ? thRaw.data : (Array.isArray(thRaw) ? thRaw : []);
+      const thData = extractArrayData<TheatreRequest>(thRaw);
 
       // 4. Fetch personal leave requests for active staff profile
       if (activeStaffId) {
@@ -134,7 +135,7 @@ export default function RadiographerDashboard() {
         }).catch(() => null);
         if (leaveRes && leaveRes.ok) {
           const leaveRaw = await leaveRes.json();
-          const leaveData = Array.isArray(leaveRaw.data) ? leaveRaw.data : (Array.isArray(leaveRaw) ? leaveRaw : []);
+          const leaveData = extractArrayData<LeaveItem>(leaveRaw);
           setMyLeaves(leaveData);
         }
       }
