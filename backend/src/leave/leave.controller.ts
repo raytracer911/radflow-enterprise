@@ -236,7 +236,7 @@ export class LeaveController {
     });
   }
 
-  @RequirePermissions('approve:leave')
+  @RequirePermissions('leave.approve')
   @Patch(':id/review')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -260,7 +260,7 @@ export class LeaveController {
     return this.leaveService.updateStatus(id, 'Pending Review', supervisorId, note);
   }
 
-  @RequirePermissions('approve:leave')
+  @RequirePermissions('leave.approve')
   @Patch(':id/approve')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
@@ -284,7 +284,7 @@ export class LeaveController {
     return this.leaveService.updateStatus(id, 'Approved', supervisorId, note);
   }
 
-  @RequirePermissions('approve:leave')
+  @RequirePermissions('leave.reject')
   @Patch(':id/reject')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Reject a pending leave request (Supervisor Only)' })

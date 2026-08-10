@@ -178,6 +178,18 @@ export default function LeaveModule() {
     }
   }, [activeTab, fetchCalendarLeaves]);
 
+  // Real-time synchronization via WebSockets
+  useEffect(() => {
+    const handleRealtimeLeave = () => {
+      fetchRequests();
+      fetchCalendarLeaves();
+    };
+    window.addEventListener('leave_updated', handleRealtimeLeave);
+    return () => {
+      window.removeEventListener('leave_updated', handleRealtimeLeave);
+    };
+  }, [fetchRequests, fetchCalendarLeaves]);
+
   // Filtered Requests
   const filteredRequests = useMemo(() => {
     return requests.filter((req) => {

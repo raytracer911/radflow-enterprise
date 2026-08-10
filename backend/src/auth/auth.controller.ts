@@ -202,6 +202,7 @@ export class AuthController {
     });
   }
 
+  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
   @ApiOperation({ summary: 'Rotate and renew access and refresh tokens' })
@@ -211,6 +212,7 @@ export class AuthController {
     return this.authService.refresh(refreshDto.refreshToken);
   }
 
+  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('logout')
   @ApiOperation({

@@ -155,9 +155,17 @@ export class PermissionGuard implements CanActivate {
       );
     }
 
-    const hasPermission = requiredPermissions.every((perm) =>
-      userPermissions.includes(perm),
-    );
+    const hasPermission = requiredPermissions.every((reqPerm) => {
+      const normalizedReq = reqPerm.toLowerCase();
+      return userPermissions.some((userPerm) => {
+        const normalizedUser = userPerm.toLowerCase();
+        if (normalizedUser === normalizedReq) return true;
+        if (normalizedUser === normalizedReq.replace(':', '.')) return true;
+        if (normalizedUser === normalizedReq.replace('.', ':')) return true;
+        if (normalizedUser.endsWith('.*') && normalizedReq.startsWith(normalizedUser.slice(0, -2))) return true;
+        return false;
+      });
+    });
 
     if (!hasPermission) {
       this.logger.security(

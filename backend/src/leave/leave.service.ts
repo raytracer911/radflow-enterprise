@@ -1,18 +1,25 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationService } from '../notification/notification.service';
+import { AppGateway } from '../websocket/app.gateway';
 import { validateBR005 } from '../common/business-rules.validator';
 
 @Injectable()
 export class LeaveService {
+  private readonly logger = new Logger(LeaveService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly notificationService: NotificationService,
+    private readonly gateway: AppGateway,
   ) {}
 
   async findAll(page = 1, limit = 20) {
@@ -141,9 +148,10 @@ export class LeaveService {
 
       if (!resolvedStaffId && user) {
         // Find existing department
-        const dept = await this.prisma.department.findFirst({
-          where: { name: { contains: 'Radiology', mode: 'insensitive' } },
-        }) || await this.prisma.department.findFirst();
+        const dept =
+          (await this.prisma.department.findFirst({
+            where: { name: { contains: 'Radiology', mode: 'insensitive' } },
+          })) || (await this.prisma.department.findFirst());
 
         if (dept) {
           const newStaff = await this.prisma.staff.create({
@@ -197,7 +205,12 @@ export class LeaveService {
         where: {
           OR: [
             { name: { equals: leaveTypeNameInput, mode: 'insensitive' } },
-            { name: { contains: leaveTypeNameInput.split(' ')[0], mode: 'insensitive' } },
+            {
+              name: {
+                contains: leaveTypeNameInput.split(' ')[0],
+                mode: 'insensitive',
+              },
+            },
           ],
         },
       });
@@ -261,6 +274,53 @@ export class LeaveService {
       },
       `Leave request submitted for staff "${mapped.staff.firstName} ${mapped.staff.lastName}" starting ${data.startDate} to ${data.endDate}.`,
     );
+
+    // 1. Notify all Supervisors and Administrators
+    try {
+      const supervisorUsers = await this.prisma.user.findMany({
+        where: {
+          role: {
+            name: {
+              in: ['Supervisor', 'Administrator', 'Department Administrator'],
+            },
+          },
+          isActive: true,
+        },
+      });
+
+      const staffName = `${mapped.staff.firstName} ${mapped.staff.lastName}`;
+
+      for (const sup of supervisorUsers) {
+        await this.notificationService
+          .queueAlert(
+            'LEAVE_REQUESTED',
+            sup.id,
+            'New Leave Request Submitted',
+            `${staffName} requested ${leaveTypeName} from ${data.startDate} to ${data.endDate}.`,
+            {
+              leaveRequestId: mapped.id,
+              staffId: mapped.staffId,
+              staffName,
+              startDate: data.startDate,
+              endDate: data.endDate,
+              leaveType: leaveTypeName,
+              status: 'Submitted',
+            },
+          )
+          .catch((err) => {
+            this.logger.warn(
+              `Failed to queue leave alert for supervisor user ${sup.id}: ${err.message}`,
+            );
+          });
+      }
+    } catch (err: any) {
+      this.logger.warn(`Error resolving supervisor notifications: ${err.message}`);
+    }
+
+    // 2. Broadcast real-time WebSocket events
+    this.gateway.broadcast('leave_requested', mapped);
+    this.gateway.broadcast('leave_created', mapped);
+    this.gateway.broadcast('leave_updated', mapped);
 
     return mapped;
   }
@@ -442,6 +502,66 @@ export class LeaveService {
       },
       `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.${supervisorNote ? ` Note: ${supervisorNote}` : ''}`,
     );
+
+    // 1. Notify the requesting clinician user
+    try {
+      const clinicianUserId = leave.staff.userId;
+      let clinicianUser = clinicianUserId
+        ? await this.prisma.user.findUnique({ where: { id: clinicianUserId } })
+        : null;
+      if (!clinicianUser && leave.staffId) {
+        clinicianUser = await this.prisma.user.findFirst({
+          where: { staffId: leave.staffId },
+        });
+      }
+
+      if (clinicianUser) {
+        let notifTitle = 'Leave Request Update';
+        let notifBody = `Your leave request for ${new Date(leave.startDate).toISOString().split('T')[0]} to ${new Date(leave.endDate).toISOString().split('T')[0]} is now ${status}.`;
+
+        if (status === 'Approved') {
+          notifTitle = 'Leave Request Approved ✅';
+          notifBody = `Your leave request from ${new Date(leave.startDate).toISOString().split('T')[0]} to ${new Date(leave.endDate).toISOString().split('T')[0]} has been APPROVED.`;
+        } else if (status === 'Rejected') {
+          notifTitle = 'Leave Request Rejected ❌';
+          notifBody = `Your leave request was rejected.${supervisorNote ? ` Reason: ${supervisorNote}` : ''}`;
+        } else if (status === 'Pending Review') {
+          notifTitle = 'Leave Request In Review 🟡';
+          notifBody = `Your leave request is currently undergoing supervisor review.`;
+        }
+
+        await this.notificationService
+          .queueAlert(
+            `LEAVE_${status.toUpperCase().replace(/\s+/g, '_')}`,
+            clinicianUser.id,
+            notifTitle,
+            notifBody,
+            {
+              leaveRequestId: id,
+              staffId: leave.staffId,
+              status,
+              ...(supervisorNote ? { supervisorNote } : {}),
+            },
+          )
+          .catch((err) => {
+            this.logger.warn(
+              `Failed to queue status notification for user ${clinicianUser?.id}: ${err.message}`,
+            );
+          });
+      }
+    } catch (err: any) {
+      this.logger.warn(
+        `Error resolving clinician status notification: ${err.message}`,
+      );
+    }
+
+    // 2. Broadcast real-time WebSocket events
+    this.gateway.broadcast('leave_updated', result);
+    this.gateway.broadcast('leave_status_changed', {
+      id: result.id,
+      status,
+      staffId: result.staffId,
+    });
 
     return result;
   }

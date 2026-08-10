@@ -58,6 +58,10 @@ export function useWebSockets() {
           if (event === 'assignment_updated') {
             useAssignmentStore.getState().fetchAssignments();
             window.dispatchEvent(new CustomEvent('assignment_updated', { detail: data }));
+          } else if (event === 'leave_requested' || event === 'leave_created' || event === 'leave_updated' || event === 'leave_status_changed') {
+            window.dispatchEvent(new CustomEvent('leave_updated', { detail: data }));
+          } else if (event === 'shift_updated' || event === 'shift_assigned' || event === 'shift_published') {
+            window.dispatchEvent(new CustomEvent('shift_updated', { detail: data }));
           } else if (event === 'emergency_request_updated') {
             window.dispatchEvent(new CustomEvent('emergency_request_updated', { detail: data }));
           } else if (event === 'theatre_request_updated') {
@@ -66,8 +70,12 @@ export function useWebSockets() {
             window.dispatchEvent(new CustomEvent('integration_telemetry', { detail: data }));
           } else if (event === 'system_health') {
             window.dispatchEvent(new CustomEvent('system_health', { detail: data }));
-          } else if (event === 'notification_sent') {
-            if (data && data.userId === user.id) {
+          } else if (
+            event === 'notification_sent' ||
+            event === 'notification_created' ||
+            event === 'Notification Created'
+          ) {
+            if (data && (!data.userId || data.userId === user.id)) {
               const notifType = data.notificationType || data.eventType || '';
               let priority: 'emergency' | 'high' | 'info' = 'info';
 
@@ -97,7 +105,6 @@ export function useWebSockets() {
                   } catch {}
                 }
               }
-
 
               useNotificationStore.getState().addNotification({
                 title: data.title || 'Notification',

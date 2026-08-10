@@ -123,10 +123,10 @@ export class NotificationService {
     this.gateway.broadcast('notification_sent', notification);
 
     if (!user.fcmToken) {
-      this.logger.warn(
-        `User ${userId} has no registered FCM token. Marking notification as Failed.`,
+      this.logger.log(
+        `User ${userId} has no registered FCM token. Delivering via real-time in-app WebSocket and feed.`,
       );
-      await this.updateStatus(notification.id, 'Failed');
+      await this.updateStatus(notification.id, 'Sent');
       return this.prisma.notification.findUnique({
         where: { id: notification.id },
       });
@@ -292,14 +292,14 @@ export class NotificationService {
     if (current === target) return;
 
     const validTransitions: Record<string, string[]> = {
-      Created: ['Queued', 'Sent', 'Failed'],
+      Created: ['Queued', 'Sent', 'Delivered', 'Viewed', 'Acknowledged', 'Failed'],
       Queued: ['Sent', 'Failed'],
       Sent: ['Delivered', 'Failed', 'Viewed', 'Acknowledged', 'Escalated'],
       Delivered: ['Viewed', 'Failed', 'Acknowledged', 'Escalated'],
       Viewed: ['Acknowledged', 'Escalated', 'Failed'],
       Escalated: ['Viewed', 'Acknowledged', 'Failed'],
-      Failed: [],
-      Acknowledged: [],
+      Failed: ['Viewed', 'Acknowledged', 'Sent'],
+      Acknowledged: ['Viewed'],
     };
 
     const allowed = validTransitions[current] || [];
