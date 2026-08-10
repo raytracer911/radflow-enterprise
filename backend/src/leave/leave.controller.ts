@@ -138,6 +138,35 @@ export class LeaveCalendarQueryDto {
   endDate?: string;
 }
 
+export class TransitionLeaveDto {
+  @ApiProperty({
+    example: 'Shift coverage conflict with active emergency rota',
+    description: 'Rejection reason or supervisor review notes',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  rejectionReason?: string;
+
+  @ApiProperty({
+    example: 'Shift coverage conflict',
+    description: 'Alternative field for rejection reason',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  reason?: string;
+
+  @ApiProperty({
+    example: 'Supervisor note',
+    description: 'Supervisor comment',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  notes?: string;
+}
+
 @ApiTags('Leave & Calendar Operations')
 @ApiBearerAuth()
 @Controller('leave')
@@ -163,7 +192,6 @@ export class LeaveController {
     return this.leaveService.getCalendar(query);
   }
 
-  @RequirePermissions('leave.submit')
   @RequirePermissions('leave.submit')
   @Post()
   @ApiOperation({ summary: 'Submit a new time-off or holiday request' })
@@ -208,12 +236,17 @@ export class LeaveController {
     description: 'Leave request successfully moved to Pending Review',
   })
   @ApiResponse({ status: 404, description: 'Leave request not found' })
-  async review(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: any) {
+  async review(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+    @Body() body?: TransitionLeaveDto,
+  ) {
     const supervisorId = req.user?.sub;
     if (!supervisorId) {
       throw new UnauthorizedException('Authentication session required');
     }
-    return this.leaveService.updateStatus(id, 'Pending Review', supervisorId);
+    const note = body?.notes || body?.rejectionReason || body?.reason;
+    return this.leaveService.updateStatus(id, 'Pending Review', supervisorId, note);
   }
 
   @RequirePermissions('approve:leave')
@@ -227,12 +260,17 @@ export class LeaveController {
     description: 'Leave request successfully approved',
   })
   @ApiResponse({ status: 404, description: 'Leave request not found' })
-  async approve(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: any) {
+  async approve(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+    @Body() body?: TransitionLeaveDto,
+  ) {
     const supervisorId = req.user?.sub;
     if (!supervisorId) {
       throw new UnauthorizedException('Authentication session required');
     }
-    return this.leaveService.updateStatus(id, 'Approved', supervisorId);
+    const note = body?.notes || body?.rejectionReason || body?.reason;
+    return this.leaveService.updateStatus(id, 'Approved', supervisorId, note);
   }
 
   @RequirePermissions('approve:leave')
@@ -244,11 +282,16 @@ export class LeaveController {
     description: 'Leave request successfully rejected',
   })
   @ApiResponse({ status: 404, description: 'Leave request not found' })
-  async reject(@Param('id', new ParseUUIDPipe()) id: string, @Req() req: any) {
+  async reject(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+    @Body() body?: TransitionLeaveDto,
+  ) {
     const supervisorId = req.user?.sub;
     if (!supervisorId) {
       throw new UnauthorizedException('Authentication session required');
     }
-    return this.leaveService.updateStatus(id, 'Rejected', supervisorId);
+    const note = body?.rejectionReason || body?.reason || body?.notes;
+    return this.leaveService.updateStatus(id, 'Rejected', supervisorId, note);
   }
 }

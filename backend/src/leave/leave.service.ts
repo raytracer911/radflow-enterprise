@@ -213,19 +213,19 @@ export class LeaveService {
     id: string,
     status: 'Pending Review' | 'Approved' | 'Rejected',
     approvedByUserId: string,
+    supervisorNote?: string,
   ) {
     const leave = await this.prisma.leaveRequest.findUnique({
       where: { id },
       include: {
         staff: true,
-        leaveTypeRelation: true,
       },
     });
     if (!leave) {
       throw new NotFoundException(`Leave request with ID ${id} not found`);
     }
 
-    // Role verification
+    // Role check for supervisor/admin
     const user = await this.prisma.user.findUnique({
       where: { id: approvedByUserId },
       include: { role: true },
@@ -239,7 +239,7 @@ export class LeaveService {
       );
     }
 
-    // Sequential transitions
+    // Sequential transitions (allows approval/rejection from either Submitted or Pending Review)
     if (status === 'Pending Review') {
       if (leave.status !== 'Submitted') {
         throw new BadRequestException(
@@ -247,9 +247,9 @@ export class LeaveService {
         );
       }
     } else if (status === 'Approved' || status === 'Rejected') {
-      if (leave.status !== 'Pending Review') {
+      if (leave.status !== 'Pending Review' && leave.status !== 'Submitted') {
         throw new BadRequestException(
-          `Cannot transition from ${leave.status} to ${status}. Request must be in Pending Review status.`,
+          `Cannot transition from ${leave.status} to ${status}. Request must be in Submitted or Pending Review status.`,
         );
       }
     }
@@ -331,6 +331,13 @@ export class LeaveService {
       }
     }
 
+    let updatedReason = leave.reason;
+    if (status === 'Rejected' && supervisorNote) {
+      updatedReason = leave.reason
+        ? `${leave.reason} [Supervisor Rejection Note: ${supervisorNote}]`
+        : `[Supervisor Rejection Note: ${supervisorNote}]`;
+    }
+
     // Atomically update status and flip availability to Off Duty on approval
     const result = await this.prisma.$transaction(async (tx) => {
       const updatedLeave = await tx.leaveRequest.update({
@@ -339,6 +346,7 @@ export class LeaveService {
           status,
           approvedBy: approvedByUserId,
           approvedAt: status === 'Approved' ? new Date() : null,
+          ...(updatedReason !== leave.reason ? { reason: updatedReason } : {}),
         },
         include: {
           staff: true,
@@ -374,8 +382,9 @@ export class LeaveService {
         staffId: leave.staffId,
         staffName: `${leave.staff.firstName} ${leave.staff.lastName}`,
         status,
+        ...(supervisorNote ? { supervisorNote } : {}),
       },
-      `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.`,
+      `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.${supervisorNote ? ` Note: ${supervisorNote}` : ''}`,
     );
 
     return result;
