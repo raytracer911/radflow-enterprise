@@ -966,9 +966,9 @@ export function RadiographerDashboardContent() {
                   </span>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-white/10 flex justify-between items-center text-[11px] text-slate-400 font-semibold">
+                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
                   <span>Shift Status: Active</span>
-                  <span>Supervisor: On Call</span>
+                  <span className="text-emerald-400 font-mono">● Roster Verified</span>
                 </div>
               </div>
             </div>
