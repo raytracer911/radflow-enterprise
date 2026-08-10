@@ -223,13 +223,24 @@ export class NotificationService {
     const skip = (page - 1) * limit;
     const take = limit;
 
-    const where: any = { userId };
+    const userFilter = {
+      OR: [{ userId }, { userId: null }],
+    };
+
+    let where: any = userFilter;
     if (search && search.trim() !== '') {
-      where.OR = [
-        { title: { contains: search, mode: 'insensitive' } },
-        { body: { contains: search, mode: 'insensitive' } },
-        { notificationType: { contains: search, mode: 'insensitive' } },
-      ];
+      where = {
+        AND: [
+          userFilter,
+          {
+            OR: [
+              { title: { contains: search, mode: 'insensitive' } },
+              { body: { contains: search, mode: 'insensitive' } },
+              { notificationType: { contains: search, mode: 'insensitive' } },
+            ],
+          },
+        ],
+      };
     }
 
     const [notifications, total] = await Promise.all([
@@ -405,8 +416,11 @@ export class NotificationService {
 
   async getFeedForUser(userId: string) {
     const notifications = await this.prisma.notification.findMany({
-      where: { userId },
+      where: {
+        OR: [{ userId }, { userId: null }],
+      },
       orderBy: { sentAt: 'desc' },
+      take: 200,
     });
 
     const unread = notifications.filter((n) =>
@@ -427,12 +441,13 @@ export class NotificationService {
   async getUnreadForUser(userId: string) {
     return this.prisma.notification.findMany({
       where: {
-        userId,
+        OR: [{ userId }, { userId: null }],
         status: {
           in: ['Created', 'Queued', 'Sent', 'Delivered', 'Unread'],
         },
       },
       orderBy: { sentAt: 'desc' },
+      take: 100,
     });
   }
 

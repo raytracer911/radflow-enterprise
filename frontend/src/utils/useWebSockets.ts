@@ -114,11 +114,18 @@ export function useWebSockets() {
               }
 
               useNotificationStore.getState().addNotification({
+                id: data.id,
                 title: data.title || 'Notification',
                 message: data.body || data.message || '',
                 type: priority === 'emergency' ? 'error' : priority === 'high' ? 'warning' : 'info',
+                createdAt: data.sentAt || data.createdAt || new Date().toISOString(),
+                payload: data.payload,
+                category: data.category || notifType,
               });
-              useNotificationStore.getState().fetchNotifications();
+              // Debounce backend sync without discarding local item
+              setTimeout(() => {
+                useNotificationStore.getState().fetchNotifications();
+              }, 600);
               window.dispatchEvent(new CustomEvent('notification_sent', { detail: data }));
             }
           }
