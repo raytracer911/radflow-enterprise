@@ -74,7 +74,7 @@ export interface EquipmentItem {
 
 const MODALITY_OPTIONS = [
   { id: 'C-Arm', label: 'C-Arm (Fluoroscopy)', icon: '🔬', color: 'border-indigo-500/40 text-indigo-400 bg-indigo-500/10' },
-  { id: 'CBCT', label: 'CBCT (Cone Beam 3D)', icon: '🦷', color: 'border-teal-500/40 text-teal-400 bg-teal-500/10' },
+  { id: 'CBCT', label: 'CBCT (Loop-X Neurosurgery 3D)', icon: '🧠', color: 'border-teal-500/40 text-teal-400 bg-teal-500/10' },
   { id: 'X-Ray', label: 'X-Ray (Static & Mobile)', icon: '🦴', color: 'border-amber-500/40 text-amber-400 bg-amber-500/10' },
   { id: 'CT', label: 'CT (Computed Tomography)', icon: '⭕', color: 'border-rose-500/40 text-rose-400 bg-rose-500/10' },
   { id: 'MRI', label: 'MRI (Magnetic Resonance)', icon: '🧲', color: 'border-purple-500/40 text-purple-400 bg-purple-500/10' },
@@ -178,13 +178,21 @@ export default function EquipmentManagementPage() {
     let defaultRoom = 'Main Radiology Bay 1';
     let defaultDept = 'Diagnostic Radiology';
     let isPortableDefault = false;
+    let defaultManufacturer = '';
+    let defaultModel = '';
+    let defaultNotes = '';
 
     if (modality === 'C-Arm') {
       defaultRoom = 'OR Suite 4 (Surgical)';
       defaultDept = 'Theatre Support';
       isPortableDefault = true;
     } else if (modality === 'CBCT') {
-      defaultRoom = 'Dental & Maxillofacial Rm 3';
+      defaultRoom = 'Neurosurgery OR Suite 1 (Theatre)';
+      defaultDept = 'Theatre Support';
+      isPortableDefault = true;
+      defaultManufacturer = 'Brainlab';
+      defaultModel = 'Loop-X Mobile Robotic 3D CBCT';
+      defaultNotes = 'Intraoperative 2D/3D cone-beam robotic imaging system for neurosurgery, cranial and spinal navigation.';
     } else if (modality === 'CT') {
       defaultRoom = 'Trauma CT Bay 1';
       defaultDept = 'Emergency Imaging';
@@ -209,6 +217,9 @@ export default function EquipmentManagementPage() {
       room: prev.room || defaultRoom,
       department: defaultDept,
       isPortable: isPortableDefault,
+      manufacturer: prev.manufacturer || defaultManufacturer,
+      model: prev.model || defaultModel,
+      notes: prev.notes || defaultNotes,
       aeTitle: `${modality.slice(0, 4).toUpperCase()}_${Math.floor(10 + Math.random() * 90)}`,
     }));
   };
