@@ -50,6 +50,15 @@ interface TheatreRequest {
   } | null;
 }
 
+interface LeaveItem {
+  id: string;
+  startDate: string;
+  endDate: string;
+  leaveType?: { name: string } | null;
+  status: string;
+  reason?: string;
+}
+
 export default function RadiographerDashboard() {
   const router = useRouter();
   const { user, initializeAuth, accessToken } = useAuthStore();
@@ -58,6 +67,7 @@ export default function RadiographerDashboard() {
   const [selectedStaffId, setSelectedStaffId] = useState<string>('');
   const [myEmergencies, setMyEmergencies] = useState<EmergencyRequest[]>([]);
   const [myTheatres, setMyTheatres] = useState<TheatreRequest[]>([]);
+  const [myLeaves, setMyLeaves] = useState<LeaveItem[]>([]);
   const [completedCount, setCompletedCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -89,11 +99,14 @@ export default function RadiographerDashboard() {
       setStaffList(staffData);
 
       // Auto-select logged-in user's profile if it matches, otherwise select first active
-      if (!selectedStaffId && staffData.length > 0) {
+      let activeStaffId = selectedStaffId;
+      if (!activeStaffId && staffData.length > 0) {
         const matching = staffData.find((s) => s.userId === user?.id);
         if (matching) {
+          activeStaffId = matching.id;
           setSelectedStaffId(matching.id);
         } else {
+          activeStaffId = staffData[0].id;
           setSelectedStaffId(staffData[0].id);
         }
       }
@@ -114,21 +127,32 @@ export default function RadiographerDashboard() {
       const thRaw = await thRes.json();
       const thData: TheatreRequest[] = Array.isArray(thRaw.data) ? thRaw.data : (Array.isArray(thRaw) ? thRaw : []);
 
+      // 4. Fetch personal leave requests for active staff profile
+      if (activeStaffId) {
+        const leaveRes = await fetch(`${API_BASE_URL}/leave?staffId=${activeStaffId}&limit=10`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        }).catch(() => null);
+        if (leaveRes && leaveRes.ok) {
+          const leaveRaw = await leaveRes.json();
+          const leaveData = Array.isArray(leaveRaw.data) ? leaveRaw.data : (Array.isArray(leaveRaw) ? leaveRaw : []);
+          setMyLeaves(leaveData);
+        }
+      }
+
       // Filter tasks assigned to currently selected staff ID
-      if (selectedStaffId) {
-        // Find tasks where assignment.staffId matches selectedStaffId
+      if (activeStaffId) {
         const activeEm = emData.filter(
-          (req: EmergencyRequest) => req.assignment?.staffId === selectedStaffId && req.status !== 'Completed'
+          (req: EmergencyRequest) => req.assignment?.staffId === activeStaffId && req.status !== 'Completed'
         );
         const activeTh = thData.filter(
-          (req: TheatreRequest) => req.assignment?.staffId === selectedStaffId && req.status !== 'Completed'
+          (req: TheatreRequest) => req.assignment?.staffId === activeStaffId && req.status !== 'Completed'
         );
 
         const compEmCount = emData.filter(
-          (req: EmergencyRequest) => req.assignment?.staffId === selectedStaffId && req.status === 'Completed'
+          (req: EmergencyRequest) => req.assignment?.staffId === activeStaffId && req.status === 'Completed'
         ).length;
         const compThCount = thData.filter(
-          (req: TheatreRequest) => req.assignment?.staffId === selectedStaffId && req.status === 'Completed'
+          (req: TheatreRequest) => req.assignment?.staffId === activeStaffId && req.status === 'Completed'
         ).length;
 
         setMyEmergencies(activeEm);
@@ -346,6 +370,56 @@ export default function RadiographerDashboard() {
                   </div>
                 ) : (
                   <p className="text-xs text-[var(--foreground)] opacity-50 italic">No matching technologist profile found.</p>
+                )}
+              </div>
+
+              {/* My Leave & Time-Off Status Card */}
+              <div className="clay-card p-6 space-y-4">
+                <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-3">
+                  <h3 className="text-xs font-bold text-[var(--foreground)] opacity-80 uppercase tracking-wider flex items-center gap-1.5">
+                    <span>🏖️</span>
+                    <span>My Leave & Time-Off</span>
+                  </h3>
+                  <button
+                    onClick={() => router.push('/leave')}
+                    className="text-[11px] font-bold text-hospital-blue hover:underline cursor-pointer flex items-center gap-1"
+                  >
+                    <span>Request Leave</span>
+                    <span>→</span>
+                  </button>
+                </div>
+
+                {myLeaves.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-[var(--foreground)] opacity-50 italic">
+                    No active or pending leave requests.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {myLeaves.slice(0, 4).map((l) => (
+                      <div key={l.id} className="p-2.5 rounded-xl bg-[var(--background)]/60 border border-[var(--glass-border)] flex items-center justify-between text-xs">
+                        <div>
+                          <div className="font-semibold text-[var(--foreground)] font-mono text-[11px]">
+                            {new Date(l.startDate).toLocaleDateString([], { month: 'short', day: 'numeric' })} - {new Date(l.endDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
+                          </div>
+                          <div className="text-[10px] text-[var(--foreground)] opacity-60">
+                            {l.leaveType?.name || 'Annual Leave'}
+                          </div>
+                        </div>
+
+                        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
+                          l.status === 'Approved'
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                            : l.status === 'Rejected'
+                            ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                            : l.status === 'Pending Review'
+                            ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                            : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                        }`}>
+                          {l.status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>

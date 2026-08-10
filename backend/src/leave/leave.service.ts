@@ -22,10 +22,34 @@ export class LeaveService {
     private readonly gateway: AppGateway,
   ) {}
 
-  async findAll(page = 1, limit = 20) {
+  async findAll(
+    page = 1,
+    limit = 20,
+    query?: { staffId?: string; status?: string; search?: string },
+  ) {
     const skip = (page - 1) * limit;
+    const where: any = {};
+
+    if (query?.staffId && query.staffId.trim() !== '') {
+      where.staffId = query.staffId.trim();
+    }
+    if (query?.status && query.status !== 'ALL') {
+      where.status = { equals: query.status, mode: 'insensitive' };
+    }
+    if (query?.search && query.search.trim() !== '') {
+      const q = query.search.trim();
+      where.OR = [
+        { staff: { firstName: { contains: q, mode: 'insensitive' } } },
+        { staff: { lastName: { contains: q, mode: 'insensitive' } } },
+        { staff: { employeeNumber: { contains: q, mode: 'insensitive' } } },
+        { reason: { contains: q, mode: 'insensitive' } },
+        { leaveType: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+
     const [data, total] = await Promise.all([
       this.prisma.leaveRequest.findMany({
+        where,
         skip,
         take: limit,
         orderBy: { startDate: 'desc' },
@@ -44,7 +68,7 @@ export class LeaveService {
           },
         },
       }),
-      this.prisma.leaveRequest.count(),
+      this.prisma.leaveRequest.count({ where }),
     ]);
 
     const totalPages = Math.ceil(total / limit);
@@ -565,4 +589,55 @@ export class LeaveService {
 
     return result;
   }
+
+  async cancel(id: string, userId: string) {
+    const leave = await this.prisma.leaveRequest.findUnique({
+      where: { id },
+      include: { staff: true },
+    });
+    if (!leave) {
+      throw new NotFoundException(`Leave request with ID ${id} not found`);
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { role: true },
+    });
+    const isAdminOrSup =
+      user &&
+      ['Supervisor', 'Administrator', 'Department Administrator'].includes(
+        user.role.name,
+      );
+    const isOwner =
+      leave.staff.userId === userId || user?.staffId === leave.staffId;
+
+    if (!isAdminOrSup && !isOwner) {
+      throw new ForbiddenException(
+        'You are not authorized to cancel this leave request',
+      );
+    }
+
+    if (leave.status === 'Approved') {
+      await this.prisma.staff
+        .update({
+          where: { id: leave.staffId },
+          data: { availability: 'Available' },
+        })
+        .catch(() => {});
+    }
+
+    const deleted = await this.prisma.leaveRequest.delete({
+      where: { id },
+    });
+
+    this.gateway.broadcast('leave_updated', { id, action: 'cancelled' });
+    this.gateway.broadcast('leave_status_changed', {
+      id,
+      status: 'Cancelled',
+      staffId: leave.staffId,
+    });
+
+    return { success: true, message: 'Leave request cancelled successfully' };
+  }
 }
+

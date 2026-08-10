@@ -664,17 +664,17 @@ export default function StaffDirectoryPage() {
                       </div>
                     </div>
 
-                    {leave.status === 'Pending' && (
+                    {['Submitted', 'Pending Review', 'Pending'].includes(leave.status) && (
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => handleProcessLeave(leave.id, 'Approved')}
-                          className="clay-btn clay-btn-success text-xs px-3.5 py-2"
+                          className="clay-btn clay-btn-success text-xs px-3.5 py-2 cursor-pointer"
                         >
                           Approve
                         </button>
                         <button
                           onClick={() => handleProcessLeave(leave.id, 'Rejected')}
-                          className="clay-btn clay-btn-danger text-xs px-3.5 py-2"
+                          className="clay-btn clay-btn-danger text-xs px-3.5 py-2 cursor-pointer"
                         >
                           Reject
                         </button>

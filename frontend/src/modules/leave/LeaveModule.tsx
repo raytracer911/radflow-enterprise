@@ -15,6 +15,7 @@ interface Staff {
   firstName: string;
   lastName: string;
   employeeNumber: string;
+  userId?: string | null;
   department?: Department | null;
 }
 
@@ -89,7 +90,15 @@ export default function LeaveModule() {
   // Calendar State
   const [currentDate, setCurrentDate] = useState(new Date());
 
-  const isSupervisorOrAdmin = user?.role === 'Administrator' || user?.role === 'Supervisor';
+  const userRoleName = (
+    typeof user?.role === 'object' ? (user?.role as any)?.name : user?.role
+  ) || (user?.roles && user?.roles[0]) || (user as any)?.roleName || '';
+
+  const isSupervisorOrAdmin = ['administrator', 'supervisor', 'department administrator'].includes(userRoleName.toLowerCase());
+
+  const currentStaffId = (user as any)?.staffId || (user as any)?.staff?.id || staffList.find(s => s.userId === user?.id)?.id || '';
+
+  const [viewScope, setViewScope] = useState<'all' | 'my'>(isSupervisorOrAdmin ? 'all' : 'my');
 
   // Calculate day count
   const calculateDays = (start: string, end: string) => {
@@ -190,9 +199,19 @@ export default function LeaveModule() {
     };
   }, [fetchRequests, fetchCalendarLeaves]);
 
-  // Filtered Requests
-  const filteredRequests = useMemo(() => {
+  // Filtered Requests based on viewScope and search
+  const myRequests = useMemo(() => {
     return requests.filter((req) => {
+      if (currentStaffId && req.staffId === currentStaffId) return true;
+      if (user?.id && req.staff?.userId === user.id) return true;
+      return false;
+    });
+  }, [requests, currentStaffId, user?.id]);
+
+  const displayedList = viewScope === 'my' ? myRequests : requests;
+
+  const filteredRequests = useMemo(() => {
+    return displayedList.filter((req) => {
       if (selectedStatusFilter !== 'ALL' && req.status.toLowerCase() !== selectedStatusFilter.toLowerCase()) {
         return false;
       }
@@ -207,13 +226,13 @@ export default function LeaveModule() {
       }
       return true;
     });
-  }, [requests, selectedStatusFilter, searchQuery]);
+  }, [displayedList, selectedStatusFilter, searchQuery]);
 
   // KPI Counts
-  const totalCount = requests.length;
-  const pendingCount = requests.filter((r) => r.status === 'Submitted' || r.status === 'Pending Review').length;
-  const approvedCount = requests.filter((r) => r.status === 'Approved').length;
-  const rejectedCount = requests.filter((r) => r.status === 'Rejected').length;
+  const totalCount = displayedList.length;
+  const pendingCount = displayedList.filter((r) => r.status === 'Submitted' || r.status === 'Pending Review').length;
+  const approvedCount = displayedList.filter((r) => r.status === 'Approved').length;
+  const rejectedCount = displayedList.filter((r) => r.status === 'Rejected').length;
 
   // Submit Leave Request
   const handleSubmit = async (e: React.FormEvent) => {
@@ -387,6 +406,38 @@ export default function LeaveModule() {
       notify(err instanceof Error ? err.message : 'Error rejecting leave request', 'error');
     } finally {
       setIsRejectingSubmitting(false);
+    }
+  };
+
+  // Cancel Request Action (for employee or manager)
+  const handleCancelRequest = async (req: LeaveRequest) => {
+    const days = calculateDays(req.startDate, req.endDate);
+    const confirmed = await confirmDialog(
+      `Cancel your ${days}-day leave request (${new Date(req.startDate).toLocaleDateString()} to ${new Date(req.endDate).toLocaleDateString()})? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    try {
+      setLoading(true);
+      const token = getAuthToken();
+      const baseUrl = getApiBaseUrl();
+      const res = await customFetch(`${baseUrl}/leave/${req.id}`, {
+        method: 'DELETE',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.error?.message || errData.message || 'Failed to cancel leave request');
+      }
+
+      notify('Leave request cancelled successfully.', 'success');
+      fetchRequests();
+      fetchCalendarLeaves();
+    } catch (err: unknown) {
+      notify(err instanceof Error ? err.message : 'Error cancelling leave', 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -771,14 +822,45 @@ export default function LeaveModule() {
       {/* Tab 1: Requests List */}
       {activeTab === 'list' && (
         <div className="space-y-4">
-          {/* Filter Toolbar */}
-          <div className="clay-card p-5 rounded-2xl border border-[var(--glass-border)] shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Scope Switcher & Filter Toolbar */}
+          <div className="clay-card p-5 rounded-2xl border border-[var(--glass-border)] shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            
+            {/* View Scope Toggle */}
+            <div className="flex items-center gap-2 p-1 rounded-xl bg-[var(--background)]/90 border border-[var(--glass-border)] shrink-0 shadow-inner">
+              {isSupervisorOrAdmin && (
+                <button
+                  type="button"
+                  onClick={() => setViewScope('all')}
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    viewScope === 'all'
+                      ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
+                      : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
+                  }`}
+                >
+                  <span>🏢 All Department Requests</span>
+                  <span className="font-mono text-[10px] opacity-80">({requests.length})</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setViewScope('my')}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  viewScope === 'my'
+                    ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
+                    : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
+                }`}
+              >
+                <span>👤 My Requests</span>
+                <span className="font-mono text-[10px] opacity-80">({myRequests.length})</span>
+              </button>
+            </div>
+
             {/* Status Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-1 max-w-full">
               {[
-                { id: 'ALL', label: 'All Requests', count: totalCount },
-                { id: 'Submitted', label: 'Submitted', count: requests.filter((r) => r.status === 'Submitted').length },
-                { id: 'Pending Review', label: 'Pending Review', count: requests.filter((r) => r.status === 'Pending Review').length },
+                { id: 'ALL', label: 'All', count: totalCount },
+                { id: 'Submitted', label: 'Submitted', count: displayedList.filter((r) => r.status === 'Submitted').length },
+                { id: 'Pending Review', label: 'Pending Review', count: displayedList.filter((r) => r.status === 'Pending Review').length },
                 { id: 'Approved', label: 'Approved', count: approvedCount },
                 { id: 'Rejected', label: 'Rejected', count: rejectedCount },
               ].map((pill) => {
@@ -788,7 +870,7 @@ export default function LeaveModule() {
                     type="button"
                     key={pill.id}
                     onClick={() => setSelectedStatusFilter(pill.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer flex items-center gap-1.5 ${
                       isSelected
                         ? 'bg-hospital-blue text-white shadow-md shadow-hospital-blue/30'
                         : 'bg-[var(--background)]/70 text-[var(--foreground)] opacity-70 hover:opacity-100 border border-[var(--glass-border)]'
@@ -802,7 +884,7 @@ export default function LeaveModule() {
             </div>
 
             {/* Search Bar */}
-            <div className="relative w-full md:w-72 shrink-0">
+            <div className="relative w-full lg:w-64 shrink-0">
               <input
                 type="text"
                 placeholder="Search clinician, dept, notes..."
@@ -829,6 +911,8 @@ export default function LeaveModule() {
                 <p className="max-w-md mx-auto">
                   {selectedStatusFilter !== 'ALL'
                     ? `No leave requests matching status "${selectedStatusFilter}".`
+                    : viewScope === 'my'
+                    ? 'You have not submitted any leave requests yet. Click "New Request" above to file for time off.'
                     : 'There are currently no leave requests in the system. Click "New Request" to create one.'}
                 </p>
               </div>
@@ -841,8 +925,8 @@ export default function LeaveModule() {
                       <th className="py-3.5 px-4">Leave Duration</th>
                       <th className="py-3.5 px-4">Type</th>
                       <th className="py-3.5 px-4">Employee Reason</th>
-                      <th className="py-3.5 px-4">Status & Notes</th>
-                      {isSupervisorOrAdmin && <th className="py-3.5 px-4 text-right">Supervisor Actions</th>}
+                      <th className="py-3.5 px-4">Status & Feedback</th>
+                      <th className="py-3.5 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--glass-border)]">
@@ -854,6 +938,7 @@ export default function LeaveModule() {
                       const isRejected = req.status === 'Rejected';
                       const isPendingReview = req.status === 'Pending Review';
                       const isSubmitted = req.status === 'Submitted';
+                      const isOwner = (currentStaffId && req.staffId === currentStaffId) || (user?.id && req.staff?.userId === user.id);
 
                       return (
                         <tr key={req.id} className="hover:bg-[var(--glass-bg)] transition-colors">
@@ -861,6 +946,11 @@ export default function LeaveModule() {
                           <td className="py-4 px-4 font-semibold">
                             <div className="font-bold text-[var(--foreground)]">
                               {req.staff?.firstName} {req.staff?.lastName}
+                              {isOwner && (
+                                <span className="ml-2 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-hospital-blue/20 text-hospital-blue border border-hospital-blue/30">
+                                  You
+                                </span>
+                              )}
                             </div>
                             <div className="text-[11px] text-[var(--foreground)] opacity-60 flex items-center gap-1.5 mt-0.5">
                               <span>🏢 {req.staff?.department?.name || 'Diagnostic Radiology'}</span>
@@ -914,65 +1004,90 @@ export default function LeaveModule() {
                                   <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
                                   REJECTED
                                 </span>
+                                {req.reason && (
+                                  <div className="text-[10px] text-rose-300/90 font-medium bg-rose-500/10 border border-rose-500/20 rounded p-1.5 max-w-[200px] mt-0.5">
+                                    {req.reason}
+                                  </div>
+                                )}
                               </div>
                             ) : isPendingReview ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1">
-                                <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
-                                PENDING REVIEW
-                              </span>
+                              <div className="space-y-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse" />
+                                  PENDING REVIEW
+                                </span>
+                                <div className="text-[10px] text-amber-400/80 font-mono">
+                                  Under supervisor review
+                                </div>
+                              </div>
                             ) : (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 inline-flex items-center gap-1">
-                                <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
-                                SUBMITTED
-                              </span>
+                              <div className="space-y-1">
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/40 inline-flex items-center gap-1">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-sky-400" />
+                                  SUBMITTED
+                                </span>
+                                <div className="text-[10px] text-sky-400/80 font-mono">
+                                  Queued for decision
+                                </div>
+                              </div>
                             )}
                           </td>
 
-                          {/* Supervisor Actions */}
-                          {isSupervisorOrAdmin && (
-                            <td className="py-4 px-4 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                {isSubmitted && (
+                          {/* Actions */}
+                          <td className="py-4 px-4 text-right">
+                            <div className="flex items-center justify-end gap-2">
+                              {isSupervisorOrAdmin && isSubmitted && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleReview(req)}
+                                  className="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-all cursor-pointer shadow-xs"
+                                  title="Move to Pending Review"
+                                >
+                                  Review
+                                </button>
+                              )}
+
+                              {isSupervisorOrAdmin && (isSubmitted || isPendingReview) && (
+                                <>
                                   <button
                                     type="button"
-                                    onClick={() => handleReview(req)}
-                                    className="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 transition-all cursor-pointer shadow-xs"
-                                    title="Move to Pending Review"
+                                    onClick={() => handleApprove(req)}
+                                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-md shadow-emerald-600/20"
+                                    title="Approve Leave Request"
                                   >
-                                    Review
+                                    Approve
                                   </button>
-                                )}
 
-                                {(isSubmitted || isPendingReview) && (
-                                  <>
-                                    <button
-                                      type="button"
-                                      onClick={() => handleApprove(req)}
-                                      className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition-all cursor-pointer shadow-md shadow-emerald-600/20"
-                                      title="Approve Leave Request"
-                                    >
-                                      Approve
-                                    </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenRejectModal(req)}
+                                    className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 transition-all cursor-pointer"
+                                    title="Reject with Notes"
+                                  >
+                                    Reject
+                                  </button>
+                                </>
+                              )}
 
-                                    <button
-                                      type="button"
-                                      onClick={() => handleOpenRejectModal(req)}
-                                      className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-500/15 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/30 transition-all cursor-pointer"
-                                      title="Reject with Notes"
-                                    >
-                                      Reject
-                                    </button>
-                                  </>
-                                )}
+                              {/* Clinician Cancel button for pending requests */}
+                              {isOwner && (isSubmitted || isPendingReview) && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleCancelRequest(req)}
+                                  className="px-2.5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/30 transition-all cursor-pointer"
+                                  title="Cancel and withdraw this leave request"
+                                >
+                                  Cancel
+                                </button>
+                              )}
 
-                                {(isApproved || isRejected) && (
-                                  <span className="text-[10px] font-mono text-[var(--foreground)] opacity-40">
-                                    Resolved
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                          )}
+                              {(isApproved || isRejected) && !isSupervisorOrAdmin && (
+                                <span className="text-[10px] font-mono text-[var(--foreground)] opacity-40">
+                                  Resolved
+                                </span>
+                              )}
+                            </div>
+                          </td>
                         </tr>
                       );
                     })}

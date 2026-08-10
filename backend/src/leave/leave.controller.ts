@@ -4,6 +4,7 @@ import {
   Post,
   Patch,
   Put,
+  Delete,
   Body,
   Param,
   Query,
@@ -24,8 +25,8 @@ import {
   ApiBearerAuth,
   ApiProperty,
 } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, IsOptional, IsInt, Min } from 'class-validator';
 import { Type } from 'class-transformer';
+import { IsOptional, IsString, IsInt, Min } from 'class-validator';
 
 export class CreateLeaveRequestDto {
   @ApiProperty({
@@ -126,6 +127,30 @@ export class LeaveQueryDto {
   @IsInt()
   @Min(1)
   limit?: number = 20;
+
+  @ApiProperty({
+    description: 'Filter by staff profile UUID',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  staffId?: string;
+
+  @ApiProperty({
+    description: 'Filter by leave status (Submitted, Pending Review, Approved, Rejected, ALL)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  status?: string;
+
+  @ApiProperty({
+    description: 'Search staff name or reason',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  search?: string;
 }
 
 export class LeaveCalendarQueryDto {
@@ -187,7 +212,7 @@ export class LeaveController {
   @ApiOperation({ summary: 'List leave tracking history logs (Paginated)' })
   @ApiResponse({ status: 200, description: 'Returns paginated leave requests' })
   async findAll(@Query() query: LeaveQueryDto) {
-    return this.leaveService.findAll(query.page, query.limit);
+    return this.leaveService.findAll(query.page, query.limit, query);
   }
 
   @Get('calendar')
@@ -328,5 +353,21 @@ export class LeaveController {
     const note = body.rejectionReason || body.reason || body.notes;
     return this.leaveService.updateStatus(id, targetStatus, supervisorId, note);
   }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Cancel a pending or submitted leave request' })
+  @ApiResponse({ status: 200, description: 'Leave request cancelled successfully' })
+  async cancel(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+  ) {
+    const userId = req.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException('Authentication session required');
+    }
+    return this.leaveService.cancel(id, userId);
+  }
 }
+
 
