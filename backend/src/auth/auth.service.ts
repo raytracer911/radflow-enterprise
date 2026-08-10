@@ -37,42 +37,89 @@ export class AuthService {
   // Register a new user
   async register(dto: {
     username: string;
-    email: string;
-    passwordHash: string;
-    roleName: string;
+    email?: string;
+    password?: string;
+    passwordHash?: string;
+    roleName?: string;
+    roleId?: string;
+    staffId?: string;
   }) {
-    // Check if username/email exists
-    const existingUser = await this.prisma.user.findFirst({
-      where: {
-        OR: [{ username: dto.username }, { email: dto.email }],
-      },
-    });
-
-    if (existingUser) {
-      throw new ConflictException('Username or email already exists');
+    const rawPassword = dto.password || dto.passwordHash;
+    if (!rawPassword) {
+      throw new BadRequestException('Password is required');
     }
 
-    // Find role
-    const role = await this.prisma.role.findUnique({
-      where: { name: dto.roleName },
+    const cleanUsername = dto.username.trim();
+    if (!cleanUsername) {
+      throw new BadRequestException('Username is required');
+    }
+
+    // Default email if missing
+    let cleanEmail = dto.email?.trim();
+    if (!cleanEmail) {
+      cleanEmail = `${cleanUsername.toLowerCase()}@radflow.local`;
+    }
+
+    // Check if username exists
+    const existingUserByUsername = await this.prisma.user.findUnique({
+      where: { username: cleanUsername },
     });
+    if (existingUserByUsername) {
+      throw new ConflictException(`Username "${cleanUsername}" already exists.`);
+    }
+
+    // Check if email exists for another user
+    const existingUserByEmail = await this.prisma.user.findFirst({
+      where: { email: { equals: cleanEmail, mode: 'insensitive' } },
+    });
+    if (existingUserByEmail) {
+      // If email is already tied to a user, make it distinct for this new login
+      cleanEmail = `${cleanUsername.toLowerCase()}.${Date.now().toString().slice(-4)}@radflow.local`;
+    }
+
+    // Find role (by ID, Name, or case-insensitive matching)
+    let role = null;
+    if (dto.roleId) {
+      role = await this.prisma.role.findUnique({ where: { id: dto.roleId } });
+    }
+    if (!role && dto.roleName) {
+      role = await this.prisma.role.findFirst({
+        where: { name: { equals: dto.roleName, mode: 'insensitive' } },
+      });
+      if (!role) {
+        role = await this.prisma.role.findFirst({
+          where: { name: { contains: dto.roleName, mode: 'insensitive' } },
+        });
+      }
+    }
     if (!role) {
-      throw new BadRequestException(`Role ${dto.roleName} does not exist`);
+      role = await this.prisma.role.findFirst({
+        where: { name: { in: ['Radiographer', 'Staff', 'Supervisor', 'Administrator'] } },
+      });
+    }
+    if (!role) {
+      role = await this.prisma.role.findFirst();
+    }
+    if (!role) {
+      throw new BadRequestException('No system roles available in database.');
     }
 
     const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(dto.passwordHash, salt);
+    const hashedPassword = await bcrypt.hash(rawPassword, salt);
 
-    // Find if a Staff member exists with this email
-    const existingStaff = await this.prisma.staff.findFirst({
-      where: { email: { equals: dto.email, mode: 'insensitive' } },
-    });
+    // Resolve staff linking
+    let resolvedStaffId: string | null = dto.staffId || null;
 
-    let staffId: string | null = null;
+    if (!resolvedStaffId && cleanEmail) {
+      const existingStaff = await this.prisma.staff.findFirst({
+        where: { email: { equals: cleanEmail, mode: 'insensitive' } },
+      });
+      if (existingStaff) {
+        resolvedStaffId = existingStaff.id;
+      }
+    }
 
-    if (existingStaff) {
-      staffId = existingStaff.id;
-    } else {
+    if (!resolvedStaffId) {
       // Find a default department
       const dept = await this.prisma.department.findFirst({
         where: { name: { contains: 'Radiology', mode: 'insensitive' } },
@@ -84,10 +131,10 @@ export class AuthService {
       const newStaff = await this.prisma.staff.create({
         data: {
           employeeNumber: `EMP-${Date.now()}`,
-          firstName: dto.username,
+          firstName: cleanUsername,
           lastName: 'Staff',
           mobileNumber: '0000000000',
-          email: dto.email,
+          email: cleanEmail,
           departmentId: defaultDeptId,
           employmentStatus: 'Full-Time',
           isActive: true,
@@ -95,29 +142,29 @@ export class AuthService {
           availability: 'Available',
         },
       });
-      staffId = newStaff.id;
+      resolvedStaffId = newStaff.id;
     }
 
     const newUser = await this.prisma.user.create({
       data: {
-        username: dto.username,
-        email: dto.email,
-        passwordHash,
+        username: cleanUsername,
+        email: cleanEmail,
+        passwordHash: hashedPassword,
         isActive: true,
         isLocked: false,
         roleId: role.id,
-        passwordHistory: JSON.stringify([passwordHash]),
+        passwordHistory: JSON.stringify([hashedPassword]),
         passwordChangedAt: new Date(),
-        staffId,
+        staffId: resolvedStaffId,
       },
       include: {
         role: true,
       },
     });
 
-    if (staffId) {
+    if (resolvedStaffId) {
       await this.prisma.staff.update({
-        where: { id: staffId },
+        where: { id: resolvedStaffId },
         data: { userId: newUser.id },
       });
     }
@@ -127,6 +174,7 @@ export class AuthService {
       username: newUser.username,
       email: newUser.email,
       roles: [newUser.role.name],
+      staffId: resolvedStaffId,
     };
   }
 

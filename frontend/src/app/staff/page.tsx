@@ -10,6 +10,7 @@ import { notify, confirmDialog } from '@/utils/dialog';
 
 interface StaffProfile {
   id: string;
+  employeeNumber?: string;
   firstName: string;
   lastName: string;
   mobileNumber: string;
@@ -73,6 +74,7 @@ export default function StaffDirectoryPage() {
   const [createLoginForm, setCreateLoginForm] = useState({
     username: '',
     password: '',
+    roleName: 'Radiographer',
   });
 
   // New leave request form state
@@ -391,10 +393,12 @@ export default function StaffDirectoryPage() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          username: createLoginForm.username,
-          email: createLoginStaff.email,
+          username: createLoginForm.username.trim(),
+          email: createLoginStaff.email || `${createLoginForm.username.trim().toLowerCase()}@radflow.local`,
+          password: createLoginForm.password,
           passwordHash: createLoginForm.password,
-          roleName: 'Radiographer', // Default role
+          roleName: createLoginForm.roleName || 'Radiographer',
+          staffId: createLoginStaff.id,
         }),
       });
 
@@ -403,12 +407,12 @@ export default function StaffDirectoryPage() {
         throw new Error(data.message || 'Registration failed');
       }
 
-      notify('User login credentials created and linked successfully!');
+      notify(`User login credentials created for ${createLoginStaff.firstName} ${createLoginStaff.lastName}!`, 'success');
       setCreateLoginStaff(null);
-      setCreateLoginForm({ username: '', password: '' });
+      setCreateLoginForm({ username: '', password: '', roleName: 'Radiographer' });
       fetchData();
     } catch (err: any) {
-      notify(err.message || 'Error creating user credentials');
+      notify(err.message || 'Error creating user credentials', 'error');
     }
   };
 
@@ -576,12 +580,18 @@ export default function StaffDirectoryPage() {
                         {!staff.userId && (
                           <button
                             onClick={() => {
+                              const autoUsername = `${staff.firstName.toLowerCase().replace(/[^a-z0-9]/g, '')}.${staff.lastName.toLowerCase().replace(/[^a-z0-9]/g, '')}`.slice(0, 20);
                               setCreateLoginStaff(staff);
-                              setCreateLoginForm({ username: '', password: '' });
+                              setCreateLoginForm({
+                                username: autoUsername,
+                                password: 'Password123!',
+                                roleName: 'Radiographer',
+                              });
                             }}
-                            className="clay-btn clay-btn-primary text-xs px-2.5 py-1.5 cursor-pointer"
+                            className="clay-btn clay-btn-primary text-xs px-2.5 py-1.5 cursor-pointer flex items-center gap-1"
                           >
-                            Create User Login
+                            <span>🔑</span>
+                            <span>Create User Login</span>
                           </button>
                         )}
                       </div>
@@ -893,48 +903,83 @@ export default function StaffDirectoryPage() {
       {/* Create Clinician User Login Modal */}
       {createLoginStaff && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--background)]/80 backdrop-blur-sm p-4">
-          <div className="clay-card p-6 w-full max-w-md shadow-2xl relative animate-fade-in">
-            <h3 className="text-lg font-bold text-[var(--foreground)] mb-2">Create Login Credentials</h3>
-            <p className="text-xs text-[var(--foreground)] opacity-70 mb-4">
-              Create credentials for <strong className="text-[var(--foreground)]">{createLoginStaff.firstName} {createLoginStaff.lastName}</strong>. 
-              The account will automatically link to email <span className="text-hospital-blue">{createLoginStaff.email}</span>.
-            </p>
+          <div className="clay-card p-6 w-full max-w-md shadow-2xl relative animate-fade-in space-y-4">
+            <div className="flex items-center gap-3 border-b border-[var(--glass-border)] pb-3">
+              <div className="h-10 w-10 rounded-xl bg-hospital-blue/15 text-hospital-blue flex items-center justify-center text-xl font-bold">
+                🔑
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[var(--foreground)]">Create Login Credentials</h3>
+                <p className="text-xs text-[var(--foreground)] opacity-70">
+                  {createLoginStaff.firstName} {createLoginStaff.lastName} ({createLoginStaff.employeeNumber})
+                </p>
+              </div>
+            </div>
+
             <form onSubmit={handleCreateLogin} className="space-y-4">
               <div>
-                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Desired Username</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Desired Username *</label>
                 <input
                   type="text"
                   value={createLoginForm.username}
                   onChange={(e) => setCreateLoginForm({ ...createLoginForm, username: e.target.value })}
                   placeholder="e.g. jdoe"
-                  className="w-full clay-input px-4 py-2.5 text-sm"
+                  className="w-full clay-input px-4 py-2.5 text-xs text-[var(--foreground)]"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">Password</label>
+                <label className="block text-xs text-[var(--foreground)] opacity-70 mb-1.5 uppercase font-semibold">System Access Role *</label>
+                <select
+                  value={createLoginForm.roleName}
+                  onChange={(e) => setCreateLoginForm({ ...createLoginForm, roleName: e.target.value })}
+                  className="w-full clay-input px-4 py-2.5 text-xs text-[var(--foreground)]"
+                >
+                  <option value="Radiographer">Radiographer / Technologist</option>
+                  <option value="Receptionist">Receptionist / Front-Desk</option>
+                  <option value="Supervisor">Supervisor</option>
+                  <option value="Nurse">Nurse</option>
+                  <option value="Staff">General Staff</option>
+                  <option value="Administrator">Administrator</option>
+                </select>
+              </div>
+
+              <div>
+                <div className="flex justify-between items-center mb-1.5">
+                  <label className="block text-xs text-[var(--foreground)] opacity-70 uppercase font-semibold">Password *</label>
+                  <button
+                    type="button"
+                    onClick={() => setCreateLoginForm({ ...createLoginForm, password: 'Password123!' })}
+                    className="text-[10px] text-hospital-blue hover:underline cursor-pointer"
+                  >
+                    Use &quot;Password123!&quot;
+                  </button>
+                </div>
                 <input
-                  type="password"
+                  type="text"
                   value={createLoginForm.password}
                   onChange={(e) => setCreateLoginForm({ ...createLoginForm, password: e.target.value })}
-                  placeholder="••••••••••••"
-                  className="w-full clay-input px-4 py-2.5 text-sm"
+                  placeholder="e.g. Password123!"
+                  className="w-full clay-input px-4 py-2.5 text-xs text-[var(--foreground)] font-mono"
                   required
                 />
+                <p className="text-[10px] text-[var(--foreground)] opacity-60 mt-1">
+                  Must be at least 6 characters. Default demo template: <span className="font-mono text-hospital-blue">Password123!</span>
+                </p>
               </div>
 
               <div className="flex gap-2 pt-2">
                 <button
                   type="submit"
-                  className="flex-1 clay-btn clay-btn-primary py-2.5 text-xs cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-primary py-2.5 text-xs font-bold cursor-pointer"
                 >
-                  Create Account
+                  Create & Link Account
                 </button>
                 <button
                   type="button"
                   onClick={() => setCreateLoginStaff(null)}
-                  className="flex-1 clay-btn clay-btn-outline py-2.5 text-xs cursor-pointer"
+                  className="flex-1 clay-btn clay-btn-outline py-2.5 text-xs font-bold cursor-pointer"
                 >
                   Cancel
                 </button>
