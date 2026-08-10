@@ -10,6 +10,30 @@ import { extractArrayData } from '@/utils/responseHelper';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
 
+// Helper to normalize modality strings for exact and cross-system matching
+const normalizeModality = (m?: string): string => {
+  const upper = (m || '').toUpperCase().trim();
+  if (!upper) return '';
+  if (upper === 'XR' || upper === 'XRAY' || upper === 'X-RAY' || upper.includes('GENERAL X-RAY') || upper === 'GENERAL_X_RAY') return 'X-RAY';
+  if (upper === 'CT' || upper.includes('COMPUTED TOMOGRAPHY')) return 'CT';
+  if (upper === 'MRI' || upper.includes('MAGNETIC RESONANCE')) return 'MRI';
+  if (upper === 'US' || upper === 'ULTRASOUND') return 'ULTRASOUND';
+  if (upper === 'C-ARM' || upper === 'CARM' || upper === 'THEATRE' || upper.includes('SURGICAL')) return 'C-ARM';
+  if (upper === 'PORTABLE' || upper.includes('MOBILE')) return 'PORTABLE';
+  if (upper === 'MG' || upper === 'MAMMOGRAPHY') return 'MAMMOGRAPHY';
+  return upper;
+};
+
+interface StaffQualificationItem {
+  id?: string;
+  qualificationId?: string;
+  qualification?: {
+    id?: string;
+    name?: string;
+    code?: string;
+  } | null;
+}
+
 interface StaffProfile {
   id: string;
   employeeNumber?: string;
@@ -17,8 +41,10 @@ interface StaffProfile {
   lastName: string;
   availability: string;
   status: string;
+  designation?: string;
   departmentId?: string;
   department?: { id: string; name: string } | null;
+  staffQualifications?: StaffQualificationItem[];
   userId: string | null;
 }
 
@@ -149,10 +175,56 @@ export function RadiographerDashboardContent() {
     }
   };
 
+  // Extract the logged-in staff profile
+  const activeProfile = useMemo(() => {
+    if (!staffList.length) return null;
+    return staffList.find((s) => s.id === selectedStaffId) || staffList[0];
+  }, [staffList, selectedStaffId]);
+
+  // Compute Modality Competencies / Qualifications for the active user
+  const userAssignedModalities = useMemo<string[]>(() => {
+    if (!activeProfile) return [];
+    
+    // 1. Extract from relational staffQualifications
+    const quals = activeProfile.staffQualifications || [];
+    const fromQuals = quals
+      .map((sq) => normalizeModality(sq.qualification?.code || sq.qualification?.name))
+      .filter(Boolean);
+
+    // 2. Extract from staff designation if present (e.g. "CT Technologist", "MRI Specialist")
+    const fromDesignation: string[] = [];
+    if (activeProfile.designation) {
+      const d = activeProfile.designation.toUpperCase();
+      if (d.includes('CT')) fromDesignation.push('CT');
+      if (d.includes('MRI')) fromDesignation.push('MRI');
+      if (d.includes('X-RAY') || d.includes('XR') || d.includes('GENERAL')) fromDesignation.push('X-RAY');
+      if (d.includes('C-ARM') || d.includes('THEATRE') || d.includes('SURGICAL')) fromDesignation.push('C-ARM');
+      if (d.includes('ULTRASOUND') || d.includes('SONO') || d.includes('US')) fromDesignation.push('ULTRASOUND');
+      if (d.includes('MAMMO')) fromDesignation.push('MAMMOGRAPHY');
+    }
+
+    const merged = Array.from(new Set([...fromQuals, ...fromDesignation]));
+    return merged;
+  }, [activeProfile]);
+
+  // Check if a modality matches the user's assigned qualifications
+  const isModalityAllowedForUser = useCallback(
+    (modalityName?: string): boolean => {
+      // If user has defined modality qualifications, strictly allow ONLY those modalities
+      if (userAssignedModalities.length > 0) {
+        const norm = normalizeModality(modalityName);
+        return userAssignedModalities.includes(norm);
+      }
+      // If no qualifications entered at all in the database, allow all by default so user is not blocked
+      return true;
+    },
+    [userAssignedModalities]
+  );
+
   const loadData = useCallback(async () => {
     if (!accessToken) return;
     try {
-      // 1. Fetch Staff Profiles
+      // 1. Fetch Staff Profiles with qualifications
       const staffRes = await customFetch(`${API_BASE_URL}/staff`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
@@ -223,10 +295,10 @@ export function RadiographerDashboardContent() {
       if (equipRes && equipRes.ok) {
         const equipRaw = await equipRes.json();
         const equipData = extractArrayData<EquipmentItem>(equipRaw);
-        setEquipmentList(equipData.slice(0, 4));
+        setEquipmentList(equipData);
       }
 
-      // Filter active and completed procedures
+      // Filter active and completed procedures strictly by Staff ID
       if (activeStaffId) {
         const activeEm = emData.filter(
           (req: EmergencyRequest) => req.assignment?.staffId === activeStaffId && req.status !== 'Completed'
@@ -370,8 +442,6 @@ export function RadiographerDashboardContent() {
     }
   };
 
-  const activeProfile = staffList.find((s) => s.id === selectedStaffId);
-
   // Compute Active Today's Shift
   const todayShift = useMemo(() => {
     if (!myShifts.length) return null;
@@ -379,18 +449,50 @@ export function RadiographerDashboardContent() {
     return myShifts.find((s) => s.shiftDate.startsWith(todayStr)) || myShifts[0];
   }, [myShifts]);
 
+  // Modality-Specific Filtered Task Sets
+  const modalityFilteredEmergencies = useMemo(() => {
+    return myEmergencies.filter((req) => isModalityAllowedForUser(req.modality));
+  }, [myEmergencies, isModalityAllowedForUser]);
+
+  const modalityFilteredCompletedEmergencies = useMemo(() => {
+    return completedEmergencies.filter((req) => isModalityAllowedForUser(req.modality));
+  }, [completedEmergencies, isModalityAllowedForUser]);
+
+  const modalityFilteredTheatres = useMemo(() => {
+    // Only show surgical / theatre cases if user is assigned to C-Arm / Theatre / X-Ray or the case modality
+    const canDoTheatre =
+      userAssignedModalities.length === 0 ||
+      userAssignedModalities.includes('C-ARM') ||
+      userAssignedModalities.includes('THEATRE') ||
+      userAssignedModalities.includes('X-RAY');
+
+    if (!canDoTheatre) return [];
+    return myTheatres.filter((req) => isModalityAllowedForUser(req.modality || 'C-ARM'));
+  }, [myTheatres, userAssignedModalities, isModalityAllowedForUser]);
+
+  const modalityFilteredCompletedTheatres = useMemo(() => {
+    const canDoTheatre =
+      userAssignedModalities.length === 0 ||
+      userAssignedModalities.includes('C-ARM') ||
+      userAssignedModalities.includes('THEATRE') ||
+      userAssignedModalities.includes('X-RAY');
+
+    if (!canDoTheatre) return [];
+    return completedTheatres.filter((req) => isModalityAllowedForUser(req.modality || 'C-ARM'));
+  }, [completedTheatres, userAssignedModalities, isModalityAllowedForUser]);
+
   // Split Active In-Queue into Trauma/Emergency vs. General/Routine
   const myTraumaEmergencies = useMemo(() => {
-    return myEmergencies.filter(
+    return modalityFilteredEmergencies.filter(
       (req) =>
         req.triagePriority === 1 ||
         req.triagePriority === 2 ||
         (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority))
     );
-  }, [myEmergencies]);
+  }, [modalityFilteredEmergencies]);
 
   const myGeneralCases = useMemo(() => {
-    return myEmergencies.filter(
+    return modalityFilteredEmergencies.filter(
       (req) =>
         !(
           req.triagePriority === 1 ||
@@ -398,12 +500,12 @@ export function RadiographerDashboardContent() {
           (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority))
         )
     );
-  }, [myEmergencies]);
+  }, [modalityFilteredEmergencies]);
 
-  // Filter Tasks by Tab, Search Query, and Modality
+  // Search & Modality Pill Filters
   const filteredEmergencies = useMemo(() => {
-    return myEmergencies.filter((item) => {
-      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+    return modalityFilteredEmergencies.filter((item) => {
+      if (modalityFilter !== 'ALL' && normalizeModality(item.modality) !== modalityFilter) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -413,11 +515,11 @@ export function RadiographerDashboardContent() {
         item.modality.toLowerCase().includes(q)
       );
     });
-  }, [myEmergencies, modalityFilter, searchQuery]);
+  }, [modalityFilteredEmergencies, modalityFilter, searchQuery]);
 
   const filteredTraumaEmergencies = useMemo(() => {
     return myTraumaEmergencies.filter((item) => {
-      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+      if (modalityFilter !== 'ALL' && normalizeModality(item.modality) !== modalityFilter) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -431,7 +533,7 @@ export function RadiographerDashboardContent() {
 
   const filteredGeneralCases = useMemo(() => {
     return myGeneralCases.filter((item) => {
-      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+      if (modalityFilter !== 'ALL' && normalizeModality(item.modality) !== modalityFilter) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -444,8 +546,8 @@ export function RadiographerDashboardContent() {
   }, [myGeneralCases, modalityFilter, searchQuery]);
 
   const filteredTheatres = useMemo(() => {
-    return myTheatres.filter((item) => {
-      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+    return modalityFilteredTheatres.filter((item) => {
+      if (modalityFilter !== 'ALL' && normalizeModality(item.modality || 'C-ARM') !== modalityFilter) return false;
       if (!searchQuery) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -456,10 +558,25 @@ export function RadiographerDashboardContent() {
         (item.surgeonName && item.surgeonName.toLowerCase().includes(q))
       );
     });
-  }, [myTheatres, modalityFilter, searchQuery]);
+  }, [modalityFilteredTheatres, modalityFilter, searchQuery]);
 
-  const allActiveTasksCount = myEmergencies.length + myTheatres.length;
-  const totalCompletedCount = completedEmergencies.length + completedTheatres.length;
+  // Equipment List Filtered by User's Assigned Modalities
+  const filteredEquipmentList = useMemo(() => {
+    return equipmentList
+      .filter((eq) => isModalityAllowedForUser(eq.modality))
+      .slice(0, 4);
+  }, [equipmentList, isModalityAllowedForUser]);
+
+  // Allowed Modality Pills for Search Bar
+  const allowedFilterPills = useMemo(() => {
+    if (userAssignedModalities.length > 0) {
+      return ['ALL', ...userAssignedModalities];
+    }
+    return ['ALL', 'CT', 'MRI', 'X-RAY', 'C-ARM', 'ULTRASOUND'];
+  }, [userAssignedModalities]);
+
+  const allActiveTasksCount = modalityFilteredEmergencies.length + modalityFilteredTheatres.length;
+  const totalCompletedCount = modalityFilteredCompletedEmergencies.length + modalityFilteredCompletedTheatres.length;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
@@ -500,10 +617,23 @@ export function RadiographerDashboardContent() {
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
                   <span>{activeProfile ? `${activeProfile.firstName} ${activeProfile.lastName}` : 'Technologist Console'}</span>
                 </h1>
+                
+                {/* Role Badge */}
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-sky-500/20 text-sky-300 border border-sky-500/30">
                   Radiology Technician
                 </span>
+
+                {/* Assigned Modality Tags */}
+                {userAssignedModalities.map((mod) => (
+                  <span
+                    key={mod}
+                    className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shadow-sm shadow-cyan-500/10"
+                  >
+                    {mod}
+                  </span>
+                ))}
               </div>
+              
               <p className="text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-2">
                 <span>Badge ID: <strong className="text-slate-200 font-mono">{activeProfile?.employeeNumber || 'RAD-8842'}</strong></span>
                 <span>•</span>
@@ -622,7 +752,7 @@ export function RadiographerDashboardContent() {
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{myTheatres.length}</span>
+            <span className="text-3xl font-black text-white">{modalityFilteredTheatres.length}</span>
             <span className="text-xs font-bold text-sky-400">Cases Scheduled</span>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
@@ -723,7 +853,7 @@ export function RadiographerDashboardContent() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  Theatre ({myTheatres.length})
+                  Theatre ({modalityFilteredTheatres.length})
                 </button>
                 <button
                   onClick={() => setActiveTab('completed')}
@@ -759,8 +889,9 @@ export function RadiographerDashboardContent() {
                 )}
               </div>
 
+              {/* Modality Filter Pills (Strictly limited to assigned modalities) */}
               <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                {['ALL', 'CT', 'MRI', 'X-RAY', 'C-ARM', 'ULTRASOUND'].map((mod) => (
+                {allowedFilterPills.map((mod) => (
                   <button
                     key={mod}
                     onClick={() => setModalityFilter(mod)}
@@ -784,13 +915,13 @@ export function RadiographerDashboardContent() {
                 </div>
               ) : activeTab === 'completed' ? (
                 // Completed Procedures Tab
-                completedEmergencies.length === 0 && completedTheatres.length === 0 ? (
+                modalityFilteredCompletedEmergencies.length === 0 && modalityFilteredCompletedTheatres.length === 0 ? (
                   <div className="py-16 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-white/10">
                     No completed procedures logged yet during this shift.
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {[...completedEmergencies, ...completedTheatres].map((item) => (
+                    {[...modalityFilteredCompletedEmergencies, ...modalityFilteredCompletedTheatres].map((item) => (
                       <div
                         key={item.id}
                         className="p-4 rounded-2xl bg-white/[0.02] border border-white/10 hover:border-emerald-500/30 transition-all flex items-center justify-between gap-4"
@@ -1040,7 +1171,15 @@ export function RadiographerDashboardContent() {
                       </div>
                       <h4 className="text-sm font-bold text-white mb-1">Queue Clear & Up-to-Date</h4>
                       <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                        No active clinical procedures assigned to your profile. Maintain duty status at &quot;Available&quot; to receive real-time routes.
+                        {userAssignedModalities.length > 0 ? (
+                          <>
+                            No active clinical procedures assigned for your authorized modalities (
+                            <strong className="text-cyan-300 font-mono">{userAssignedModalities.join(', ')}</strong>
+                            ). Maintain duty status at &quot;Available&quot; to receive real-time routes.
+                          </>
+                        ) : (
+                          'No active clinical procedures assigned to your profile. Maintain duty status at "Available" to receive real-time routes.'
+                        )}
                       </p>
                     </div>
                   )}
@@ -1149,7 +1288,7 @@ export function RadiographerDashboardContent() {
             </div>
           </div>
 
-          {/* Imaging Modality & Equipment Health Status */}
+          {/* Imaging Modality & Equipment Health Status (Modality-Specific) */}
           <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
@@ -1166,12 +1305,14 @@ export function RadiographerDashboardContent() {
             </div>
 
             <div className="mt-4 space-y-2">
-              {equipmentList.length === 0 ? (
+              {filteredEquipmentList.length === 0 ? (
                 <div className="py-4 text-center text-xs text-slate-400 italic">
-                  Modality health streams normal.
+                  {userAssignedModalities.length > 0
+                    ? `No machinery online for assigned modalities (${userAssignedModalities.join(', ')}).`
+                    : 'Modality health streams normal.'}
                 </div>
               ) : (
-                equipmentList.map((eq) => (
+                filteredEquipmentList.map((eq) => (
                   <div
                     key={eq.id}
                     className="p-3 rounded-2xl bg-white/[0.02] border border-white/10 flex items-center justify-between text-xs"
@@ -1180,7 +1321,7 @@ export function RadiographerDashboardContent() {
                       <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
                       <div>
                         <div className="font-bold text-white text-[11px]">{eq.name}</div>
-                        <div className="text-[10px] text-slate-400">{eq.location}</div>
+                        <div className="text-[10px] text-slate-400">{eq.location} &bull; <span className="text-cyan-300 font-mono">{eq.modality}</span></div>
                       </div>
                     </div>
                     <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
