@@ -541,34 +541,47 @@ export function RadiographerDashboardContent() {
 
         </div>
 
-        {/* Availability Status Quick-Switch Bar */}
+        {/* Availability Status Current Display & Quick-Switch */}
         <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Duty Status:</span>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {[
-                { key: 'Available', label: '🟢 Available', bg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30' },
-                { key: 'In Procedure', label: '🟣 In Procedure', bg: 'bg-purple-500/20 text-purple-300 border-purple-500/40 hover:bg-purple-500/30' },
-                { key: 'Break', label: '🟡 On Break', bg: 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30' },
-                { key: 'Off Duty', label: '⚪ Off Duty', bg: 'bg-slate-500/20 text-slate-300 border-slate-500/40 hover:bg-slate-500/30' },
-              ].map((item) => {
-                const isActive = activeProfile?.availability === item.key;
-                return (
-                  <button
-                    key={item.key}
-                    onClick={() => handleUpdateStatus(item.key)}
-                    disabled={actionInProgress === `status-${item.key}`}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer text-center ${
-                      isActive
-                        ? `${item.bg} ring-2 ring-white/30 shadow-lg`
-                        : 'bg-white/[0.03] text-slate-400 border-white/10 hover:text-white hover:bg-white/[0.08]'
-                    } ${actionInProgress === `status-${item.key}` ? 'opacity-50 animate-pulse' : ''}`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Duty Status:</span>
+            
+            {/* Active Status Display Badge with Quick Selector */}
+            {(() => {
+              const currentStatus = activeProfile?.availability || 'Available';
+              const statusConfig: Record<string, { label: string; icon: string; bg: string; text: string; border: string; glow: string }> = {
+                'Available': { label: 'Available', icon: '🟢', bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-500/40', glow: 'shadow-emerald-500/20' },
+                'In Procedure': { label: 'In Procedure', icon: '🟣', bg: 'bg-purple-500/20', text: 'text-purple-300', border: 'border-purple-500/40', glow: 'shadow-purple-500/20' },
+                'Break': { label: 'On Break', icon: '🟡', bg: 'bg-amber-500/20', text: 'text-amber-300', border: 'border-amber-500/40', glow: 'shadow-amber-500/20' },
+                'Off Duty': { label: 'Off Duty', icon: '⚪', bg: 'bg-slate-500/20', text: 'text-slate-300', border: 'border-slate-500/40', glow: 'shadow-slate-500/20' },
+              };
+              const activeCfg = statusConfig[currentStatus] || statusConfig['Available'];
+
+              return (
+                <div className="flex items-center gap-2 flex-wrap">
+                  {/* Current Active Status Pill */}
+                  <div className={`flex items-center gap-2 px-3.5 py-1.5 rounded-2xl ${activeCfg.bg} ${activeCfg.text} border ${activeCfg.border} shadow-lg ${activeCfg.glow} backdrop-blur-md`}>
+                    <span className="text-xs">{activeCfg.icon}</span>
+                    <span className="text-xs font-black tracking-wide uppercase">{activeCfg.label}</span>
+                  </div>
+
+                  {/* Status Dropdown Switcher */}
+                  <div className="relative">
+                    <select
+                      value={currentStatus}
+                      onChange={(e) => handleUpdateStatus(e.target.value)}
+                      disabled={actionInProgress?.startsWith('status-')}
+                      className="bg-white/[0.06] hover:bg-white/10 text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-white/10 focus:outline-none cursor-pointer transition-all"
+                    >
+                      <option value="Available" className="bg-slate-900 text-emerald-300">🟢 Available</option>
+                      <option value="In Procedure" className="bg-slate-900 text-purple-300">🟣 In Procedure</option>
+                      <option value="Break" className="bg-slate-900 text-amber-300">🟡 On Break</option>
+                      <option value="Off Duty" className="bg-slate-900 text-slate-300">⚪ Off Duty</option>
+                    </select>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Offline Sync State Notification */}
@@ -589,9 +602,9 @@ export function RadiographerDashboardContent() {
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. TELEMETRY STATS & METRICS ROW (5 HERO METRICS)                         */}
+      {/* 2. TELEMETRY STATS & METRICS ROW (4 OPERATIONAL METRICS)                  */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Metric 1: Emergency Trauma Queue */}
         <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-rose-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
@@ -666,25 +679,6 @@ export function RadiographerDashboardContent() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
             <span>PACS verified</span>
-          </div>
-        </div>
-
-        {/* Metric 5: Active Shift Benchmark */}
-        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-indigo-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all" />
-          <div className="flex justify-between items-start mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">Shift Roster</span>
-            <span className="h-8 w-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-sm">
-              📅
-            </span>
-          </div>
-          <div className="flex items-baseline gap-2">
-            <span className="text-base font-black text-white truncate max-w-[150px]">
-              {todayShift?.shiftTemplate?.shiftName || 'Day Shift'}
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">
-            <span>{todayShift?.shiftTemplate?.startTime || '08:00'} - {todayShift?.shiftTemplate?.endTime || '16:30'}</span>
           </div>
         </div>
 
