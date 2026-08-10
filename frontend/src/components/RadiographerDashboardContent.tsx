@@ -107,7 +107,7 @@ export function RadiographerDashboardContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Active View Filter
-  const [activeTab, setActiveTab] = useState<'all' | 'emergency' | 'theatre' | 'completed'>('all');
+  const [activeTab, setActiveTab] = useState<'all' | 'emergency' | 'general' | 'theatre' | 'completed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [modalityFilter, setModalityFilter] = useState('ALL');
 
@@ -300,7 +300,7 @@ export function RadiographerDashboardContent() {
     }
   };
 
-  // Acknowledge Emergency Request
+  // Acknowledge Request
   const handleAcknowledge = async (id: string) => {
     setActionInProgress(`ack-${id}`);
     try {
@@ -320,7 +320,7 @@ export function RadiographerDashboardContent() {
     }
   };
 
-  // Complete Emergency Procedure
+  // Complete Procedure
   const handleComplete = async (id: string) => {
     setActionInProgress(`comp-${id}`);
     try {
@@ -379,6 +379,27 @@ export function RadiographerDashboardContent() {
     return myShifts.find((s) => s.shiftDate.startsWith(todayStr)) || myShifts[0];
   }, [myShifts]);
 
+  // Split Active In-Queue into Trauma/Emergency vs. General/Routine
+  const myTraumaEmergencies = useMemo(() => {
+    return myEmergencies.filter(
+      (req) =>
+        req.triagePriority === 1 ||
+        req.triagePriority === 2 ||
+        (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority))
+    );
+  }, [myEmergencies]);
+
+  const myGeneralCases = useMemo(() => {
+    return myEmergencies.filter(
+      (req) =>
+        !(
+          req.triagePriority === 1 ||
+          req.triagePriority === 2 ||
+          (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority))
+        )
+    );
+  }, [myEmergencies]);
+
   // Filter Tasks by Tab, Search Query, and Modality
   const filteredEmergencies = useMemo(() => {
     return myEmergencies.filter((item) => {
@@ -393,6 +414,34 @@ export function RadiographerDashboardContent() {
       );
     });
   }, [myEmergencies, modalityFilter, searchQuery]);
+
+  const filteredTraumaEmergencies = useMemo(() => {
+    return myTraumaEmergencies.filter((item) => {
+      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+      if (!searchQuery) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        item.patientId.toLowerCase().includes(q) ||
+        (item.accessionNumber && item.accessionNumber.toLowerCase().includes(q)) ||
+        item.location.toLowerCase().includes(q) ||
+        item.modality.toLowerCase().includes(q)
+      );
+    });
+  }, [myTraumaEmergencies, modalityFilter, searchQuery]);
+
+  const filteredGeneralCases = useMemo(() => {
+    return myGeneralCases.filter((item) => {
+      if (modalityFilter !== 'ALL' && item.modality.toUpperCase() !== modalityFilter) return false;
+      if (!searchQuery) return true;
+      const q = searchQuery.toLowerCase();
+      return (
+        item.patientId.toLowerCase().includes(q) ||
+        (item.accessionNumber && item.accessionNumber.toLowerCase().includes(q)) ||
+        item.location.toLowerCase().includes(q) ||
+        item.modality.toLowerCase().includes(q)
+      );
+    });
+  }, [myGeneralCases, modalityFilter, searchQuery]);
 
   const filteredTheatres = useMemo(() => {
     return myTheatres.filter((item) => {
@@ -524,7 +573,7 @@ export function RadiographerDashboardContent() {
 
           {/* Offline Sync State Notification */}
           {queuedCount > 0 && (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold animate-fade-in">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold animate-fade-in">
               <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
               <span>{queuedCount} logs pending offline sync</span>
               <button
@@ -540,11 +589,11 @@ export function RadiographerDashboardContent() {
       </div>
 
       {/* ========================================================================= */}
-      {/* 2. TELEMETRY STATS & METRICS ROW                                         */}
+      {/* 2. TELEMETRY STATS & METRICS ROW (5 HERO METRICS)                         */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         
-        {/* Emergency Trauma Queue Metric */}
+        {/* Metric 1: Emergency Trauma Queue */}
         <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-rose-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
@@ -554,17 +603,37 @@ export function RadiographerDashboardContent() {
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{myEmergencies.length}</span>
-            <span className="text-xs font-bold text-rose-400">Active In Queue</span>
+            <span className="text-3xl font-black text-white">{myTraumaEmergencies.length}</span>
+            <span className="text-xs font-bold text-rose-400">Active Trauma</span>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-            <span className={myEmergencies.length > 0 ? 'text-rose-400 font-bold animate-pulse' : 'text-slate-500'}>
-              {myEmergencies.length > 0 ? '⚠️ Immediate Action Required' : 'No urgent alerts pending'}
+            <span className={myTraumaEmergencies.length > 0 ? 'text-rose-400 font-bold animate-pulse' : 'text-slate-500'}>
+              {myTraumaEmergencies.length > 0 ? '⚠️ Immediate Action' : 'No urgent alerts'}
             </span>
           </div>
         </div>
 
-        {/* Operating Theatre Coverage Metric */}
+        {/* Metric 2: General Cases Queue */}
+        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-cyan-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all" />
+          <div className="flex justify-between items-start mb-2">
+            <span className="text-xs font-black uppercase tracking-wider text-slate-400">General Cases</span>
+            <span className="h-8 w-8 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-300 text-sm">
+              🩻
+            </span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-black text-white">{myGeneralCases.length}</span>
+            <span className="text-xs font-bold text-cyan-300">Routine & OPD</span>
+          </div>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+            <span className={myGeneralCases.length > 0 ? 'text-cyan-300 font-bold' : 'text-slate-500'}>
+              {myGeneralCases.length > 0 ? 'Diagnostic In-Queue' : 'General queue clear'}
+            </span>
+          </div>
+        </div>
+
+        {/* Metric 3: Operating Theatre Coverage */}
         <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-sky-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-sky-500/10 rounded-full blur-2xl group-hover:bg-sky-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
@@ -578,11 +647,11 @@ export function RadiographerDashboardContent() {
             <span className="text-xs font-bold text-sky-400">Cases Scheduled</span>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-            <span>Fluoroscopy coverage assigned</span>
+            <span>Fluoroscopy assigned</span>
           </div>
         </div>
 
-        {/* Completed Scans Metric */}
+        {/* Metric 4: Completed Scans */}
         <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-emerald-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
@@ -596,11 +665,11 @@ export function RadiographerDashboardContent() {
             <span className="text-xs font-bold text-emerald-400">Scans Filed</span>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-            <span>PACS transmission verified</span>
+            <span>PACS verified</span>
           </div>
         </div>
 
-        {/* Active Shift Benchmark Metric */}
+        {/* Metric 5: Active Shift Benchmark */}
         <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-indigo-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-indigo-500/10 rounded-full blur-2xl group-hover:bg-indigo-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
@@ -610,8 +679,8 @@ export function RadiographerDashboardContent() {
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-lg font-black text-white truncate max-w-[170px]">
-              {todayShift?.shiftTemplate?.shiftName || 'Standard Day Shift'}
+            <span className="text-base font-black text-white truncate max-w-[150px]">
+              {todayShift?.shiftTemplate?.shiftName || 'Day Shift'}
             </span>
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-mono">
@@ -645,7 +714,7 @@ export function RadiographerDashboardContent() {
               </div>
 
               {/* Filter Tabs */}
-              <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/[0.04] border border-white/10">
+              <div className="flex items-center gap-1 p-1 rounded-2xl bg-white/[0.04] border border-white/10 flex-wrap">
                 <button
                   onClick={() => setActiveTab('all')}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
@@ -664,10 +733,25 @@ export function RadiographerDashboardContent() {
                       : 'text-slate-400 hover:text-white'
                   }`}
                 >
-                  <span>Emergency</span>
-                  {myEmergencies.length > 0 && (
+                  <span>Trauma</span>
+                  {myTraumaEmergencies.length > 0 && (
                     <span className="px-1.5 py-0.2 rounded-full bg-rose-900 text-[10px] text-white">
-                      {myEmergencies.length}
+                      {myTraumaEmergencies.length}
+                    </span>
+                  )}
+                </button>
+                <button
+                  onClick={() => setActiveTab('general')}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    activeTab === 'general'
+                      ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  <span>General</span>
+                  {myGeneralCases.length > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-cyan-900 text-[10px] text-white">
+                      {myGeneralCases.length}
                     </span>
                   )}
                 </button>
@@ -777,9 +861,9 @@ export function RadiographerDashboardContent() {
               ) : (
                 // Active Procedures View
                 <>
-                  {/* Render Emergencies */}
+                  {/* Render Trauma / Emergency Cases */}
                   {(activeTab === 'all' || activeTab === 'emergency') &&
-                    filteredEmergencies.map((req) => {
+                    (activeTab === 'emergency' ? filteredTraumaEmergencies : filteredEmergencies.filter(req => req.triagePriority === 1 || req.triagePriority === 2 || (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority)))).map((req) => {
                       const isAcknowledged = req.isAcknowledged;
                       return (
                         <div
@@ -823,7 +907,7 @@ export function RadiographerDashboardContent() {
                                 <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <span>•</span>
                                 <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
-                                  {isAcknowledged ? '✓ In Progress' : '⏳ Awaiting Technologist Response'}
+                                  {isAcknowledged ? '✓ In Progress' : '⏳ Awaiting Response'}
                                 </span>
                               </div>
                             </div>
@@ -837,6 +921,84 @@ export function RadiographerDashboardContent() {
                                   className="bg-hospital-blue hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-lg shadow-sky-600/30 cursor-pointer border border-sky-400/40 transition-all active:scale-95 flex items-center gap-1.5"
                                 >
                                   <span>{actionInProgress === `ack-${req.id}` ? 'Acknowledging...' : 'Acknowledge & En Route'}</span>
+                                  <span>→</span>
+                                </button>
+                              ) : (
+                                <button
+                                  onClick={() => handleComplete(req.id)}
+                                  disabled={actionInProgress === `comp-${req.id}`}
+                                  className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 cursor-pointer border border-emerald-400/40 transition-all active:scale-95 flex items-center gap-1.5"
+                                >
+                                  <span>{actionInProgress === `comp-${req.id}` ? 'Filing DICOM...' : 'Complete & Release PACS'}</span>
+                                  <span>✓</span>
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+
+                  {/* Render General / Routine Diagnostic Cases */}
+                  {(activeTab === 'all' || activeTab === 'general') &&
+                    (activeTab === 'general' ? filteredGeneralCases : filteredEmergencies.filter(req => !(req.triagePriority === 1 || req.triagePriority === 2 || (req.priority && ['Critical', 'Emergency', 'High', 'Urgent'].includes(req.priority))))).map((req) => {
+                      const isAcknowledged = req.isAcknowledged;
+                      return (
+                        <div
+                          key={req.id}
+                          className="p-5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 hover:border-cyan-500/50 backdrop-blur-xl transition-all shadow-lg shadow-cyan-950/20 relative overflow-hidden group"
+                        >
+                          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div className="space-y-2">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-cyan-600 text-white shadow-sm flex items-center gap-1">
+                                  <span>🩻</span>
+                                  <span>General Diagnostic</span>
+                                </span>
+
+                                <span className="text-xs font-bold text-slate-300">
+                                  Patient: <strong className="text-white font-mono">{req.patientId}</strong>
+                                </span>
+
+                                <button
+                                  onClick={() => copyToClipboard(req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`)}
+                                  title="Click to copy Accession"
+                                  className="text-xs font-mono font-bold text-sky-300 hover:text-white px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/30 cursor-pointer transition-all flex items-center gap-1"
+                                >
+                                  <span>{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
+                                  <span className="text-[10px]">📋</span>
+                                </button>
+                              </div>
+
+                              <div>
+                                <h4 className="text-sm font-black text-white">
+                                  Modality: <span className="text-cyan-300">{req.modality}</span> &bull; Room / Bay: <span className="text-amber-300">{req.location}</span>
+                                </h4>
+                                {req.clinicalIndication && (
+                                  <p className="text-xs text-slate-300 mt-1 opacity-90">
+                                    &quot;{req.clinicalIndication}&quot;
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-4 text-[11px] text-slate-400 font-mono">
+                                <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                                <span>•</span>
+                                <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-slate-300 font-medium'}>
+                                  {isAcknowledged ? '✓ In Progress' : '⏳ Ready to Scan'}
+                                </span>
+                              </div>
+                            </div>
+
+                            {/* Action Controls */}
+                            <div className="flex items-center gap-2 self-end md:self-center">
+                              {!isAcknowledged ? (
+                                <button
+                                  onClick={() => handleAcknowledge(req.id)}
+                                  disabled={actionInProgress === `ack-${req.id}`}
+                                  className="bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-lg shadow-cyan-600/30 cursor-pointer border border-cyan-400/40 transition-all active:scale-95 flex items-center gap-1.5"
+                                >
+                                  <span>{actionInProgress === `ack-${req.id}` ? 'Starting...' : 'Start Procedure'}</span>
                                   <span>→</span>
                                 </button>
                               ) : (
@@ -918,7 +1080,7 @@ export function RadiographerDashboardContent() {
                       </div>
                       <h4 className="text-sm font-bold text-white mb-1">Queue Clear & Up-to-Date</h4>
                       <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                        No active emergency procedures assigned to your profile. Maintain duty status at &quot;Available&quot; to receive real-time routes.
+                        No active clinical procedures assigned to your profile. Maintain duty status at &quot;Available&quot; to receive real-time routes.
                       </p>
                     </div>
                   )}
