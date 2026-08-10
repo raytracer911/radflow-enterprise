@@ -443,7 +443,11 @@ export function EmergencyBoardContent() {
             type="button"
             id="emergency-intake-dropdown-btn"
             onClick={() => setShowNewEmergencyForm(!showNewEmergencyForm)}
-            className="px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl bg-gradient-to-r from-rose-500/85 to-rose-600/85 text-white shadow-md shadow-rose-500/10 hover:shadow-rose-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer border border-white/15"
+            className={`px-10 py-4 md:py-5 text-base md:text-lg font-black uppercase tracking-wider flex items-center gap-3 rounded-2xl text-white shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer border ${
+              showNewEmergencyForm
+                ? 'bg-gradient-to-r from-rose-500 to-rose-600 shadow-rose-500/20 border-white/20'
+                : 'bg-gradient-to-r from-amber-500/85 to-amber-600/85 shadow-amber-500/10 hover:shadow-amber-500/20 border-white/15'
+            }`}
             aria-expanded={showNewEmergencyForm}
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -718,7 +722,7 @@ export function EmergencyBoardContent() {
             onClick={() => setActiveMainTab('QUEUE')}
             className={`px-6 py-3 rounded-xl text-xs md:text-sm font-black uppercase tracking-wider flex items-center gap-2.5 transition-all cursor-pointer ${
               activeMainTab === 'QUEUE'
-                ? 'bg-gradient-to-r from-rose-500/85 to-rose-600/85 text-white shadow-sm shadow-rose-500/10 scale-102'
+                ? 'bg-gradient-to-r from-amber-500/85 to-amber-600/85 text-white shadow-sm shadow-amber-500/10 scale-102'
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
