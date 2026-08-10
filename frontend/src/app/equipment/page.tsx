@@ -17,6 +17,40 @@ const unwrap = (payload: any) =>
     ? payload.data
     : payload;
 
+/** Lower-cases only real strings, so a missing field can never crash a render. */
+const low = (value: unknown) => (typeof value === 'string' ? value.toLowerCase() : '');
+
+/**
+ * Repairs records coming from the API or the localStorage backup.
+ *
+ * Older builds stored the raw { success, message, data } envelope instead of the
+ * machine itself, so saved inventories can contain entries with no name or
+ * modality. Those are discarded here; anything salvageable gets safe defaults.
+ */
+const normalizeEquipment = (raw: any): EquipmentItem | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.name !== 'string' || typeof raw.modality !== 'string') return null;
+  return {
+    ...raw,
+    id: typeof raw.id === 'string' && raw.id ? raw.id : `eq-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    name: raw.name,
+    modality: raw.modality,
+    room: typeof raw.room === 'string' ? raw.room : '',
+    manufacturer: typeof raw.manufacturer === 'string' ? raw.manufacturer : '',
+    model: typeof raw.model === 'string' ? raw.model : '',
+    serialNumber: typeof raw.serialNumber === 'string' ? raw.serialNumber : '',
+    aeTitle: typeof raw.aeTitle === 'string' ? raw.aeTitle : '',
+    ipAddress: typeof raw.ipAddress === 'string' ? raw.ipAddress : '',
+    port: typeof raw.port === 'number' ? raw.port : 104,
+    status: raw.status || 'Operational',
+    isPortable: Boolean(raw.isPortable),
+    department: typeof raw.department === 'string' ? raw.department : '',
+  } as EquipmentItem;
+};
+
+const normalizeList = (list: any): EquipmentItem[] =>
+  Array.isArray(list) ? list.map(normalizeEquipment).filter((x): x is EquipmentItem => x !== null) : [];
+
 export interface EquipmentItem {
   id: string;
   name: string;
@@ -102,7 +136,7 @@ export default function EquipmentManagementPage() {
       // Responses are wrapped as { success, message, data } — unwrap before use.
       const data = unwrap(await res.json());
       if (Array.isArray(data)) {
-        setEquipmentList(data);
+        setEquipmentList(normalizeList(data));
         setErrorMsg(null);
       } else {
         // Unexpected shape: fall back to the local copy rather than wiping the
@@ -115,7 +149,7 @@ export default function EquipmentManagementPage() {
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed)) setEquipmentList(parsed);
+          if (Array.isArray(parsed)) setEquipmentList(normalizeList(parsed));
         } catch {
           /* corrupt backup: leave the current list untouched */
         }
@@ -209,7 +243,7 @@ export default function EquipmentManagementPage() {
       let createdItem: EquipmentItem;
       let savedToServer = false;
       if (res.ok) {
-        createdItem = unwrap(await res.json());
+        createdItem = normalizeEquipment(unwrap(await res.json())) ?? ({ ...formData, id: `eq-${Date.now()}` } as any);
         savedToServer = true;
       } else {
         // Fallback local create
@@ -352,7 +386,7 @@ export default function EquipmentManagementPage() {
   const filteredEquipment = useMemo(() => {
     return equipmentList.filter((item) => {
       // Modality filter
-      if (selectedModality !== 'ALL' && item.modality.toLowerCase() !== selectedModality.toLowerCase()) {
+      if (selectedModality !== 'ALL' && low(item.modality) !== low(selectedModality)) {
         return false;
       }
       // Status filter
@@ -362,12 +396,12 @@ export default function EquipmentManagementPage() {
       // Search query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
-        const matchesName = item.name.toLowerCase().includes(q);
-        const matchesRoom = item.room.toLowerCase().includes(q);
-        const matchesSerial = item.serialNumber.toLowerCase().includes(q);
-        const matchesAe = item.aeTitle.toLowerCase().includes(q);
-        const matchesModel = item.model.toLowerCase().includes(q);
-        const matchesModality = item.modality.toLowerCase().includes(q);
+        const matchesName = low(item.name).includes(q);
+        const matchesRoom = low(item.room).includes(q);
+        const matchesSerial = low(item.serialNumber).includes(q);
+        const matchesAe = low(item.aeTitle).includes(q);
+        const matchesModel = low(item.model).includes(q);
+        const matchesModality = low(item.modality).includes(q);
         return matchesName || matchesRoom || matchesSerial || matchesAe || matchesModel || matchesModality;
       }
       return true;
@@ -799,8 +833,8 @@ export default function EquipmentManagementPage() {
                 </button>
 
                 {MODALITY_OPTIONS.map((m) => {
-                  const count = equipmentList.filter((e) => e.modality.toLowerCase() === m.id.toLowerCase()).length;
-                  const isSelected = selectedModality.toLowerCase() === m.id.toLowerCase();
+                  const count = equipmentList.filter((e) => low(e.modality) === low(m.id)).length;
+                  const isSelected = low(selectedModality) === low(m.id);
                   return (
                     <button
                       type="button"
@@ -919,7 +953,7 @@ export default function EquipmentManagementPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
             {filteredEquipment.map((item) => {
               const modalityConfig = MODALITY_OPTIONS.find(
-                (m) => m.id.toLowerCase() === item.modality.toLowerCase()
+                (m) => low(m.id) === low(item.modality)
               ) || { icon: '🏥', color: 'border-slate-500/40 text-slate-400 bg-slate-500/10' };
 
               const isOperational = item.status === 'Operational';

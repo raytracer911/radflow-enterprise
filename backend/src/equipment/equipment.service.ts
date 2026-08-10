@@ -132,9 +132,17 @@ export class EquipmentService {
     }
 
     const existing = this.memoryEquipment[index];
+
+    // Only apply fields the caller actually sent. Spreading the whole DTO would
+    // overwrite untouched fields (e.g. name, modality) with `undefined` on a
+    // partial update such as a status-only change, corrupting the record.
+    const providedFields = Object.fromEntries(
+      Object.entries(dto).filter(([, value]) => value !== undefined),
+    );
+
     const updated: EquipmentRecord = {
       ...existing,
-      ...dto,
+      ...providedFields,
       status: (dto.status as any) || existing.status,
       updatedAt: new Date().toISOString(),
     };
