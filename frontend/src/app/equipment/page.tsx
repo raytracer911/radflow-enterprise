@@ -1,10 +1,21 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import AuthenticatedLayout from '../components/layouts/AuthenticatedLayout';
 import { useAuthStore } from '@/store/authStore';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 import { notify, confirmDialog } from '@/utils/dialog';
+
+const STORAGE_KEY = 'radflow_equipment_inventory';
+
+/**
+ * The API wraps every response as { success, message, data }. Reading the raw
+ * body therefore yields an object, not the array/record the caller expects.
+ */
+const unwrap = (payload: any) =>
+  payload && typeof payload === 'object' && !Array.isArray(payload) && 'data' in payload
+    ? payload.data
+    : payload;
 
 export interface EquipmentItem {
   id: string;
@@ -71,6 +82,10 @@ export default function EquipmentManagementPage() {
     notes: '',
   });
 
+  // Tracks whether the initial load has finished, so the backup effect below
+  // cannot overwrite stored data before it has been read back.
+  const hasLoadedRef = useRef(false);
+
   const fetchEquipment = async () => {
     try {
       setIsLoading(true);
@@ -84,26 +99,29 @@ export default function EquipmentManagementPage() {
         throw new Error('API fetch failed');
       }
 
-      const data = await res.json();
+      // Responses are wrapped as { success, message, data } — unwrap before use.
+      const data = unwrap(await res.json());
       if (Array.isArray(data)) {
         setEquipmentList(data);
+        setErrorMsg(null);
       } else {
-        setEquipmentList([]);
+        // Unexpected shape: fall back to the local copy rather than wiping the
+        // fleet, which is what previously erased every registered machine.
+        throw new Error('Unexpected response shape');
       }
-      setErrorMsg(null);
     } catch {
-      // Local fallback
-      const saved = localStorage.getItem('radflow_equipment_inventory');
+      // Local fallback — keep whatever was last stored.
+      const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
-          setEquipmentList(JSON.parse(saved));
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) setEquipmentList(parsed);
         } catch {
-          setEquipmentList([]);
+          /* corrupt backup: leave the current list untouched */
         }
-      } else {
-        setEquipmentList([]);
       }
     } finally {
+      hasLoadedRef.current = true;
       setIsLoading(false);
     }
   };
@@ -112,9 +130,13 @@ export default function EquipmentManagementPage() {
     fetchEquipment();
   }, []);
 
-  // Save to localStorage as secondary backup
+  // Save to localStorage as a secondary backup.
+  // Guarded: this effect also runs on mount with the initial empty array, which
+  // used to overwrite the saved fleet with "[]" before the load had a chance to
+  // restore it — destroying the backup as well as the server copy.
   useEffect(() => {
-    localStorage.setItem('radflow_equipment_inventory', JSON.stringify(equipmentList));
+    if (!hasLoadedRef.current) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(equipmentList));
   }, [equipmentList]);
 
   // Modality quick presets for Add Machine form
@@ -185,8 +207,10 @@ export default function EquipmentManagementPage() {
       });
 
       let createdItem: EquipmentItem;
+      let savedToServer = false;
       if (res.ok) {
-        createdItem = await res.json();
+        createdItem = unwrap(await res.json());
+        savedToServer = true;
       } else {
         // Fallback local create
         createdItem = {
@@ -211,7 +235,15 @@ export default function EquipmentManagementPage() {
       }
 
       setEquipmentList((prev) => [createdItem, ...prev]);
-      notify(`Successfully registered ${createdItem.name} (${createdItem.modality}) to fleet!`, 'success');
+      if (savedToServer) {
+        notify(`Successfully registered ${createdItem.name} (${createdItem.modality}) to fleet!`, 'success');
+      } else {
+        // Don't claim a save that didn't happen — it is only in this browser.
+        notify(
+          `${createdItem.name} saved on this device only — the server could not be reached, so it will not appear elsewhere.`,
+          'error',
+        );
+      }
       setIsAddDrawerOpen(false);
       // Reset form
       setFormData({
@@ -241,7 +273,7 @@ export default function EquipmentManagementPage() {
     try {
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      await fetch(`${baseUrl}/equipment/${item.id}`, {
+      const res = await fetch(`${baseUrl}/equipment/${item.id}`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -249,6 +281,7 @@ export default function EquipmentManagementPage() {
         },
         body: JSON.stringify({ status: newStatus }),
       });
+      if (!res.ok) throw new Error('Status update rejected by server');
 
       setEquipmentList((prev) =>
         prev.map((e) => (e.id === item.id ? { ...e, status: newStatus } : e))
@@ -259,7 +292,7 @@ export default function EquipmentManagementPage() {
       setEquipmentList((prev) =>
         prev.map((e) => (e.id === item.id ? { ...e, status: newStatus } : e))
       );
-      notify(`Status updated to "${newStatus}"`, 'success');
+      notify(`Status changed to "${newStatus}" on this device only — not saved to the server.`, 'error');
     }
   };
 
@@ -274,17 +307,18 @@ export default function EquipmentManagementPage() {
     try {
       const token = getAuthToken();
       const baseUrl = getApiBaseUrl();
-      await fetch(`${baseUrl}/equipment/${item.id}`, {
+      const res = await fetch(`${baseUrl}/equipment/${item.id}`, {
         method: 'DELETE',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
+      if (!res.ok) throw new Error('Removal rejected by server');
 
       setEquipmentList((prev) => prev.filter((e) => e.id !== item.id));
       notify(`Machine "${item.name}" has been removed from active inventory.`, 'success');
     } catch {
-      // Local fallback removal
+      // Local fallback removal — say so, rather than implying it was persisted.
       setEquipmentList((prev) => prev.filter((e) => e.id !== item.id));
-      notify(`Machine "${item.name}" removed.`, 'success');
+      notify(`"${item.name}" removed on this device only — the server could not be reached.`, 'error');
     }
   };
 
@@ -305,11 +339,11 @@ export default function EquipmentManagementPage() {
       });
 
       setEquipmentList([]);
-      localStorage.removeItem('radflow_equipment_inventory');
+      localStorage.removeItem(STORAGE_KEY);
       notify('All machines and scanners have been removed from the fleet.', 'success');
     } catch {
       setEquipmentList([]);
-      localStorage.removeItem('radflow_equipment_inventory');
+      localStorage.removeItem(STORAGE_KEY);
       notify('All machines cleared.', 'success');
     }
   };
