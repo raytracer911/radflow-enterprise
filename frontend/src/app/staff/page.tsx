@@ -267,8 +267,8 @@ export default function StaffDirectoryPage() {
 
   const handleSubmitLeave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!leaveRequest.staffId || !leaveRequest.startDate || !leaveRequest.endDate) {
-      notify('Please fill in all leave request fields');
+    if (!leaveRequest.startDate || !leaveRequest.endDate) {
+      notify('Please select both start date and end date', 'error');
       return;
     }
     try {
@@ -278,32 +278,46 @@ export default function StaffDirectoryPage() {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify(leaveRequest),
+        body: JSON.stringify({
+          staffId: leaveRequest.staffId || undefined,
+          startDate: leaveRequest.startDate,
+          endDate: leaveRequest.endDate,
+          reason: leaveRequest.reason,
+          leaveType: 'Annual Leave',
+        }),
       });
-      if (!res.ok) throw new Error('Failed to submit leave request');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || 'Failed to submit leave request');
+      }
+      notify('Leave request submitted successfully!', 'success');
       setLeaveRequest({ staffId: '', startDate: '', endDate: '', reason: '' });
       fetchData();
-    } catch (err) {
+    } catch (err: any) {
       const msg = err instanceof Error ? err.message : 'Error submitting leave';
-      notify(msg);
+      notify(msg, 'error');
     }
   };
 
   const handleProcessLeave = async (id: string, status: 'Approved' | 'Rejected') => {
     try {
-      const res = await customFetch(`${getApiBaseUrl()}/leave/${id}/status`, {
-        method: 'PUT',
+      const endpoint = status === 'Approved' ? 'approve' : 'reject';
+      const res = await customFetch(`${getApiBaseUrl()}/leave/${id}/${endpoint}`, {
+        method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({ status }),
       });
-      if (!res.ok) throw new Error(`Failed to ${status.toLowerCase()} leave request`);
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.message || `Failed to ${status.toLowerCase()} leave request`);
+      }
+      notify(`Leave request ${status.toLowerCase()} successfully!`, 'success');
       fetchData();
-    } catch (err) {
+    } catch (err: any) {
       const msg = err instanceof Error ? err.message : 'Error processing leave';
-      notify(msg);
+      notify(msg, 'error');
     }
   };
 

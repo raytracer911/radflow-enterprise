@@ -55,6 +55,11 @@ export class PermissionGuard implements CanActivate {
     }
 
     const userId = user.userId || user.sub;
+    const directRole = user.role || user.roleName || (Array.isArray(user.roles) ? user.roles[0] : null);
+    if (directRole && (directRole.toUpperCase() === 'ADMINISTRATOR' || directRole.toUpperCase() === 'SYSTEM_ADMINISTRATOR')) {
+      return true;
+    }
+
     let userPermissions: string[] = user.permissions || [];
 
     if ((!userPermissions || userPermissions.length === 0) && userId) {
@@ -82,18 +87,24 @@ export class PermissionGuard implements CanActivate {
             },
           });
 
-          if (dbUser && dbUser.role && dbUser.role.rolePermissions) {
-            userPermissions = dbUser.role.rolePermissions.map(
-              (rp) => rp.permission.code,
-            );
-            // Cache for 15 minutes
-            if (this.redis) {
-              await this.redis.set(
-                redisKey,
-                JSON.stringify(userPermissions),
-                'EX',
-                900,
+          if (dbUser && dbUser.role) {
+            const dbRoleName = dbUser.role.name?.toUpperCase();
+            if (dbRoleName === 'ADMINISTRATOR' || dbRoleName === 'SYSTEM_ADMINISTRATOR') {
+              return true;
+            }
+            if (dbUser.role.rolePermissions) {
+              userPermissions = dbUser.role.rolePermissions.map(
+                (rp) => rp.permission.code,
               );
+              // Cache for 15 minutes
+              if (this.redis) {
+                await this.redis.set(
+                  redisKey,
+                  JSON.stringify(userPermissions),
+                  'EX',
+                  900,
+                );
+              }
             }
           }
         }

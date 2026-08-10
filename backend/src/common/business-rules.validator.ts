@@ -259,10 +259,10 @@ export async function validateBR005(
   endDate: Date,
   currentLeaveId?: string,
 ) {
-  // 1. Start Date Before End Date
-  if (startDate >= endDate) {
+  // 1. Start Date Before or equal to End Date
+  if (startDate > endDate) {
     throw new BadRequestException(
-      'Leave request start date must be strictly before end date.',
+      'Leave request start date cannot be after end date.',
     );
   }
 

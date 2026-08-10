@@ -226,7 +226,7 @@ export default function LeaveModule() {
           startDate,
           endDate,
           reason,
-          leaveTypeId: undefined,
+          leaveType: selectedLeaveType || 'Annual Leave',
         }),
       });
 

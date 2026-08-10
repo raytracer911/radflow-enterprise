@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Patch,
+  Put,
   Body,
   Param,
   Query,
@@ -81,6 +82,15 @@ export class CreateLeaveRequestDto {
   @IsOptional()
   @IsString()
   leaveTypeId?: string;
+
+  @ApiProperty({
+    example: 'Annual Leave',
+    description: 'Leave type name category (e.g. Annual Leave, Sick Leave, Emergency Leave, Study Leave)',
+    required: false,
+  })
+  @IsOptional()
+  @IsString()
+  leaveType?: string;
 
   @ApiProperty({
     example: 'Summer vacation holiday',
@@ -222,6 +232,7 @@ export class LeaveController {
       endDate,
       reason: createDto.reason,
       leaveTypeId: createDto.leaveTypeId,
+      leaveType: createDto.leaveType,
     });
   }
 
@@ -294,4 +305,28 @@ export class LeaveController {
     const note = body?.rejectionReason || body?.reason || body?.notes;
     return this.leaveService.updateStatus(id, 'Rejected', supervisorId, note);
   }
+
+  @RequirePermissions('approve:leave')
+  @Patch(':id/status')
+  @Put(':id/status')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Update leave request status (Supervisor Only)' })
+  async updateStatusLegacy(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Req() req: any,
+    @Body() body: { status: 'Pending Review' | 'Approved' | 'Rejected' | 'Pending'; reason?: string; rejectionReason?: string; notes?: string },
+  ) {
+    const supervisorId = req.user?.sub;
+    if (!supervisorId) {
+      throw new UnauthorizedException('Authentication session required');
+    }
+    let targetStatus: 'Pending Review' | 'Approved' | 'Rejected' = 'Pending Review';
+    if (body.status === 'Approved') targetStatus = 'Approved';
+    else if (body.status === 'Rejected') targetStatus = 'Rejected';
+    else targetStatus = 'Pending Review';
+
+    const note = body.rejectionReason || body.reason || body.notes;
+    return this.leaveService.updateStatus(id, targetStatus, supervisorId, note);
+  }
 }
+
