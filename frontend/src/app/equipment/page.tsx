@@ -73,15 +73,15 @@ export interface EquipmentItem {
 }
 
 const MODALITY_OPTIONS = [
-  { id: 'C-Arm', label: 'C-Arm (Fluoroscopy)', icon: '🔬', color: 'border-indigo-500/40 text-indigo-400 bg-indigo-500/10' },
-  { id: 'CBCT', label: 'CBCT (Cone Beam 3D)', icon: '🦷', color: 'border-teal-500/40 text-teal-400 bg-teal-500/10' },
-  { id: 'X-Ray', label: 'X-Ray (Static & Mobile)', icon: '🦴', color: 'border-amber-500/40 text-amber-400 bg-amber-500/10' },
+  { id: 'C-Arm', label: 'C-Arm (Fluoroscopy)', icon: '🦾', color: 'border-indigo-500/40 text-indigo-400 bg-indigo-500/10' },
+  { id: 'CBCT', label: 'CBCT (Cone Beam 3D)', icon: '🧊', color: 'border-teal-500/40 text-teal-400 bg-teal-500/10' },
+  { id: 'X-Ray', label: 'X-Ray (Static & Mobile)', icon: '🩻', color: 'border-amber-500/40 text-amber-400 bg-amber-500/10' },
   { id: 'CT', label: 'CT (Computed Tomography)', icon: '⭕', color: 'border-rose-500/40 text-rose-400 bg-rose-500/10' },
   { id: 'MRI', label: 'MRI (Magnetic Resonance)', icon: '🧲', color: 'border-purple-500/40 text-purple-400 bg-purple-500/10' },
   { id: 'Ultrasound', label: 'Ultrasound & POCUS', icon: '📡', color: 'border-emerald-500/40 text-emerald-400 bg-emerald-500/10' },
-  { id: 'BMD', label: 'BMD (Bone Densitometry/DEXA)', icon: '📊', color: 'border-fuchsia-500/40 text-fuchsia-400 bg-fuchsia-500/10' },
-  { id: 'Mammogram', label: 'Mammogram (3D/2D)', icon: '🎀', color: 'border-pink-500/40 text-pink-400 bg-pink-500/10' },
-  { id: 'Fluoroscopy', label: 'Fluoroscopy (GI/Interventional)', icon: '📺', color: 'border-sky-500/40 text-sky-400 bg-sky-500/10' },
+  { id: 'BMD', label: 'BMD (Bone Densitometry/DEXA)', icon: '🦴', color: 'border-fuchsia-500/40 text-fuchsia-400 bg-fuchsia-500/10' },
+  { id: 'Mammogram', label: 'Mammogram (3D/2D)', icon: '🎗️', color: 'border-pink-500/40 text-pink-400 bg-pink-500/10' },
+  { id: 'Fluoroscopy', label: 'Fluoroscopy (GI/Interventional)', icon: '🎥', color: 'border-sky-500/40 text-sky-400 bg-sky-500/10' },
 ];
 
 export default function EquipmentManagementPage() {
