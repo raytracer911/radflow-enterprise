@@ -58,6 +58,10 @@ export function useWebSockets() {
           if (event === 'assignment_updated') {
             useAssignmentStore.getState().fetchAssignments();
             window.dispatchEvent(new CustomEvent('assignment_updated', { detail: data }));
+          } else if (event === 'leave_requested' || event === 'leave_created' || event === 'leave_updated' || event === 'leave_status_changed') {
+            window.dispatchEvent(new CustomEvent('leave_updated', { detail: data }));
+          } else if (event === 'shift_updated' || event === 'shift_assigned' || event === 'shift_published') {
+            window.dispatchEvent(new CustomEvent('shift_updated', { detail: data }));
           } else if (event === 'emergency_request_updated') {
             window.dispatchEvent(new CustomEvent('emergency_request_updated', { detail: data }));
           } else if (event === 'theatre_request_updated') {
@@ -66,18 +70,35 @@ export function useWebSockets() {
             window.dispatchEvent(new CustomEvent('integration_telemetry', { detail: data }));
           } else if (event === 'system_health') {
             window.dispatchEvent(new CustomEvent('system_health', { detail: data }));
-          } else if (event === 'notification_sent') {
-            if (data && data.userId === user.id) {
-              const notifType = data.notificationType || data.eventType || '';
+          } else if (
+            event === 'notification_sent' ||
+            event === 'notification_created' ||
+            event === 'Notification Created' ||
+            event === 'notification_updated' ||
+            event === 'Notification Updated' ||
+            event === 'escalation_triggered' ||
+            event === 'Escalation Triggered'
+          ) {
+            if (data && (!data.userId || data.userId === user.id)) {
+              const notifType = (data.notificationType || data.eventType || data.category || data.priority || '').toUpperCase();
               let priority: 'emergency' | 'high' | 'info' = 'info';
 
-              if (notifType.includes('EMERGENCY') || notifType.includes('TRAUMA')) {
+              if (
+                notifType.includes('EMERGENCY') ||
+                notifType.includes('TRAUMA') ||
+                notifType.includes('CRITICAL') ||
+                notifType.includes('ESCALAT')
+              ) {
                 priority = 'emergency';
               } else if (
                 notifType.includes('ASSIGNMENT') ||
                 notifType.includes('THEATRE') ||
                 notifType.includes('C-ARM') ||
-                notifType.includes('CARM')
+                notifType.includes('CARM') ||
+                notifType.includes('LEAVE') ||
+                notifType.includes('SHIFT') ||
+                notifType.includes('WARNING') ||
+                notifType.includes('HIGH')
               ) {
                 priority = 'high';
               }
@@ -86,22 +107,15 @@ export function useWebSockets() {
               if (priority === 'emergency' || priority === 'high') {
                 playAlert(priority);
               } else {
-                const sound = user.soundEnabled !== false && user.sound_enabled !== false;
-                const vibrate = user.vibrationEnabled !== false && user.vibration_enabled !== false;
+                const sound = user.soundEnabled !== false && (user as any).sound_enabled !== false;
                 if (sound) {
                   playAlert('info');
                 }
-                if (vibrate && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-                  try {
-                    navigator.vibrate(200);
-                  } catch {}
-                }
               }
-
 
               useNotificationStore.getState().addNotification({
                 title: data.title || 'Notification',
-                message: data.body || '',
+                message: data.body || data.message || '',
                 type: priority === 'emergency' ? 'error' : priority === 'high' ? 'warning' : 'info',
               });
               useNotificationStore.getState().fetchNotifications();

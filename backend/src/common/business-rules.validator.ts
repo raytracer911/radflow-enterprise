@@ -259,10 +259,10 @@ export async function validateBR005(
   endDate: Date,
   currentLeaveId?: string,
 ) {
-  // 1. Start Date Before End Date
-  if (startDate >= endDate) {
+  // 1. Start Date Before or equal to End Date
+  if (startDate > endDate) {
     throw new BadRequestException(
-      'Leave request start date must be strictly before end date.',
+      'Leave request start date cannot be after end date.',
     );
   }
 
@@ -290,8 +290,10 @@ export async function validateBR005(
     });
 
     if (overlappingLeave) {
+      const fromStr = overlappingLeave.startDate instanceof Date ? overlappingLeave.startDate.toISOString().split('T')[0] : String(overlappingLeave.startDate).split('T')[0];
+      const toStr = overlappingLeave.endDate instanceof Date ? overlappingLeave.endDate.toISOString().split('T')[0] : String(overlappingLeave.endDate).split('T')[0];
       throw new BadRequestException(
-        'Clinician has alternative overlapping leave logs during the requested window.',
+        `Clinician already has a ${overlappingLeave.status.toLowerCase()} leave request (${fromStr} to ${toStr}) during this period.`,
       );
     }
   }

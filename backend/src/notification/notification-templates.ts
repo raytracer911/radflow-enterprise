@@ -145,6 +145,13 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
     body: 'You have a pending clinical assignment. Please review and acknowledge.',
     priority: 'High',
   },
+  ntf033: {
+    id: 'ntf033',
+    title: 'New Leave Request Submitted',
+    body: 'A staff clinician has submitted a new leave request for supervisor review.',
+    priority: 'Medium',
+    recipients: ['Supervisor', 'Administrator'],
+  },
 };
 
 // Map legacy eventType keys to standard template keys
@@ -172,6 +179,11 @@ export const LEGACY_TEMPLATE_MAP: Record<string, string> = {
   SHIFT_REMINDER_1H: 'ntf019',
   SHIFT_REMINDER_15M: 'ntf019',
   LEAVE_EXPIRY_REMINDER: 'ntf017',
+  LEAVE_REQUESTED: 'ntf033',
+  LEAVE_SUBMITTED: 'ntf033',
+  LEAVE_APPROVED: 'ntf017',
+  LEAVE_REJECTED: 'ntf018',
+  LEAVE_PENDING_REVIEW: 'ntf033',
 };
 
 // Metadata for catalog reference and compliance auditing

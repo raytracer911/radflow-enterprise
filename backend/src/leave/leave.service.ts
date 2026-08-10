@@ -1,24 +1,55 @@
 import {
   Injectable,
+  Logger,
   NotFoundException,
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationService } from '../notification/notification.service';
+import { AppGateway } from '../websocket/app.gateway';
 import { validateBR005 } from '../common/business-rules.validator';
 
 @Injectable()
 export class LeaveService {
+  private readonly logger = new Logger(LeaveService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly notificationService: NotificationService,
+    private readonly gateway: AppGateway,
   ) {}
 
-  async findAll(page = 1, limit = 20) {
+  async findAll(
+    page = 1,
+    limit = 20,
+    query?: { staffId?: string; status?: string; search?: string },
+  ) {
     const skip = (page - 1) * limit;
+    const where: any = {};
+
+    if (query?.staffId && query.staffId.trim() !== '') {
+      where.staffId = query.staffId.trim();
+    }
+    if (query?.status && query.status !== 'ALL') {
+      where.status = { equals: query.status, mode: 'insensitive' };
+    }
+    if (query?.search && query.search.trim() !== '') {
+      const q = query.search.trim();
+      where.OR = [
+        { staff: { firstName: { contains: q, mode: 'insensitive' } } },
+        { staff: { lastName: { contains: q, mode: 'insensitive' } } },
+        { staff: { employeeNumber: { contains: q, mode: 'insensitive' } } },
+        { reason: { contains: q, mode: 'insensitive' } },
+        { leaveType: { contains: q, mode: 'insensitive' } },
+      ];
+    }
+
     const [data, total] = await Promise.all([
       this.prisma.leaveRequest.findMany({
+        where,
         skip,
         take: limit,
         orderBy: { startDate: 'desc' },
@@ -37,7 +68,7 @@ export class LeaveService {
           },
         },
       }),
-      this.prisma.leaveRequest.count(),
+      this.prisma.leaveRequest.count({ where }),
     ]);
 
     const totalPages = Math.ceil(total / limit);
@@ -110,25 +141,75 @@ export class LeaveService {
       endDate: string;
       reason?: string;
       leaveTypeId?: string;
+      leaveType?: string;
     },
   ) {
-    let resolvedStaffId = data.staffId;
+    let resolvedStaffId = data.staffId?.trim() || '';
 
-    if (!resolvedStaffId) {
-      if (!data.userId) {
-        throw new BadRequestException(
-          'Either staffId or userId must be provided to create a leave request',
-        );
-      }
-      const staff = await this.prisma.staff.findUnique({
-        where: { userId: data.userId },
+    // If staffId not directly passed or empty, resolve from user profile
+    if (!resolvedStaffId && data.userId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: data.userId },
+        include: { staff: true },
       });
-      if (!staff) {
-        throw new NotFoundException(
-          `Staff profile associated with user ID ${data.userId} not found`,
+
+      if (user?.staffId) {
+        resolvedStaffId = user.staffId;
+      } else if (user?.staff) {
+        resolvedStaffId = user.staff.id;
+      } else if (user?.email) {
+        const staffByEmail = await this.prisma.staff.findFirst({
+          where: { email: { equals: user.email, mode: 'insensitive' } },
+        });
+        if (staffByEmail) {
+          resolvedStaffId = staffByEmail.id;
+          await this.prisma.user.update({
+            where: { id: user.id },
+            data: { staffId: staffByEmail.id },
+          }).catch(() => {});
+        }
+      }
+
+      if (!resolvedStaffId && user) {
+        // Find existing department
+        const dept =
+          (await this.prisma.department.findFirst({
+            where: { name: { contains: 'Radiology', mode: 'insensitive' } },
+          })) || (await this.prisma.department.findFirst());
+
+        if (dept) {
+          const newStaff = await this.prisma.staff.create({
+            data: {
+              userId: user.id,
+              employeeNumber: `EMP-${Date.now().toString().slice(-6)}`,
+              firstName: user.username,
+              lastName: 'Clinician',
+              email: user.email,
+              mobileNumber: '0000000000',
+              departmentId: dept.id,
+              employmentStatus: 'Full-Time',
+              isActive: true,
+              status: 'Active',
+              availability: 'Available',
+            },
+          });
+          resolvedStaffId = newStaff.id;
+        }
+      }
+    }
+
+    // If still no resolved staff, fallback to first active staff
+    if (!resolvedStaffId) {
+      const anyStaff = await this.prisma.staff.findFirst({
+        where: { isActive: true },
+      });
+      if (anyStaff) {
+        resolvedStaffId = anyStaff.id;
+      } else {
+        throw new BadRequestException(
+          'No active staff profile found. Please select a valid staff member.',
         );
       }
-      resolvedStaffId = staff.id;
     }
 
     const staff = await this.prisma.staff.findUnique({
@@ -141,27 +222,39 @@ export class LeaveService {
     }
 
     let leaveTypeId = data.leaveTypeId;
+    const leaveTypeNameInput = data.leaveType || 'Annual Leave';
+
     if (!leaveTypeId) {
-      const defaultType = await this.prisma.leaveType.findFirst({
-        where: { name: 'Annual Leave' },
+      const existingType = await this.prisma.leaveType.findFirst({
+        where: {
+          OR: [
+            { name: { equals: leaveTypeNameInput, mode: 'insensitive' } },
+            {
+              name: {
+                contains: leaveTypeNameInput.split(' ')[0],
+                mode: 'insensitive',
+              },
+            },
+          ],
+        },
       });
-      if (!defaultType) {
+      if (existingType) {
+        leaveTypeId = existingType.id;
+      } else {
         const newType = await this.prisma.leaveType.create({
           data: {
-            name: 'Annual Leave',
-            description: 'Default annual leave entitlement',
+            name: leaveTypeNameInput,
+            description: `${leaveTypeNameInput} entitlement`,
           },
         });
         leaveTypeId = newType.id;
-      } else {
-        leaveTypeId = defaultType.id;
       }
     }
 
     const leaveTypeObj = await this.prisma.leaveType.findFirst({
       where: { id: leaveTypeId },
     });
-    const leaveTypeName = leaveTypeObj ? leaveTypeObj.name : 'Annual Leave';
+    const leaveTypeName = leaveTypeObj ? leaveTypeObj.name : leaveTypeNameInput;
 
     // BR-005 Validation
     await validateBR005(
@@ -206,6 +299,59 @@ export class LeaveService {
       `Leave request submitted for staff "${mapped.staff.firstName} ${mapped.staff.lastName}" starting ${data.startDate} to ${data.endDate}.`,
     );
 
+    // 1. Notify all Supervisors and Administrators
+    try {
+      const supervisorRoles = await this.prisma.role.findMany({
+        where: {
+          OR: [
+            { name: { contains: 'Supervisor', mode: 'insensitive' } },
+            { name: { contains: 'Admin', mode: 'insensitive' } },
+          ],
+        },
+      });
+      const supervisorRoleIds = supervisorRoles.map((r) => r.id);
+
+      const supervisorUsers = await this.prisma.user.findMany({
+        where: {
+          roleId: { in: supervisorRoleIds },
+          isActive: true,
+        },
+      });
+
+      const staffName = `${mapped.staff.firstName} ${mapped.staff.lastName}`;
+
+      for (const sup of supervisorUsers) {
+        await this.notificationService
+          .queueAlert(
+            'LEAVE_REQUESTED',
+            sup.id,
+            'New Leave Request Submitted',
+            `${staffName} requested ${leaveTypeName} from ${data.startDate} to ${data.endDate}.`,
+            {
+              leaveRequestId: mapped.id,
+              staffId: mapped.staffId,
+              staffName,
+              startDate: data.startDate,
+              endDate: data.endDate,
+              leaveType: leaveTypeName,
+              status: 'Submitted',
+            },
+          )
+          .catch((err) => {
+            this.logger.warn(
+              `Failed to queue leave alert for supervisor user ${sup.id}: ${err.message}`,
+            );
+          });
+      }
+    } catch (err: any) {
+      this.logger.warn(`Error resolving supervisor notifications: ${err.message}`);
+    }
+
+    // 2. Broadcast real-time WebSocket events
+    this.gateway.broadcast('leave_requested', mapped);
+    this.gateway.broadcast('leave_created', mapped);
+    this.gateway.broadcast('leave_updated', mapped);
+
     return mapped;
   }
 
@@ -213,19 +359,19 @@ export class LeaveService {
     id: string,
     status: 'Pending Review' | 'Approved' | 'Rejected',
     approvedByUserId: string,
+    supervisorNote?: string,
   ) {
     const leave = await this.prisma.leaveRequest.findUnique({
       where: { id },
       include: {
         staff: true,
-        leaveTypeRelation: true,
       },
     });
     if (!leave) {
       throw new NotFoundException(`Leave request with ID ${id} not found`);
     }
 
-    // Role verification
+    // Role check for supervisor/admin
     const user = await this.prisma.user.findUnique({
       where: { id: approvedByUserId },
       include: { role: true },
@@ -239,7 +385,7 @@ export class LeaveService {
       );
     }
 
-    // Sequential transitions
+    // Sequential transitions (allows approval/rejection from either Submitted or Pending Review)
     if (status === 'Pending Review') {
       if (leave.status !== 'Submitted') {
         throw new BadRequestException(
@@ -247,9 +393,9 @@ export class LeaveService {
         );
       }
     } else if (status === 'Approved' || status === 'Rejected') {
-      if (leave.status !== 'Pending Review') {
+      if (leave.status !== 'Pending Review' && leave.status !== 'Submitted') {
         throw new BadRequestException(
-          `Cannot transition from ${leave.status} to ${status}. Request must be in Pending Review status.`,
+          `Cannot transition from ${leave.status} to ${status}. Request must be in Submitted or Pending Review status.`,
         );
       }
     }
@@ -331,6 +477,13 @@ export class LeaveService {
       }
     }
 
+    let updatedReason = leave.reason;
+    if (status === 'Rejected' && supervisorNote) {
+      updatedReason = leave.reason
+        ? `${leave.reason} [Supervisor Rejection Note: ${supervisorNote}]`
+        : `[Supervisor Rejection Note: ${supervisorNote}]`;
+    }
+
     // Atomically update status and flip availability to Off Duty on approval
     const result = await this.prisma.$transaction(async (tx) => {
       const updatedLeave = await tx.leaveRequest.update({
@@ -339,6 +492,7 @@ export class LeaveService {
           status,
           approvedBy: approvedByUserId,
           approvedAt: status === 'Approved' ? new Date() : null,
+          ...(updatedReason !== leave.reason ? { reason: updatedReason } : {}),
         },
         include: {
           staff: true,
@@ -374,10 +528,122 @@ export class LeaveService {
         staffId: leave.staffId,
         staffName: `${leave.staff.firstName} ${leave.staff.lastName}`,
         status,
+        ...(supervisorNote ? { supervisorNote } : {}),
       },
-      `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.`,
+      `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.${supervisorNote ? ` Note: ${supervisorNote}` : ''}`,
     );
+
+    // 1. Notify the requesting clinician user
+    try {
+      const clinicianUserId = leave.staff.userId;
+      let clinicianUser = clinicianUserId
+        ? await this.prisma.user.findUnique({ where: { id: clinicianUserId } })
+        : null;
+      if (!clinicianUser && leave.staffId) {
+        clinicianUser = await this.prisma.user.findFirst({
+          where: { staffId: leave.staffId },
+        });
+      }
+
+      if (clinicianUser) {
+        let notifTitle = 'Leave Request Update';
+        let notifBody = `Your leave request for ${new Date(leave.startDate).toISOString().split('T')[0]} to ${new Date(leave.endDate).toISOString().split('T')[0]} is now ${status}.`;
+
+        if (status === 'Approved') {
+          notifTitle = 'Leave Request Approved ✅';
+          notifBody = `Your leave request from ${new Date(leave.startDate).toISOString().split('T')[0]} to ${new Date(leave.endDate).toISOString().split('T')[0]} has been APPROVED.`;
+        } else if (status === 'Rejected') {
+          notifTitle = 'Leave Request Rejected ❌';
+          notifBody = `Your leave request was rejected.${supervisorNote ? ` Reason: ${supervisorNote}` : ''}`;
+        } else if (status === 'Pending Review') {
+          notifTitle = 'Leave Request In Review 🟡';
+          notifBody = `Your leave request is currently undergoing supervisor review.`;
+        }
+
+        await this.notificationService
+          .queueAlert(
+            `LEAVE_${status.toUpperCase().replace(/\s+/g, '_')}`,
+            clinicianUser.id,
+            notifTitle,
+            notifBody,
+            {
+              leaveRequestId: id,
+              staffId: leave.staffId,
+              status,
+              ...(supervisorNote ? { supervisorNote } : {}),
+            },
+          )
+          .catch((err) => {
+            this.logger.warn(
+              `Failed to queue status notification for user ${clinicianUser?.id}: ${err.message}`,
+            );
+          });
+      }
+    } catch (err: any) {
+      this.logger.warn(
+        `Error resolving clinician status notification: ${err.message}`,
+      );
+    }
+
+    // 2. Broadcast real-time WebSocket events
+    this.gateway.broadcast('leave_updated', result);
+    this.gateway.broadcast('leave_status_changed', {
+      id: result.id,
+      status,
+      staffId: result.staffId,
+    });
 
     return result;
   }
+
+  async cancel(id: string, userId: string) {
+    const leave = await this.prisma.leaveRequest.findUnique({
+      where: { id },
+      include: { staff: true },
+    });
+    if (!leave) {
+      throw new NotFoundException(`Leave request with ID ${id} not found`);
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { role: true },
+    });
+    const isAdminOrSup =
+      user &&
+      ['Supervisor', 'Administrator', 'Department Administrator'].includes(
+        user.role.name,
+      );
+    const isOwner =
+      leave.staff.userId === userId || user?.staffId === leave.staffId;
+
+    if (!isAdminOrSup && !isOwner) {
+      throw new ForbiddenException(
+        'You are not authorized to cancel this leave request',
+      );
+    }
+
+    if (leave.status === 'Approved') {
+      await this.prisma.staff
+        .update({
+          where: { id: leave.staffId },
+          data: { availability: 'Available' },
+        })
+        .catch(() => {});
+    }
+
+    const deleted = await this.prisma.leaveRequest.delete({
+      where: { id },
+    });
+
+    this.gateway.broadcast('leave_updated', { id, action: 'cancelled' });
+    this.gateway.broadcast('leave_status_changed', {
+      id,
+      status: 'Cancelled',
+      staffId: leave.staffId,
+    });
+
+    return { success: true, message: 'Leave request cancelled successfully' };
+  }
 }
+

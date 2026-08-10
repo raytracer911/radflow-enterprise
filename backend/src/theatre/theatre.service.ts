@@ -3,6 +3,7 @@ import {
   OnModuleInit,
   NotFoundException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { IntegrationService } from '../integration/integration.service';
@@ -12,6 +13,7 @@ import { validateBR003 } from '../common/business-rules.validator';
 
 @Injectable()
 export class TheatreService implements OnModuleInit {
+  private readonly logger = new Logger(TheatreService.name);
   private countdownInterval: NodeJS.Timeout | null = null;
   private alertLogs: string[] = [];
 
@@ -31,7 +33,11 @@ export class TheatreService implements OnModuleInit {
     if (this.countdownInterval) return;
 
     this.countdownInterval = setInterval(async () => {
-      await this.checkUpcomingIncisions();
+      try {
+        await this.checkUpcomingIncisions();
+      } catch (err: any) {
+        this.logger.warn(`[TheatreService] Incision sweep error (reconnecting): ${err?.message || err}`);
+      }
     }, 10000);
   }
 

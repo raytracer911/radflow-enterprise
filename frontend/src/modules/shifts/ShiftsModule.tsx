@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
 
 interface ShiftsModuleProps {
   personalOnly?: boolean;
@@ -115,18 +116,23 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
   const [personalClockedIn, setPersonalClockedIn] = useState(false);
   const [personalClockInTime, setPersonalClockInTime] = useState<string | null>(null);
 
-  const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1';
   const isSupervisorOrAdmin = user?.role === 'Administrator' || user?.role === 'Supervisor';
+
+  const getHeaders = useCallback(() => {
+    const token = accessToken || getAuthToken();
+    return {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      'Content-Type': 'application/json',
+    };
+  }, [accessToken]);
 
   // Fetch shifts method
   const fetchShifts = useCallback(async () => {
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
       
-      let queryUrl = `${API_URL}/shifts`;
+      let queryUrl = `${baseUrl}/shifts`;
       const params = new URLSearchParams();
       if (filterDate) params.append('date', filterDate);
       if (filterStatus) params.append('status', filterStatus);
@@ -137,41 +143,54 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
       const shiftsRes = await fetch(queryUrl, { headers });
       if (!shiftsRes.ok) throw new Error('Failed to fetch shifts roster');
       const shiftsData = await shiftsRes.json();
-      setShifts(shiftsData.data || shiftsData);
+      setShifts(shiftsData.data || shiftsData || []);
     } catch (err: unknown) {
       const errMsg = err instanceof Error ? err.message : 'Error updating shifts list';
-      setError(errMsg);
+      console.warn('Error fetching shifts:', errMsg);
     }
-  }, [accessToken, API_URL, filterDate, filterStatus]);
+  }, [getHeaders, filterDate, filterStatus]);
 
   // Fetch all supervisor data
   const fetchAllData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
 
       // 1. Fetch Staff List
-      const staffRes = await fetch(`${API_URL}/staff`, { headers });
-      if (!staffRes.ok) throw new Error('Failed to fetch staff list');
-      const staffData = await staffRes.json();
-      const sList = staffData.data || staffData;
-      setStaffList(sList);
+      try {
+        const staffRes = await fetch(`${baseUrl}/staff`, { headers });
+        if (staffRes.ok) {
+          const staffData = await staffRes.json();
+          const sList = staffData.data || staffData;
+          setStaffList(Array.isArray(sList) ? sList : []);
+        }
+      } catch (e) {
+        console.warn('Staff fetch failed:', e);
+      }
 
       // 2. Fetch Departments
-      const deptRes = await fetch(`${API_URL}/staff/departments`, { headers });
-      if (!deptRes.ok) throw new Error('Failed to fetch departments');
-      const deptData = await deptRes.json();
-      setDepartments(deptData.data || deptData);
+      try {
+        const deptRes = await fetch(`${baseUrl}/staff/departments`, { headers });
+        if (deptRes.ok) {
+          const deptData = await deptRes.json();
+          setDepartments(Array.isArray(deptData.data) ? deptData.data : Array.isArray(deptData) ? deptData : []);
+        }
+      } catch (e) {
+        console.warn('Dept fetch failed:', e);
+      }
 
       // 3. Fetch Templates
-      const templateRes = await fetch(`${API_URL}/shifts/templates`, { headers });
-      if (!templateRes.ok) throw new Error('Failed to fetch templates');
-      const templateData = await templateRes.json();
-      setTemplates(templateData.data || templateData);
+      try {
+        const templateRes = await fetch(`${baseUrl}/shifts/templates`, { headers });
+        if (templateRes.ok) {
+          const templateData = await templateRes.json();
+          setTemplates(Array.isArray(templateData.data) ? templateData.data : Array.isArray(templateData) ? templateData : []);
+        }
+      } catch (e) {
+        console.warn('Template fetch failed:', e);
+      }
 
       // 4. Fetch Shifts
       await fetchShifts();
@@ -182,37 +201,35 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     } finally {
       setLoading(false);
     }
-  }, [accessToken, API_URL, fetchShifts]);
+  }, [getHeaders, fetchShifts]);
 
   // Fetch clinician personal data
   const fetchPersonalData = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
 
       // Fetch staff to find this user's profile
-      const staffRes = await fetch(`${API_URL}/staff`, { headers });
+      const staffRes = await fetch(`${baseUrl}/staff`, { headers });
       if (!staffRes.ok) throw new Error('Failed to fetch staff profiles');
       const staffData = await staffRes.json();
       const sList: Staff[] = staffData.data || staffData;
 
-      const myStaff = sList.find((s: Staff) => s.userId === user?.id);
+      const myStaff = Array.isArray(sList) ? sList.find((s: Staff) => s.userId === user?.id) : null;
       if (myStaff) {
         // Fetch personal rotation schedules
-        const res = await fetch(`${API_URL}/shifts/staff/${myStaff.id}`, { headers });
+        const res = await fetch(`${baseUrl}/shifts/staff/${myStaff.id}`, { headers });
         if (!res.ok) throw new Error('Failed to fetch personal shifts');
         const data = await res.json();
-        setShifts(data.data || data);
+        setShifts(data.data || data || []);
 
         // Fetch departments as fallback info
-        const deptRes = await fetch(`${API_URL}/staff/departments`, { headers });
+        const deptRes = await fetch(`${baseUrl}/staff/departments`, { headers });
         if (deptRes.ok) {
           const deptData = await deptRes.json();
-          setDepartments(deptData.data || deptData);
+          setDepartments(Array.isArray(deptData.data) ? deptData.data : Array.isArray(deptData) ? deptData : []);
         }
       } else {
         setShifts([]);
@@ -225,17 +242,15 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     } finally {
       setLoading(false);
     }
-  }, [accessToken, API_URL, user]);
+  }, [getHeaders, user]);
 
   useEffect(() => {
-    if (accessToken) {
-      if (personalOnly) {
-        fetchPersonalData();
-      } else {
-        fetchAllData();
-      }
+    if (personalOnly) {
+      fetchPersonalData();
+    } else {
+      fetchAllData();
     }
-  }, [accessToken, personalOnly, fetchPersonalData, fetchAllData]);
+  }, [personalOnly, fetchPersonalData, fetchAllData]);
 
   // Alert Auto-dismiss
   useEffect(() => {
@@ -254,11 +269,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     setError(null);
     setSuccess(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/templates`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/templates`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -302,11 +315,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
       return;
     }
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/assign`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/assign`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -349,11 +360,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
       return;
     }
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/publish`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/publish`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -389,11 +398,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     setError(null);
     setSuccess(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/${editingShift.id}/times`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/${editingShift.id}/times`, {
         method: 'PUT',
         headers,
         body: JSON.stringify({
@@ -423,11 +430,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     setError(null);
     setSuccess(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/${movingShift.id}/move`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/${movingShift.id}/move`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({
@@ -455,11 +460,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     setError(null);
     setSuccess(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/${extendingShift.id}/extend`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/${extendingShift.id}/extend`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({
@@ -487,11 +490,9 @@ export default function ShiftsModule({ personalOnly = false }: ShiftsModuleProps
     setError(null);
     setSuccess(null);
     try {
-      const headers = {
-        'Authorization': `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      };
-      const response = await fetch(`${API_URL}/shifts/${replacingShift.id}/replace`, {
+      const headers = getHeaders();
+      const baseUrl = getApiBaseUrl();
+      const response = await fetch(`${baseUrl}/shifts/${replacingShift.id}/replace`, {
         method: 'PATCH',
         headers,
         body: JSON.stringify({

@@ -22,6 +22,7 @@ import {
   IsNotEmpty,
   IsString,
   IsEmail,
+  IsOptional,
   MinLength,
   Matches,
 } from 'class-validator';
@@ -50,27 +51,36 @@ export class RegisterDto {
   @ApiProperty({
     example: 'user@radflow.com',
     description: 'The user email address',
+    required: false,
   })
-  @IsNotEmpty()
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
 
-  @ApiProperty({ example: 'Password123!', description: 'The raw password' })
-  @IsNotEmpty()
+  @ApiProperty({ example: 'Password123!', description: 'The raw password', required: false })
+  @IsOptional()
   @IsString()
-  @Matches(
-    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?~`]).{12,}$/,
-    {
-      message:
-        'Password must be at least 12 characters long and contain at least one uppercase letter, one lowercase letter, one number, and one special character.',
-    },
-  )
-  passwordHash: string;
+  password?: string;
 
-  @ApiProperty({ example: 'Staff', description: 'The role name to assign' })
-  @IsNotEmpty()
+  @ApiProperty({ example: 'Password123!', description: 'The raw password (alternative)', required: false })
+  @IsOptional()
   @IsString()
-  roleName: string;
+  passwordHash?: string;
+
+  @ApiProperty({ example: 'Radiographer', description: 'The role name to assign', required: false })
+  @IsOptional()
+  @IsString()
+  roleName?: string;
+
+  @ApiProperty({ example: 'a0b1c2d3-e4f5-6a7b-8c9d-0e1f2a3b4c5d', description: 'The role UUID', required: false })
+  @IsOptional()
+  @IsString()
+  roleId?: string;
+
+  @ApiProperty({ example: 'a0b1c2d3-e4f5-6a7b-8c9d-0e1f2a3b4c5d', description: 'Staff UUID to link', required: false })
+  @IsOptional()
+  @IsString()
+  staffId?: string;
 }
 
 export class RefreshDto {
@@ -174,9 +184,25 @@ export class AuthController {
   @ApiResponse({ status: 400, description: 'Invalid input parameters' })
   @ApiResponse({ status: 409, description: 'Username or email already exists' })
   async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+    const rawPassword = registerDto.password || registerDto.passwordHash;
+    if (!rawPassword) {
+      throw new BadRequestException('Password is required (password or passwordHash)');
+    }
+    if (rawPassword.length < 6) {
+      throw new BadRequestException('Password must be at least 6 characters long.');
+    }
+    return this.authService.register({
+      username: registerDto.username,
+      email: registerDto.email,
+      password: rawPassword,
+      passwordHash: rawPassword,
+      roleName: registerDto.roleName,
+      roleId: registerDto.roleId,
+      staffId: registerDto.staffId,
+    });
   }
 
+  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('refresh')
   @ApiOperation({ summary: 'Rotate and renew access and refresh tokens' })
@@ -186,6 +212,7 @@ export class AuthController {
     return this.authService.refresh(refreshDto.refreshToken);
   }
 
+  @Public()
   @HttpCode(HttpStatus.OK)
   @Post('logout')
   @ApiOperation({
