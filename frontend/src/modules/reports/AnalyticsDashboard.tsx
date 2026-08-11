@@ -400,7 +400,7 @@ export default function AnalyticsDashboard() {
               {tab.name}
               {!tab.allowed && (
                 <span className="text-[10px] inline-block rf-bg-800 px-1 py-0.5 rounded leading-none text-[var(--foreground)] opacity-60 font-mono">
-                  🔒 LOCK
+                  LOCK
                 </span>
               )}
             </button>

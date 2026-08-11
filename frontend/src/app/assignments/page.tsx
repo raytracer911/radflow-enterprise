@@ -445,7 +445,7 @@ export default function LiveAssignmentsTrackerPage() {
                                 {breakdownObj.candidates?.map((cand) => (
                                   <div key={cand.id} className="py-2 flex items-center justify-between gap-4 text-xs">
                                     <span className={`font-medium ${cand.id === breakdownObj.winnerId ? 'text-hospital-blue font-bold' : 'text-[var(--foreground)] opacity-80'}`}>
-                                      {cand.name} {cand.id === breakdownObj.winnerId && '🏆'}
+                                      {cand.name} {cand.id === breakdownObj.winnerId && ''}
                                     </span>
                                     <div className="flex gap-4 font-mono text-[10px] text-[var(--foreground)] opacity-60">
                                       <span>Qual: {cand.scores.qualification}</span>

@@ -32,7 +32,7 @@ export default function Toast({
         onClick={onClose} 
         className="opacity-50 hover:opacity-100 transition-all font-bold text-xs px-1 cursor-pointer"
       >
-        ✕
+        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
     </div>
   );

@@ -335,7 +335,7 @@ export default function ProfilePage() {
 
             <div className="bg-rose-500/10 border border-rose-500/20 p-4 rounded-xl">
               <span className="text-rose-500 font-bold block text-xs uppercase mb-1">
-                ⚠️ Strict Alert Override Guard
+                Strict Alert Override Guard
               </span>
               <p className="text-[10px] text-[var(--foreground)] opacity-80 leading-relaxed">
                 Critical and high-priority alerts (<strong>EMERGENCY</strong>, <strong>ASSIGNMENT</strong>, <strong>THEATRE</strong>, and <strong>C-ARM</strong>) bypass these preferences. Sound and vibration dispatches for these events cannot be disabled under any conditions to comply with patient safety protocols.

@@ -607,7 +607,7 @@ export default function StaffDirectoryPage() {
                             }}
                             className="clay-btn clay-btn-primary text-xs px-2.5 py-1.5 cursor-pointer flex items-center gap-1"
                           >
-                            <span>🔑</span>
+                            <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg></span>
                             <span>Create User Login</span>
                           </button>
                         )}
@@ -923,7 +923,7 @@ export default function StaffDirectoryPage() {
           <div className="clay-card p-6 w-full max-w-md shadow-2xl relative animate-fade-in space-y-4">
             <div className="flex items-center gap-3 border-b border-[var(--glass-border)] pb-3">
               <div className="h-10 w-10 rounded-xl bg-hospital-blue/15 text-hospital-blue flex items-center justify-center text-xl font-bold">
-                🔑
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" /></svg>
               </div>
               <div>
                 <h3 className="text-base font-bold text-[var(--foreground)]">Create Login Credentials</h3>

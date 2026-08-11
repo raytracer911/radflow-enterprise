@@ -287,7 +287,7 @@ export default function GoLiveConsolePage() {
                       <div className={`h-6 w-6 rounded-full flex items-center justify-center ${
                         value ? 'bg-emerald-500/20 text-emerald-400' : 'rf-bg-800 text-[var(--foreground)] opacity-60'
                       }`}>
-                        {value ? '✓' : '✗'}
+                        {value ? '' : ''}
                       </div>
                     </div>
                   ))
@@ -327,7 +327,7 @@ export default function GoLiveConsolePage() {
                             ? 'bg-sky-500 text-slate-950 animate-pulse border border-sky-400'
                             : 'rf-bg-950 text-[var(--foreground)] opacity-60 border border-[var(--glass-border)]'
                       }`}>
-                        {isComplete ? '✓' : stage.id}
+                        {isComplete ? '' : stage.id}
                       </div>
                       <div className="flex flex-col">
                         <span className={`text-sm font-semibold ${isCurrent ? 'text-sky-400' : 'text-[var(--foreground)] opacity-90'}`}>

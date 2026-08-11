@@ -506,7 +506,7 @@ export function EmergencyBoardContent() {
                 className="h-8 w-8 rounded-lg bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-sm font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
                 title="Close dropdown"
               >
-                ✕
+                <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
 
@@ -629,7 +629,7 @@ export function EmergencyBoardContent() {
                 {(requestedModality === 'X-RAY' || requestedModality === 'ULTRASOUND') && (
                   <div className="sm:col-span-2 lg:col-span-4 animate-fade-in p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 shadow-sm">
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl">🛞</span>
+                      <span className="text-2xl"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" /></svg></span>
                       <div className="text-left">
                         <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] block">
                           {requestedModality === 'X-RAY' ? 'Request Portable X-Ray' : 'Request Portable Ultrasound'}
@@ -947,7 +947,7 @@ export function EmergencyBoardContent() {
                             </div>
                             {req.notes && (
                               <div className="text-[10px] text-[var(--foreground)] opacity-60 truncate max-w-[180px]" title={req.notes}>
-                                📝 {req.notes}
+                                {req.notes}
                               </div>
                             )}
                           </td>
@@ -963,7 +963,7 @@ export function EmergencyBoardContent() {
                               <span>{req.requestedModality || req.modality}</span>
                               {((req.requestedModality || req.modality || '').toLowerCase().includes('portable')) && (
                                 <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center gap-0.5">
-                                  <span>🛞</span> Portable
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" /></svg></span> Portable
                                 </span>
                               )}
                             </div>
@@ -1106,7 +1106,7 @@ export function EmergencyBoardContent() {
             {/* KPI 1: Total Units */}
             <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
               <div className="h-14 w-14 rounded-full bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center shrink-0 shadow-lg shadow-hospital-blue/10">
-                <span className="text-2xl">🏥</span>
+                <span className="text-2xl"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">
@@ -1124,7 +1124,7 @@ export function EmergencyBoardContent() {
             {/* KPI 2: Available Now */}
             <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-emerald-500/40 shadow-xl shadow-emerald-500/5 relative overflow-hidden bg-emerald-500/[0.03]">
               <div className="h-14 w-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/10">
-                <span className="text-2xl">🟢</span>
+                <span className="text-2xl"><span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-3xl font-black tracking-tight text-emerald-400 rf-font-display leading-none">
@@ -1142,7 +1142,7 @@ export function EmergencyBoardContent() {
             {/* KPI 3: Busy / In Scan */}
             <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-amber-500/40 shadow-xl shadow-amber-500/5 relative overflow-hidden bg-amber-500/[0.03]">
               <div className="h-14 w-14 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/10">
-                <span className="text-2xl">🟡</span>
+                <span className="text-2xl"><span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" /></span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-3xl font-black tracking-tight text-amber-400 rf-font-display leading-none flex items-center gap-2">
@@ -1161,7 +1161,7 @@ export function EmergencyBoardContent() {
             {/* KPI 4: Pending Backlog Queue */}
             <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
               <div className="h-14 w-14 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0 shadow-lg shadow-rose-500/10">
-                <span className="text-2xl">⏱️</span>
+                <span className="text-2xl"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></span>
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display leading-none">

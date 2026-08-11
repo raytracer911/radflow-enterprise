@@ -664,10 +664,10 @@ export function RadiographerDashboardContent() {
             {(() => {
               const currentStatus = activeProfile?.availability || 'Available';
               const statusConfig: Record<string, { label: string; icon: string; bg: string; text: string; border: string; glow: string }> = {
-                'Available': { label: 'Available', icon: '🟢', bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-500/40', glow: 'shadow-emerald-500/20' },
-                'In Procedure': { label: 'In Procedure', icon: '🟣', bg: 'bg-purple-500/20', text: 'text-purple-300', border: 'border-purple-500/40', glow: 'shadow-purple-500/20' },
-                'Break': { label: 'On Break', icon: '🟡', bg: 'bg-amber-500/20', text: 'text-amber-300', border: 'border-amber-500/40', glow: 'shadow-amber-500/20' },
-                'Off Duty': { label: 'Off Duty', icon: '⚪', bg: 'bg-slate-500/20', text: 'text-slate-300', border: 'border-slate-500/40', glow: 'shadow-slate-500/20' },
+                'Available': { label: 'Available', icon: '', bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-500/40', glow: 'shadow-emerald-500/20' },
+                'In Procedure': { label: 'In Procedure', icon: '', bg: 'bg-purple-500/20', text: 'text-purple-300', border: 'border-purple-500/40', glow: 'shadow-purple-500/20' },
+                'Break': { label: 'On Break', icon: '', bg: 'bg-amber-500/20', text: 'text-amber-300', border: 'border-amber-500/40', glow: 'shadow-amber-500/20' },
+                'Off Duty': { label: 'Off Duty', icon: '', bg: 'bg-slate-500/20', text: 'text-slate-300', border: 'border-slate-500/40', glow: 'shadow-slate-500/20' },
               };
               const activeCfg = statusConfig[currentStatus] || statusConfig['Available'];
 
@@ -708,7 +708,7 @@ export function RadiographerDashboardContent() {
           <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-400">Trauma / Emergency</span>
             <span className="h-8 w-8 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 text-sm">
-              🚨
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -717,7 +717,7 @@ export function RadiographerDashboardContent() {
           </div>
           <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
             <span className={myTraumaEmergencies.length > 0 ? 'text-rose-400 font-bold animate-pulse' : 'text-slate-500'}>
-              {myTraumaEmergencies.length > 0 ? '⚠️ Immediate Action' : 'No urgent alerts'}
+              {myTraumaEmergencies.length > 0 ? 'Immediate Action' : 'No urgent alerts'}
             </span>
           </div>
         </div>
@@ -728,7 +728,7 @@ export function RadiographerDashboardContent() {
           <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-400">General Cases</span>
             <span className="h-8 w-8 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-300 text-sm">
-              🩻
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -748,7 +748,7 @@ export function RadiographerDashboardContent() {
           <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-400">Theatre & C-Arm</span>
             <span className="h-8 w-8 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-sm">
-              🏥
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -766,7 +766,7 @@ export function RadiographerDashboardContent() {
           <div className="flex justify-between items-start mb-2">
             <span className="text-xs font-black uppercase tracking-wider text-slate-400">Completed Today</span>
             <span className="h-8 w-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm">
-              ✅
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
@@ -871,7 +871,7 @@ export function RadiographerDashboardContent() {
             {/* Search & Modality Filter Bar */}
             <div className="mt-4 flex flex-col sm:flex-row items-center gap-3">
               <div className="relative flex-1 w-full">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg></span>
                 <input
                   type="text"
                   value={searchQuery}
@@ -884,7 +884,7 @@ export function RadiographerDashboardContent() {
                     onClick={() => setSearchQuery('')}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer"
                   >
-                    ✕
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 )}
               </div>
@@ -928,7 +928,7 @@ export function RadiographerDashboardContent() {
                       >
                         <div className="flex items-center gap-3">
                           <div className="h-10 w-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-300 text-lg">
-                            ✓
+                            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg>
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
@@ -965,7 +965,7 @@ export function RadiographerDashboardContent() {
                             <div className="space-y-2">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-sm flex items-center gap-1 animate-pulse">
-                                  <span>🚨</span>
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg></span>
                                   <span>Trauma Priority {req.triagePriority || 1}</span>
                                 </span>
 
@@ -979,7 +979,7 @@ export function RadiographerDashboardContent() {
                                   className="text-xs font-mono font-bold text-sky-300 hover:text-white px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/30 cursor-pointer transition-all flex items-center gap-1"
                                 >
                                   <span>{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
-                                  <span className="text-[10px]">📋</span>
+                                  <span className="text-[10px]"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg></span>
                                 </button>
                               </div>
 
@@ -998,7 +998,7 @@ export function RadiographerDashboardContent() {
                                 <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <span>•</span>
                                 <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
-                                  {isAcknowledged ? '✓ In Progress' : '⏳ Awaiting Response'}
+                                  {isAcknowledged ? 'In Progress' : '⏳ Awaiting Response'}
                                 </span>
                               </div>
                             </div>
@@ -1021,7 +1021,7 @@ export function RadiographerDashboardContent() {
                                   className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 cursor-pointer border border-emerald-400/40 transition-all active:scale-95 flex items-center gap-1.5"
                                 >
                                   <span>{actionInProgress === `comp-${req.id}` ? 'Filing DICOM...' : 'Complete & Release PACS'}</span>
-                                  <span>✓</span>
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg></span>
                                 </button>
                               )}
                             </div>
@@ -1043,7 +1043,7 @@ export function RadiographerDashboardContent() {
                             <div className="space-y-2">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-cyan-600 text-white shadow-sm flex items-center gap-1">
-                                  <span>🩻</span>
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg></span>
                                   <span>General Diagnostic</span>
                                 </span>
 
@@ -1057,7 +1057,7 @@ export function RadiographerDashboardContent() {
                                   className="text-xs font-mono font-bold text-sky-300 hover:text-white px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/30 cursor-pointer transition-all flex items-center gap-1"
                                 >
                                   <span>{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
-                                  <span className="text-[10px]">📋</span>
+                                  <span className="text-[10px]"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg></span>
                                 </button>
                               </div>
 
@@ -1076,7 +1076,7 @@ export function RadiographerDashboardContent() {
                                 <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <span>•</span>
                                 <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-slate-300 font-medium'}>
-                                  {isAcknowledged ? '✓ In Progress' : '⏳ Ready to Scan'}
+                                  {isAcknowledged ? 'In Progress' : '⏳ Ready to Scan'}
                                 </span>
                               </div>
                             </div>
@@ -1099,7 +1099,7 @@ export function RadiographerDashboardContent() {
                                   className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-black px-5 py-2.5 rounded-xl shadow-lg shadow-emerald-600/30 cursor-pointer border border-emerald-400/40 transition-all active:scale-95 flex items-center gap-1.5"
                                 >
                                   <span>{actionInProgress === `comp-${req.id}` ? 'Filing DICOM...' : 'Complete & Release PACS'}</span>
-                                  <span>✓</span>
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg></span>
                                 </button>
                               )}
                             </div>
@@ -1119,7 +1119,7 @@ export function RadiographerDashboardContent() {
                           <div className="space-y-2">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-indigo-600 text-white shadow-sm flex items-center gap-1">
-                                <span>🏥</span>
+                                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg></span>
                                 <span>Operating Theatre</span>
                               </span>
 
@@ -1132,7 +1132,7 @@ export function RadiographerDashboardContent() {
                                 className="text-xs font-mono font-bold text-sky-300 hover:text-white px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-500/30 cursor-pointer transition-all flex items-center gap-1"
                               >
                                 <span>{req.accessionNumber || `ACC-${req.id.slice(0, 8).toUpperCase()}`}</span>
-                                <span className="text-[10px]">📋</span>
+                                <span className="text-[10px]"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg></span>
                               </button>
                             </div>
 
@@ -1167,7 +1167,7 @@ export function RadiographerDashboardContent() {
                   {filteredEmergencies.length === 0 && filteredTheatres.length === 0 && (
                     <div className="py-20 text-center rounded-2xl border border-dashed border-white/10 p-8">
                       <div className="h-14 w-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-3xl mx-auto mb-3">
-                        ✨
+                        <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
                       </div>
                       <h4 className="text-sm font-bold text-white mb-1">Queue Clear & Up-to-Date</h4>
                       <p className="text-xs text-slate-400 max-w-sm mx-auto">
@@ -1199,7 +1199,7 @@ export function RadiographerDashboardContent() {
           <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <span>📅</span>
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
                 <span>Today&apos;s Shift & Duty</span>
               </h3>
               <button
@@ -1239,7 +1239,7 @@ export function RadiographerDashboardContent() {
           <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <span>🏖️</span>
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
                 <span>My Leave & Time-Off</span>
               </h3>
               <button
@@ -1292,7 +1292,7 @@ export function RadiographerDashboardContent() {
           <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <span>⚙️</span>
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg></span>
                 <span>Modality Machine Health</span>
               </h3>
               <button
@@ -1337,12 +1337,12 @@ export function RadiographerDashboardContent() {
           <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
-                <span>📝</span>
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg></span>
                 <span>Shift Handover Scratchpad</span>
               </h3>
               {isNoteSaved && (
                 <span className="text-[10px] font-bold text-emerald-400 animate-fade-in">
-                  ✓ Saved Locally
+                  Saved Locally
                 </span>
               )}
             </div>

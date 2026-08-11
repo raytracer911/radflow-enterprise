@@ -111,7 +111,7 @@ export default function ExportConsole() {
               <option value="emergency">Emergency Triage Logs</option>
               <option value="theatre">Operating Theatre Slots</option>
               <option value="audit" disabled={!isAuditAllowed}>
-                {isAuditAllowed ? 'Audit Ledger (Admin)' : 'Audit Ledger 🔒'}
+                {isAuditAllowed ? 'Audit Ledger (Admin)' : 'Audit Ledger '}
               </option>
             </select>
           </div>

@@ -484,7 +484,7 @@ export default function OperatingTheatreScheduler() {
               </span>
               {req.cArmRequired && (
                 <span className="text-[9px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-1.5 py-0.5 rounded-md font-semibold">
-                  ⚡ C-Arm Required
+                  C-Arm Required
                 </span>
               )}
               <span className="text-[9px] font-mono font-bold text-sky-400 px-1.5 py-0.5 rounded-md bg-sky-500/10 border border-sky-500/20">
@@ -499,7 +499,7 @@ export default function OperatingTheatreScheduler() {
 
           {isUpcoming && (
             <span className={`text-xs font-mono font-bold ${isWithin30m ? 'text-amber-400 animate-pulse font-black' : 'text-[var(--foreground)] opacity-70'}`}>
-              {isWithin30m && '⚠️ '}{formatCountdown(remainingMs)}
+              {isWithin30m && ''}{formatCountdown(remainingMs)}
             </span>
           )}
         </div>
@@ -535,7 +535,7 @@ export default function OperatingTheatreScheduler() {
         <div className="flex items-center justify-between pt-2 border-t border-slate-850">
           {req.notes && (
             <span className="text-[9px] text-[var(--foreground)] opacity-70 italic max-w-[180px] truncate" title={req.notes}>
-              📝 {req.notes}
+              {req.notes}
             </span>
           )}
           {!req.notes && <span />}
@@ -751,7 +751,7 @@ export default function OperatingTheatreScheduler() {
               <div className="space-y-2 max-h-[200px] overflow-y-auto divide-y divide-slate-800/40">
                 {alerts.map((alert, index) => (
                   <div key={index} className="py-2 text-[11px] text-amber-300 font-mono leading-normal">
-                    ⚠️ {alert}
+                    {alert}
                   </div>
                 ))}
               </div>
@@ -988,7 +988,7 @@ export default function OperatingTheatreScheduler() {
 
                             <div className="flex items-center justify-between border-t border-[var(--glass-border)] pt-2.5">
                               <span className="text-[9px] text-[var(--foreground)] opacity-70">
-                                {cArm.qualificationLock ? '🔒 Certified Required' : '🔓 Open Modality'}
+                                {cArm.qualificationLock ? 'Certified Required' : 'Open Modality'}
                               </span>
                               <div className="flex items-center gap-1.5">
                                 {cArm.equipmentStatus !== 'Deployed' && (

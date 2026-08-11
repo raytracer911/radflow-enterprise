@@ -108,7 +108,7 @@ export default function NotificationsPage() {
             <div>
               <div className="flex items-center gap-3 mb-2">
                 <span className="p-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-400 text-xl shadow-inner">
-                  🔔
+                  <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
                 </span>
                 <h1 className="text-2xl font-black text-white tracking-tight">
                   Clinical Notifications & Alert Center
@@ -136,7 +136,7 @@ export default function NotificationsPage() {
                   disabled={isTestSubmitting}
                   className="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-xs font-black rounded-xl border border-sky-400/30 transition-all shadow-lg shadow-sky-600/25 cursor-pointer active:scale-95 flex items-center gap-2"
                 >
-                  <span>⚡</span> Dispatch Test Alert
+                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg></span> Dispatch Test Alert
                 </button>
               )}
             </div>
@@ -167,7 +167,7 @@ export default function NotificationsPage() {
         <div className="p-6 rounded-3xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-indigo-500/20 border border-sky-400/30 flex items-center justify-center text-2xl shadow-inner">
-              🔊
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072M12 6.253v11.494m-5.586-3.253H4a1 1 0 01-1-1V10a1 1 0 011-1h2.414l4.293-4.293A1 1 0 0112 5.414v13.172a1 1 0 01-1.707.707L6.414 15z" /></svg>
             </div>
             <div>
               <h3 className="text-sm font-black text-white uppercase tracking-wider">
@@ -219,26 +219,26 @@ export default function NotificationsPage() {
                 onClick={() => playAlert('emergency')}
                 className="py-2 px-3 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <span>🚨</span> Preview Siren
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg></span> Preview Siren
               </button>
               <button
                 onClick={() => playAlert('high')}
                 className="py-2 px-3 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <span>🔔</span> Preview 4-Chord Chime
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg></span> Preview 4-Chord Chime
               </button>
               <button
                 onClick={() => playAlert('info')}
                 className="py-2 px-3 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <span>💬</span> Preview Ping
+                <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg></span> Preview Ping
               </button>
               {isAlarmActive && (
                 <button
                   onClick={stopAllAlerts}
                   className="py-2 px-3 bg-rose-600 hover:bg-rose-500 text-white text-xs font-black rounded-xl transition-all shadow-lg shadow-rose-600/30 uppercase tracking-wider cursor-pointer active:scale-95 animate-pulse"
                 >
-                  Silence 🔕
+                  Silence 
                 </button>
               )}
             </div>
@@ -252,8 +252,8 @@ export default function NotificationsPage() {
             {[
               { id: 'ALL', label: 'All Notifications', count: notifications.length },
               { id: 'UNREAD', label: 'Unread', count: unreadCount },
-              { id: 'CRITICAL', label: 'Critical / Emergency', count: criticalCount, icon: '🚨' },
-              { id: 'ROSTER', label: 'Leave & Rota', count: rosterCount, icon: '📋' },
+              { id: 'CRITICAL', label: 'Critical / Emergency', count: criticalCount, icon: '' },
+              { id: 'ROSTER', label: 'Leave & Rota', count: rosterCount, icon: '' },
               { id: 'ARCHIVED', label: 'Archived / Read' },
             ].map((tab) => {
               const isActive = activeFilter === tab.id;
@@ -309,7 +309,7 @@ export default function NotificationsPage() {
         ) : filteredNotifications.length === 0 ? (
           <div className="p-16 rounded-3xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 text-center flex flex-col items-center justify-center">
             <div className="h-16 w-16 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-3xl mb-4 shadow-inner">
-              📭
+              <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
             </div>
             <h3 className="text-base font-bold text-white mb-1">No Notifications Found</h3>
             <p className="text-xs text-slate-400 max-w-sm">
@@ -392,18 +392,18 @@ export default function NotificationsPage() {
                       <div className="flex items-center gap-2">
                         <span className="text-xl">
                           {isEscalated
-                            ? '🚨'
+                            ? ''
                             : notif.title.toLowerCase().includes('leave')
-                            ? '🏖️'
+                            ? ''
                             : notif.title.toLowerCase().includes('shift')
-                            ? '📅'
+                            ? ''
                             : notif.title.toLowerCase().includes('theatre')
-                            ? '🏥'
+                            ? ''
                             : notif.type === 'success'
-                            ? '✅'
+                            ? ''
                             : notif.type === 'warning'
-                            ? '⚠️'
-                            : '🔔'}
+                            ? ''
+                            : ''}
                         </span>
                         <div>
                           <h4 className="text-sm font-black text-white tracking-tight">
@@ -472,10 +472,10 @@ export default function NotificationsPage() {
                         className="text-[11px] text-sky-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
                       >
                         <span>Mark as Read</span>
-                        <span>✓</span>
+                        <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg></span>
                       </button>
                     ) : (
-                      <span className="text-[10px] text-emerald-400 font-bold">✓ Read</span>
+                      <span className="text-[10px] text-emerald-400 font-bold">Read</span>
                     )}
                   </div>
                 </div>

@@ -321,7 +321,7 @@ export default function Home() {
                     className="h-8 w-8 rounded-lg bg-[var(--background)]/70 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-sm font-black transition-all cursor-pointer hover:bg-rose-500/20 hover:text-rose-400"
                     title="Close dropdown"
                   >
-                    ✕
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </div>
 
@@ -451,7 +451,7 @@ export default function Home() {
                     {(patientForm.modality === 'X-Ray' || patientForm.modality === 'Ultrasound') && (
                       <div className="sm:col-span-2 lg:col-span-4 animate-fade-in p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-4 shadow-sm">
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">🛞</span>
+                          <span className="text-2xl"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" /></svg></span>
                           <div className="text-left">
                             <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] block">
                               {patientForm.modality === 'X-Ray' ? 'Request Portable X-Ray' : 'Request Portable Ultrasound'}
@@ -673,7 +673,7 @@ export default function Home() {
                     }}
                     className="text-[var(--foreground)] opacity-50 hover:opacity-100 text-xs font-bold"
                   >
-                    ✕
+                    <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </div>
 
@@ -794,7 +794,7 @@ export default function Home() {
                               <span>{c.modality || c.requestedModality || 'Diagnostic'}</span>
                               {(c.modality || c.requestedModality || '').toLowerCase().includes('portable') && (
                                 <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center gap-0.5">
-                                  <span>🛞</span> Portable
+                                  <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1" /></svg></span> Portable
                                 </span>
                               )}
                             </div>
