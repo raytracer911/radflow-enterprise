@@ -149,11 +149,11 @@ export default function NotificationsPage() {
               <div className="text-2xl font-black text-[var(--foreground)]">{notifications.length}</div>
             </div>
             <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 backdrop-blur-xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">Unread Alerts</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-sky-600 mb-1">Unread Alerts</div>
               <div className="text-2xl font-black text-sky-400">{unreadCount}</div>
             </div>
             <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 backdrop-blur-xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-rose-300 mb-1">Critical / Emergency</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-rose-600 mb-1">Critical / Emergency</div>
               <div className="text-2xl font-black text-rose-400">{criticalCount}</div>
             </div>
             <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-xl">
@@ -217,19 +217,19 @@ export default function NotificationsPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={() => playAlert('emergency')}
-                className="py-2 px-3 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="py-2 px-3 bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-600 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg></span> Preview Siren
               </button>
               <button
                 onClick={() => playAlert('high')}
-                className="py-2 px-3 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="py-2 px-3 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-600 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg></span> Preview 4-Chord Chime
               </button>
               <button
                 onClick={() => playAlert('info')}
-                className="py-2 px-3 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-200 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                className="py-2 px-3 bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-600 text-xs font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg></span> Preview Ping
               </button>
@@ -263,7 +263,7 @@ export default function NotificationsPage() {
                   onClick={() => setActiveFilter(tab.id as any)}
                   className={`px-4 py-2 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
                     isActive
-                      ? 'bg-sky-500/30 border border-sky-400/40 text-sky-200 shadow-md shadow-sky-500/10'
+                      ? 'bg-sky-500/30 border border-sky-400/40 text-sky-600 shadow-md shadow-sky-500/10'
                       : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:bg-white/5 border border-transparent'
                   }`}
                 >
