@@ -584,7 +584,7 @@ export function RadiographerDashboardContent() {
       {/* ========================================================================= */}
       {/* 1. TOP OPERATIONS HUD / COMMAND BAR                                      */}
       {/* ========================================================================= */}
-      <div className="relative overflow-hidden rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 p-6 shadow-2xl">
+      <div className="relative overflow-hidden rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 p-6 shadow-2xl">
         {/* Glowing Ambient Background Spotlights */}
         <div className="absolute -top-24 -left-24 w-72 h-72 bg-sky-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -595,7 +595,7 @@ export function RadiographerDashboardContent() {
           <div className="flex items-center gap-4">
             <div className="relative">
               <div className="h-16 w-16 rounded-2xl bg-gradient-to-tr from-sky-600 via-indigo-600 to-cyan-400 p-[2px] shadow-lg shadow-sky-500/20">
-                <div className="h-full w-full rounded-2xl bg-slate-950 flex items-center justify-center text-2xl font-black text-white">
+                <div className="h-full w-full rounded-2xl rf-bg-950 flex items-center justify-center text-2xl font-black text-[var(--foreground)]">
                   {activeProfile ? `${activeProfile.firstName[0]}${activeProfile.lastName[0]}` : 'RT'}
                 </div>
               </div>
@@ -614,7 +614,7 @@ export function RadiographerDashboardContent() {
 
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-white flex items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--foreground)] flex items-center gap-2">
                   <span>{activeProfile ? `${activeProfile.firstName} ${activeProfile.lastName}` : 'Technologist Console'}</span>
                 </h1>
                 
@@ -634,10 +634,10 @@ export function RadiographerDashboardContent() {
                 ))}
               </div>
               
-              <p className="text-xs text-slate-400 font-medium mt-0.5 flex items-center gap-2">
-                <span>Badge ID: <strong className="text-slate-200 font-mono">{activeProfile?.employeeNumber || 'RAD-8842'}</strong></span>
+              <p className="text-xs text-[var(--foreground)] opacity-70 font-medium mt-0.5 flex items-center gap-2">
+                <span>Badge ID: <strong className="text-[var(--foreground)] opacity-90 font-mono">{activeProfile?.employeeNumber || 'RAD-8842'}</strong></span>
                 <span>•</span>
-                <span>Dept: <strong className="text-slate-200">{activeProfile?.department?.name || 'Diagnostic Radiology'}</strong></span>
+                <span>Dept: <strong className="text-[var(--foreground)] opacity-90">{activeProfile?.department?.name || 'Diagnostic Radiology'}</strong></span>
               </p>
             </div>
           </div>
@@ -646,7 +646,7 @@ export function RadiographerDashboardContent() {
           <div className="flex flex-wrap items-center gap-3 self-start lg:self-center">
             {/* Digital Time Ticker */}
             <div className="px-4 py-2 rounded-2xl bg-white/[0.04] border border-white/10 text-right backdrop-blur-md">
-              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Hospital Live Time</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--foreground)] opacity-70">Hospital Live Time</div>
               <div className="text-sm font-mono font-black text-cyan-300 tracking-wider">
                 {currentTime ? currentTime.toLocaleTimeString([], { hour12: false }) : '--:--:--'}
               </div>
@@ -658,7 +658,7 @@ export function RadiographerDashboardContent() {
         {/* Availability Status Current Display */}
         <div className="relative z-10 mt-6 pt-5 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">Duty Status:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-70">Duty Status:</span>
             
             {/* Active Status Display Badge */}
             {(() => {
@@ -667,7 +667,7 @@ export function RadiographerDashboardContent() {
                 'Available': { label: 'Available', icon: '', bg: 'bg-emerald-500/20', text: 'text-emerald-300', border: 'border-emerald-500/40', glow: 'shadow-emerald-500/20' },
                 'In Procedure': { label: 'In Procedure', icon: '', bg: 'bg-purple-500/20', text: 'text-purple-300', border: 'border-purple-500/40', glow: 'shadow-purple-500/20' },
                 'Break': { label: 'On Break', icon: '', bg: 'bg-amber-500/20', text: 'text-amber-300', border: 'border-amber-500/40', glow: 'shadow-amber-500/20' },
-                'Off Duty': { label: 'Off Duty', icon: '', bg: 'bg-slate-500/20', text: 'text-slate-300', border: 'border-slate-500/40', glow: 'shadow-slate-500/20' },
+                'Off Duty': { label: 'Off Duty', icon: '', bg: 'bg-slate-500/20', text: 'text-[var(--foreground)] opacity-80', border: 'border-slate-500/40', glow: 'shadow-slate-500/20' },
               };
               const activeCfg = statusConfig[currentStatus] || statusConfig['Available'];
 
@@ -703,77 +703,77 @@ export function RadiographerDashboardContent() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         {/* Metric 1: Emergency Trauma Queue */}
-        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-rose-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
+        <div className="p-5 rounded-3xl rf-bg-900 backdrop-blur-xl border border-white/10 hover:border-rose-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl group-hover:bg-rose-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">Trauma / Emergency</span>
+            <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-70">Trauma / Emergency</span>
             <span className="h-8 w-8 rounded-xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 text-sm">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{myTraumaEmergencies.length}</span>
+            <span className="text-3xl font-black text-[var(--foreground)]">{myTraumaEmergencies.length}</span>
             <span className="text-xs font-bold text-rose-400">Active Trauma</span>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-            <span className={myTraumaEmergencies.length > 0 ? 'text-rose-400 font-bold animate-pulse' : 'text-slate-500'}>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--foreground)] opacity-70 font-medium">
+            <span className={myTraumaEmergencies.length > 0 ? 'text-rose-400 font-bold animate-pulse' : 'text-[var(--foreground)] opacity-60'}>
               {myTraumaEmergencies.length > 0 ? 'Immediate Action' : 'No urgent alerts'}
             </span>
           </div>
         </div>
 
         {/* Metric 2: General Cases Queue */}
-        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-cyan-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
+        <div className="p-5 rounded-3xl rf-bg-900 backdrop-blur-xl border border-white/10 hover:border-cyan-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">General Cases</span>
+            <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-70">General Cases</span>
             <span className="h-8 w-8 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-300 text-sm">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{myGeneralCases.length}</span>
+            <span className="text-3xl font-black text-[var(--foreground)]">{myGeneralCases.length}</span>
             <span className="text-xs font-bold text-cyan-300">Routine & OPD</span>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
-            <span className={myGeneralCases.length > 0 ? 'text-cyan-300 font-bold' : 'text-slate-500'}>
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--foreground)] opacity-70 font-medium">
+            <span className={myGeneralCases.length > 0 ? 'text-cyan-300 font-bold' : 'text-[var(--foreground)] opacity-60'}>
               {myGeneralCases.length > 0 ? 'Diagnostic In-Queue' : 'General queue clear'}
             </span>
           </div>
         </div>
 
         {/* Metric 3: Operating Theatre Coverage */}
-        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-sky-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
+        <div className="p-5 rounded-3xl rf-bg-900 backdrop-blur-xl border border-white/10 hover:border-sky-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-sky-500/10 rounded-full blur-2xl group-hover:bg-sky-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">Theatre & C-Arm</span>
+            <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-70">Theatre & C-Arm</span>
             <span className="h-8 w-8 rounded-xl bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 text-sm">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{modalityFilteredTheatres.length}</span>
+            <span className="text-3xl font-black text-[var(--foreground)]">{modalityFilteredTheatres.length}</span>
             <span className="text-xs font-bold text-sky-400">Cases Scheduled</span>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--foreground)] opacity-70 font-medium">
             <span>Fluoroscopy assigned</span>
           </div>
         </div>
 
         {/* Metric 4: Completed Scans */}
-        <div className="p-5 rounded-3xl bg-slate-900/50 backdrop-blur-xl border border-white/10 hover:border-emerald-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
+        <div className="p-5 rounded-3xl rf-bg-900 backdrop-blur-xl border border-white/10 hover:border-emerald-500/40 transition-all duration-300 shadow-xl group relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all" />
           <div className="flex justify-between items-start mb-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-400">Completed Today</span>
+            <span className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] opacity-70">Completed Today</span>
             <span className="h-8 w-8 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-sm">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.5 12.75l6 6 9-13.5" /></svg>
             </span>
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-black text-white">{totalCompletedCount}</span>
+            <span className="text-3xl font-black text-[var(--foreground)]">{totalCompletedCount}</span>
             <span className="text-xs font-bold text-emerald-400">Scans Filed</span>
           </div>
-          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-slate-400 font-medium">
+          <div className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--foreground)] opacity-70 font-medium">
             <span>PACS verified</span>
           </div>
         </div>
@@ -789,18 +789,18 @@ export function RadiographerDashboardContent() {
         {/* LEFT 2 COLUMNS: INTERACTIVE TASK QUEUE                                 */}
         {/* ======================================================================= */}
         <div className="lg:col-span-2 space-y-6">
-          <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
+          <div className="p-6 rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 shadow-2xl">
             
             {/* Task Queue Header & Tab Navigation */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
               <div>
-                <h2 className="text-lg font-black text-white flex items-center gap-2">
+                <h2 className="text-lg font-black text-[var(--foreground)] flex items-center gap-2">
                   <span>Active Clinical Procedure Queue</span>
                   <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">
                     {allActiveTasksCount} Active
                   </span>
                 </h2>
-                <p className="text-xs text-slate-400 mt-0.5">Real-time dispatch stream & PACs procedure routing</p>
+                <p className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">Real-time dispatch stream & PACs procedure routing</p>
               </div>
 
               {/* Filter Tabs */}
@@ -810,7 +810,7 @@ export function RadiographerDashboardContent() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'all'
                       ? 'bg-sky-500 text-white shadow-md shadow-sky-500/30'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                   }`}
                 >
                   All ({allActiveTasksCount})
@@ -820,7 +820,7 @@ export function RadiographerDashboardContent() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                     activeTab === 'emergency'
                       ? 'bg-rose-600 text-white shadow-md shadow-rose-600/30'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                   }`}
                 >
                   <span>Trauma</span>
@@ -835,7 +835,7 @@ export function RadiographerDashboardContent() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                     activeTab === 'general'
                       ? 'bg-cyan-600 text-white shadow-md shadow-cyan-600/30'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                   }`}
                 >
                   <span>General</span>
@@ -850,7 +850,7 @@ export function RadiographerDashboardContent() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'theatre'
                       ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                   }`}
                 >
                   Theatre ({modalityFilteredTheatres.length})
@@ -860,7 +860,7 @@ export function RadiographerDashboardContent() {
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'completed'
                       ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/30'
-                      : 'text-slate-400 hover:text-white'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                   }`}
                 >
                   History ({totalCompletedCount})
@@ -871,18 +871,18 @@ export function RadiographerDashboardContent() {
             {/* Search & Modality Filter Bar */}
             <div className="mt-4 flex flex-col sm:flex-row items-center gap-3">
               <div className="relative flex-1 w-full">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg></span>
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-70 text-xs"><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg></span>
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by Patient ID, Accession, Location, Modality..."
-                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500/50 transition-all"
+                  className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-[var(--foreground)] placeholder-slate-500 focus:outline-none focus:border-sky-500/50 transition-all"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] text-xs cursor-pointer"
                   >
                     <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
@@ -897,8 +897,8 @@ export function RadiographerDashboardContent() {
                     onClick={() => setModalityFilter(mod)}
                     className={`px-2.5 py-1.5 rounded-lg text-[11px] font-black uppercase transition-all whitespace-nowrap cursor-pointer ${
                       modalityFilter === mod
-                        ? 'bg-white/20 text-white border border-white/30'
-                        : 'bg-white/[0.03] text-slate-400 hover:text-white border border-white/5'
+                        ? 'bg-white/20 text-[var(--foreground)] border border-white/30'
+                        : 'bg-white/[0.03] text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] border border-white/5'
                     }`}
                   >
                     {mod}
@@ -910,13 +910,13 @@ export function RadiographerDashboardContent() {
             {/* Task Items List Rendering */}
             <div className="mt-6 space-y-4">
               {isLoading ? (
-                <div className="py-20 text-center text-slate-400 text-xs font-semibold animate-pulse">
+                <div className="py-20 text-center text-[var(--foreground)] opacity-70 text-xs font-semibold animate-pulse">
                   Scanning active DICOM and hospital dispatch channels...
                 </div>
               ) : activeTab === 'completed' ? (
                 // Completed Procedures Tab
                 modalityFilteredCompletedEmergencies.length === 0 && modalityFilteredCompletedTheatres.length === 0 ? (
-                  <div className="py-16 text-center text-slate-400 text-xs rounded-2xl border border-dashed border-white/10">
+                  <div className="py-16 text-center text-[var(--foreground)] opacity-70 text-xs rounded-2xl border border-dashed border-white/10">
                     No completed procedures logged yet during this shift.
                   </div>
                 ) : (
@@ -932,13 +932,13 @@ export function RadiographerDashboardContent() {
                           </div>
                           <div>
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-black text-white">{item.patientId}</span>
+                              <span className="text-xs font-black text-[var(--foreground)]">{item.patientId}</span>
                               <span className="text-[10px] font-mono font-bold text-sky-400 px-2 py-0.5 rounded bg-sky-500/10">
                                 {item.accessionNumber || `ACC-${item.id.slice(0, 6).toUpperCase()}`}
                               </span>
                             </div>
-                            <p className="text-xs text-slate-400 mt-0.5">
-                              Modality: <strong className="text-slate-200">{item.modality}</strong> @ {item.location}
+                            <p className="text-xs text-[var(--foreground)] opacity-70 mt-0.5">
+                              Modality: <strong className="text-[var(--foreground)] opacity-90">{item.modality}</strong> @ {item.location}
                             </p>
                           </div>
                         </div>
@@ -969,8 +969,8 @@ export function RadiographerDashboardContent() {
                                   <span>Trauma Priority {req.triagePriority || 1}</span>
                                 </span>
 
-                                <span className="text-xs font-bold text-slate-300">
-                                  Patient: <strong className="text-white font-mono">{req.patientId}</strong>
+                                <span className="text-xs font-bold text-[var(--foreground)] opacity-80">
+                                  Patient: <strong className="text-[var(--foreground)] font-mono">{req.patientId}</strong>
                                 </span>
 
                                 <button
@@ -984,17 +984,17 @@ export function RadiographerDashboardContent() {
                               </div>
 
                               <div>
-                                <h4 className="text-sm font-black text-white">
+                                <h4 className="text-sm font-black text-[var(--foreground)]">
                                   Modality: <span className="text-sky-300">{req.modality}</span> &bull; Room / Bay: <span className="text-amber-300">{req.location}</span>
                                 </h4>
                                 {req.clinicalIndication && (
-                                  <p className="text-xs text-slate-300 mt-1 italic opacity-90">
+                                  <p className="text-xs text-[var(--foreground)] opacity-80 mt-1 italic opacity-90">
                                     &quot;{req.clinicalIndication}&quot;
                                   </p>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-4 text-[11px] text-slate-400 font-mono">
+                              <div className="flex items-center gap-4 text-[11px] text-[var(--foreground)] opacity-70 font-mono">
                                 <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <span>•</span>
                                 <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-amber-400 font-bold'}>
@@ -1047,8 +1047,8 @@ export function RadiographerDashboardContent() {
                                   <span>General Diagnostic</span>
                                 </span>
 
-                                <span className="text-xs font-bold text-slate-300">
-                                  Patient: <strong className="text-white font-mono">{req.patientId}</strong>
+                                <span className="text-xs font-bold text-[var(--foreground)] opacity-80">
+                                  Patient: <strong className="text-[var(--foreground)] font-mono">{req.patientId}</strong>
                                 </span>
 
                                 <button
@@ -1062,20 +1062,20 @@ export function RadiographerDashboardContent() {
                               </div>
 
                               <div>
-                                <h4 className="text-sm font-black text-white">
+                                <h4 className="text-sm font-black text-[var(--foreground)]">
                                   Modality: <span className="text-cyan-300">{req.modality}</span> &bull; Room / Bay: <span className="text-amber-300">{req.location}</span>
                                 </h4>
                                 {req.clinicalIndication && (
-                                  <p className="text-xs text-slate-300 mt-1 opacity-90">
+                                  <p className="text-xs text-[var(--foreground)] opacity-80 mt-1 opacity-90">
                                     &quot;{req.clinicalIndication}&quot;
                                   </p>
                                 )}
                               </div>
 
-                              <div className="flex items-center gap-4 text-[11px] text-slate-400 font-mono">
+                              <div className="flex items-center gap-4 text-[11px] text-[var(--foreground)] opacity-70 font-mono">
                                 <span>Logged: {new Date(req.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                                 <span>•</span>
-                                <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-slate-300 font-medium'}>
+                                <span className={isAcknowledged ? 'text-emerald-400 font-bold' : 'text-[var(--foreground)] opacity-80 font-medium'}>
                                   {isAcknowledged ? 'In Progress' : '⏳ Ready to Scan'}
                                 </span>
                               </div>
@@ -1123,8 +1123,8 @@ export function RadiographerDashboardContent() {
                                 <span>Operating Theatre</span>
                               </span>
 
-                              <span className="text-xs font-bold text-slate-300">
-                                Patient: <strong className="text-white font-mono">{req.patientId}</strong>
+                              <span className="text-xs font-bold text-[var(--foreground)] opacity-80">
+                                Patient: <strong className="text-[var(--foreground)] font-mono">{req.patientId}</strong>
                               </span>
 
                               <button
@@ -1137,25 +1137,25 @@ export function RadiographerDashboardContent() {
                             </div>
 
                             <div>
-                              <h4 className="text-sm font-black text-white">
-                                Modality: <span className="text-indigo-300">{req.modality}</span> &bull; Location: <span className="text-amber-300">{req.location}</span>
+                              <h4 className="text-sm font-black text-[var(--foreground)]">
+                                Modality: <span className="text-hospital-blue">{req.modality}</span> &bull; Location: <span className="text-amber-300">{req.location}</span>
                               </h4>
                               {req.procedureName && (
-                                <p className="text-xs text-slate-300 mt-1">
-                                  Procedure: <strong className="text-slate-100">{req.procedureName}</strong> {req.surgeonName ? `(Lead: Dr. ${req.surgeonName})` : ''}
+                                <p className="text-xs text-[var(--foreground)] opacity-80 mt-1">
+                                  Procedure: <strong className="text-[var(--foreground)]">{req.procedureName}</strong> {req.surgeonName ? `(Lead: Dr. ${req.surgeonName})` : ''}
                                 </p>
                               )}
                             </div>
 
-                            <div className="flex items-center gap-4 text-[11px] text-slate-400 font-mono">
-                              <span>Incision: <strong className="text-indigo-300">{new Date(req.scheduledTime).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong></span>
+                            <div className="flex items-center gap-4 text-[11px] text-[var(--foreground)] opacity-70 font-mono">
+                              <span>Incision: <strong className="text-hospital-blue">{new Date(req.scheduledTime).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</strong></span>
                               <span>•</span>
                               <span>Est. Duration: {req.durationMinutes || 45} mins</span>
                             </div>
                           </div>
 
                           <div className="flex items-center gap-2 self-end md:self-center">
-                            <span className="px-4 py-2 rounded-xl text-xs font-black bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                            <span className="px-4 py-2 rounded-xl text-xs font-black bg-indigo-500/20 text-hospital-blue border border-indigo-500/30">
                               C-Arm Covered
                             </span>
                           </div>
@@ -1169,8 +1169,8 @@ export function RadiographerDashboardContent() {
                       <div className="h-14 w-14 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-3xl mx-auto mb-3">
                         <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" /></svg>
                       </div>
-                      <h4 className="text-sm font-bold text-white mb-1">Queue Clear & Up-to-Date</h4>
-                      <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                      <h4 className="text-sm font-bold text-[var(--foreground)] mb-1">Queue Clear & Up-to-Date</h4>
+                      <p className="text-xs text-[var(--foreground)] opacity-70 max-w-sm mx-auto">
                         {userAssignedModalities.length > 0 ? (
                           <>
                             No active clinical procedures assigned for your authorized modalities (
@@ -1196,9 +1196,9 @@ export function RadiographerDashboardContent() {
         <div className="space-y-6">
           
           {/* My Clinical Shift & Duty Widget */}
-          <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
+          <div className="p-6 rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
                 <span>Today&apos;s Shift & Duty</span>
               </h3>
@@ -1215,7 +1215,7 @@ export function RadiographerDashboardContent() {
               <div className="p-4 rounded-2xl bg-gradient-to-r from-sky-900/40 via-indigo-900/30 to-slate-900/40 border border-sky-500/20">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="text-sm font-black text-white">
+                    <h4 className="text-sm font-black text-[var(--foreground)]">
                       {todayShift?.shiftTemplate?.shiftName || 'Morning Clinical Shift'}
                     </h4>
                     <p className="text-xs text-sky-300 font-mono mt-0.5">
@@ -1227,7 +1227,7 @@ export function RadiographerDashboardContent() {
                   </span>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+                <div className="mt-3 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] text-[var(--foreground)] opacity-70 font-semibold">
                   <span>Shift Status: Active</span>
                   <span className="text-emerald-400 font-mono">● Roster Verified</span>
                 </div>
@@ -1236,9 +1236,9 @@ export function RadiographerDashboardContent() {
           </div>
 
           {/* My Leave & Time-Off Status Widget */}
-          <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
+          <div className="p-6 rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
                 <span>My Leave & Time-Off</span>
               </h3>
@@ -1253,7 +1253,7 @@ export function RadiographerDashboardContent() {
 
             <div className="mt-4 space-y-2.5">
               {myLeaves.length === 0 ? (
-                <div className="py-6 text-center text-xs text-slate-400 italic">
+                <div className="py-6 text-center text-xs text-[var(--foreground)] opacity-70 italic">
                   No active or pending leave applications.
                 </div>
               ) : (
@@ -1263,10 +1263,10 @@ export function RadiographerDashboardContent() {
                     className="p-3 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-white/20 transition-all flex items-center justify-between text-xs"
                   >
                     <div>
-                      <div className="font-bold text-white font-mono text-[11px]">
+                      <div className="font-bold text-[var(--foreground)] font-mono text-[11px]">
                         {new Date(l.startDate).toLocaleDateString([], { month: 'short', day: 'numeric' })} &bull; {new Date(l.endDate).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                       </div>
-                      <div className="text-[10px] text-slate-400 mt-0.5">
+                      <div className="text-[10px] text-[var(--foreground)] opacity-70 mt-0.5">
                         {l.leaveType?.name || 'Annual Leave'}
                       </div>
                     </div>
@@ -1289,9 +1289,9 @@ export function RadiographerDashboardContent() {
           </div>
 
           {/* Imaging Modality & Equipment Health Status (Modality-Specific) */}
-          <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
+          <div className="p-6 rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /></svg></span>
                 <span>Modality Machine Health</span>
               </h3>
@@ -1306,7 +1306,7 @@ export function RadiographerDashboardContent() {
 
             <div className="mt-4 space-y-2">
               {filteredEquipmentList.length === 0 ? (
-                <div className="py-4 text-center text-xs text-slate-400 italic">
+                <div className="py-4 text-center text-xs text-[var(--foreground)] opacity-70 italic">
                   {userAssignedModalities.length > 0
                     ? `No machinery online for assigned modalities (${userAssignedModalities.join(', ')}).`
                     : 'Modality health streams normal.'}
@@ -1320,8 +1320,8 @@ export function RadiographerDashboardContent() {
                     <div className="flex items-center gap-2.5">
                       <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50" />
                       <div>
-                        <div className="font-bold text-white text-[11px]">{eq.name}</div>
-                        <div className="text-[10px] text-slate-400">{eq.location} &bull; <span className="text-cyan-300 font-mono">{eq.modality}</span></div>
+                        <div className="font-bold text-[var(--foreground)] text-[11px]">{eq.name}</div>
+                        <div className="text-[10px] text-[var(--foreground)] opacity-70">{eq.location} &bull; <span className="text-cyan-300 font-mono">{eq.modality}</span></div>
                       </div>
                     </div>
                     <span className="text-[10px] font-black uppercase text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
@@ -1334,9 +1334,9 @@ export function RadiographerDashboardContent() {
           </div>
 
           {/* Shift Handover Memo Pad */}
-          <div className="p-6 rounded-3xl bg-slate-900/60 backdrop-blur-2xl border border-white/15 shadow-2xl">
+          <div className="p-6 rounded-3xl rf-bg-900 backdrop-blur-2xl border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
-              <h3 className="text-xs font-black uppercase tracking-wider text-white flex items-center gap-1.5">
+              <h3 className="text-xs font-black uppercase tracking-wider text-[var(--foreground)] flex items-center gap-1.5">
                 <span><svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg></span>
                 <span>Shift Handover Scratchpad</span>
               </h3>
@@ -1353,11 +1353,11 @@ export function RadiographerDashboardContent() {
                 onChange={(e) => setHandoverNote(e.target.value)}
                 placeholder="Record technologist handover notes, machine calibration alerts, or pending PACs transfers for incoming shift..."
                 rows={3}
-                className="w-full p-3 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500/50 transition-all resize-none"
+                className="w-full p-3 rounded-2xl bg-white/[0.03] border border-white/10 text-xs text-[var(--foreground)] placeholder-slate-500 focus:outline-none focus:border-sky-500/50 transition-all resize-none"
               />
               <button
                 onClick={saveHandoverNote}
-                className="w-full py-2 bg-white/10 hover:bg-white/15 text-white text-xs font-bold rounded-xl border border-white/10 transition-all cursor-pointer active:scale-95 text-center"
+                className="w-full py-2 bg-white/10 hover:bg-white/15 text-[var(--foreground)] text-xs font-bold rounded-xl border border-white/10 transition-all cursor-pointer active:scale-95 text-center"
               >
                 Save Handover Notes
               </button>

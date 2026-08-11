@@ -99,7 +99,7 @@ export default function NotificationsPage() {
     <AuthenticatedLayout>
       <div className="space-y-6 pb-12">
         {/* Top Header Card */}
-        <div className="relative p-8 rounded-3xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden">
+        <div className="relative p-8 rounded-3xl rf-bg-900 rf-bg-950 backdrop-blur-2xl border border-white/10 shadow-2xl overflow-hidden">
           {/* Luminous background glow */}
           <div className="absolute top-0 right-0 -z-10 h-64 w-64 rounded-full bg-sky-500/15 blur-3xl" />
           <div className="absolute bottom-0 left-0 -z-10 h-48 w-48 rounded-full bg-indigo-500/15 blur-3xl" />
@@ -110,11 +110,11 @@ export default function NotificationsPage() {
                 <span className="p-2.5 rounded-2xl bg-sky-500/20 border border-sky-400/30 text-sky-400 text-xl shadow-inner">
                   <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
                 </span>
-                <h1 className="text-2xl font-black text-white tracking-tight">
+                <h1 className="text-2xl font-black text-[var(--foreground)] tracking-tight">
                   Clinical Notifications & Alert Center
                 </h1>
               </div>
-              <p className="text-slate-300 text-sm max-w-2xl leading-relaxed">
+              <p className="text-[var(--foreground)] opacity-80 text-sm max-w-2xl leading-relaxed">
                 Centralized real-time telemetry for emergency department alerts, surgical theatre assignments,
                 leave request statuses, and clinical roster schedule updates.
               </p>
@@ -125,7 +125,7 @@ export default function NotificationsPage() {
               <button
                 onClick={markAllAsRead}
                 disabled={unreadCount === 0}
-                className="px-4 py-2.5 bg-white/10 hover:bg-white/15 disabled:opacity-40 text-white text-xs font-bold rounded-xl border border-white/10 transition-all cursor-pointer active:scale-95 shadow-sm"
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/15 disabled:opacity-40 text-[var(--foreground)] text-xs font-bold rounded-xl border border-white/10 transition-all cursor-pointer active:scale-95 shadow-sm"
               >
                 Mark All as Read ({unreadCount})
               </button>
@@ -145,8 +145,8 @@ export default function NotificationsPage() {
           {/* Stats Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-6 border-t border-white/10">
             <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 backdrop-blur-xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Total Broadcasts</div>
-              <div className="text-2xl font-black text-white">{notifications.length}</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-1">Total Broadcasts</div>
+              <div className="text-2xl font-black text-[var(--foreground)]">{notifications.length}</div>
             </div>
             <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 backdrop-blur-xl">
               <div className="text-xs font-bold uppercase tracking-wider text-sky-300 mb-1">Unread Alerts</div>
@@ -157,23 +157,23 @@ export default function NotificationsPage() {
               <div className="text-2xl font-black text-rose-400">{criticalCount}</div>
             </div>
             <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 backdrop-blur-xl">
-              <div className="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1">Leave & Shifts</div>
-              <div className="text-2xl font-black text-indigo-400">{rosterCount}</div>
+              <div className="text-xs font-bold uppercase tracking-wider text-hospital-blue mb-1">Leave & Shifts</div>
+              <div className="text-2xl font-black text-hospital-blue">{rosterCount}</div>
             </div>
           </div>
         </div>
 
         {/* Audio Volume & Preview Station */}
-        <div className="p-6 rounded-3xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="p-6 rounded-3xl rf-bg-900 rf-bg-950 backdrop-blur-2xl border border-white/10 shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 rounded-2xl bg-gradient-to-tr from-sky-500/20 to-indigo-500/20 border border-sky-400/30 flex items-center justify-center text-2xl shadow-inner">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072M12 6.253v11.494m-5.586-3.253H4a1 1 0 01-1-1V10a1 1 0 011-1h2.414l4.293-4.293A1 1 0 0112 5.414v13.172a1 1 0 01-1.707.707L6.414 15z" /></svg>
             </div>
             <div>
-              <h3 className="text-sm font-black text-white uppercase tracking-wider">
+              <h3 className="text-sm font-black text-[var(--foreground)] uppercase tracking-wider">
                 Auditory Alert Engine & Sound Booster
               </h3>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-[var(--foreground)] opacity-80">
                 Loud hospital-grade multi-tone chime and trauma siren generator with anti-clipping limiter.
               </p>
             </div>
@@ -181,13 +181,13 @@ export default function NotificationsPage() {
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
             <div className="flex items-center gap-1 bg-white/5 border border-white/10 p-1 rounded-xl">
-              <span className="text-[11px] font-bold text-slate-300 px-2">Volume:</span>
+              <span className="text-[11px] font-bold text-[var(--foreground)] opacity-80 px-2">Volume:</span>
               <button
                 onClick={() => setVolumeMultiplier(1.0)}
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
                   volumeMultiplier === 1.0
                     ? 'bg-sky-500 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                 }`}
               >
                 1.0x (Standard)
@@ -197,7 +197,7 @@ export default function NotificationsPage() {
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
                   volumeMultiplier === 1.4
                     ? 'bg-sky-500 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                 }`}
               >
                 1.4x (Loud)
@@ -207,7 +207,7 @@ export default function NotificationsPage() {
                 className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer transition-all ${
                   volumeMultiplier === 1.8
                     ? 'bg-rose-500 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)]'
                 }`}
               >
                 1.8x (Max Booster)
@@ -248,7 +248,7 @@ export default function NotificationsPage() {
         {/* Filter and Search Bar */}
         <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
           {/* Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto p-1.5 rounded-2xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10">
+          <div className="flex items-center gap-2 overflow-x-auto p-1.5 rounded-2xl rf-bg-900 rf-bg-950 backdrop-blur-2xl border border-white/10">
             {[
               { id: 'ALL', label: 'All Notifications', count: notifications.length },
               { id: 'UNREAD', label: 'Unread', count: unreadCount },
@@ -264,14 +264,14 @@ export default function NotificationsPage() {
                   className={`px-4 py-2 rounded-xl text-xs font-black transition-all whitespace-nowrap cursor-pointer flex items-center gap-2 ${
                     isActive
                       ? 'bg-sky-500/30 border border-sky-400/40 text-sky-200 shadow-md shadow-sky-500/10'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5 border border-transparent'
+                      : 'text-[var(--foreground)] opacity-70 hover:text-[var(--foreground)] hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   {tab.icon && <span>{tab.icon}</span>}
                   <span>{tab.label}</span>
                   {tab.count !== undefined && (
                     <span className={`text-[10px] px-2 py-0.5 rounded-full font-black ${
-                      isActive ? 'bg-sky-400/30 text-white' : 'bg-white/10 text-slate-300'
+                      isActive ? 'bg-sky-400/30 text-white' : 'bg-white/10 text-[var(--foreground)] opacity-80'
                     }`}>
                       {tab.count}
                     </span>
@@ -288,10 +288,10 @@ export default function NotificationsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search notifications..."
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 text-white text-xs placeholder:text-slate-400 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl rf-bg-900 rf-bg-950 backdrop-blur-2xl border border-white/10 text-[var(--foreground)] text-xs placeholder:text-[var(--foreground)] placeholder:opacity-70 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all"
             />
             <svg
-              className="h-4 w-4 absolute left-3.5 top-3 text-slate-400"
+              className="h-4 w-4 absolute left-3.5 top-3 text-[var(--foreground)] opacity-70"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -303,16 +303,16 @@ export default function NotificationsPage() {
 
         {/* Notifications Feed */}
         {isLoading ? (
-          <div className="py-20 text-center text-slate-400 font-bold text-sm">
+          <div className="py-20 text-center text-[var(--foreground)] opacity-70 font-bold text-sm">
             Loading notification feed...
           </div>
         ) : filteredNotifications.length === 0 ? (
-          <div className="p-16 rounded-3xl bg-slate-900/40 dark:bg-slate-950/60 backdrop-blur-2xl border border-white/10 text-center flex flex-col items-center justify-center">
+          <div className="p-16 rounded-3xl rf-bg-900 rf-bg-950 backdrop-blur-2xl border border-white/10 text-center flex flex-col items-center justify-center">
             <div className="h-16 w-16 rounded-3xl bg-white/[0.03] border border-white/10 flex items-center justify-center text-3xl mb-4 shadow-inner">
               <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
             </div>
-            <h3 className="text-base font-bold text-white mb-1">No Notifications Found</h3>
-            <p className="text-xs text-slate-400 max-w-sm">
+            <h3 className="text-base font-bold text-[var(--foreground)] mb-1">No Notifications Found</h3>
+            <p className="text-xs text-[var(--foreground)] opacity-70 max-w-sm">
               {searchQuery
                 ? `No notifications matched "${searchQuery}".`
                 : activeFilter === 'UNREAD'
@@ -339,7 +339,7 @@ export default function NotificationsPage() {
                 } catch {}
               }
 
-              let cardStyle = 'bg-slate-900/40 hover:bg-slate-900/60 border-white/10 text-slate-300';
+              let cardStyle = 'rf-bg-900 hover:bg-hospital-blue/10 border-white/10 text-[var(--foreground)] opacity-80';
               if (isUnread) {
                 if (isEscalated) {
                   cardStyle =
@@ -406,10 +406,10 @@ export default function NotificationsPage() {
                             : ''}
                         </span>
                         <div>
-                          <h4 className="text-sm font-black text-white tracking-tight">
+                          <h4 className="text-sm font-black text-[var(--foreground)] tracking-tight">
                             {notif.title}
                           </h4>
-                          <span className="text-[10px] text-slate-400 font-semibold">
+                          <span className="text-[10px] text-[var(--foreground)] opacity-70 font-semibold">
                             {new Date(notif.createdAt).toLocaleDateString([], {
                               month: 'short',
                               day: 'numeric',
@@ -432,13 +432,13 @@ export default function NotificationsPage() {
                       </div>
                     </div>
 
-                    <p className="text-xs text-slate-200 leading-relaxed mt-2 font-normal">
+                    <p className="text-xs text-[var(--foreground)] opacity-90 leading-relaxed mt-2 font-normal">
                       {notif.message}
                     </p>
                   </div>
 
                   <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
-                    <span className="text-[10px] text-slate-400 font-medium">
+                    <span className="text-[10px] text-[var(--foreground)] opacity-70 font-medium">
                       Status: {notif.isRead ? 'Archived / Read' : 'Unread'}
                     </span>
 
