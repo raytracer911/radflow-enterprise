@@ -45,12 +45,12 @@ interface LeaveRequest {
 }
 
 const LEAVE_TYPES = [
-  { id: 'Annual Leave', name: 'Annual Vacation Leave', icon: '🏖️' },
-  { id: 'Sick Leave', name: 'Medical / Sick Leave', icon: '🏥' },
-  { id: 'Emergency Leave', name: 'Emergency / Compassionate', icon: '🚨' },
-  { id: 'Study Leave', name: 'Study & CPD Training', icon: '📚' },
-  { id: 'Maternity Leave', name: 'Maternity / Paternity', icon: '👶' },
-  { id: 'Unpaid Leave', name: 'Unpaid / Personal Time-Off', icon: '⏳' },
+  { id: 'Annual Leave', name: 'Annual Vacation Leave' },
+  { id: 'Sick Leave', name: 'Medical / Sick Leave' },
+  { id: 'Emergency Leave', name: 'Emergency / Compassionate' },
+  { id: 'Study Leave', name: 'Study & CPD Training' },
+  { id: 'Maternity Leave', name: 'Maternity / Paternity' },
+  { id: 'Unpaid Leave', name: 'Unpaid / Personal Time-Off' },
 ];
 
 const REJECTION_PRESETS = [
@@ -466,7 +466,7 @@ export default function LeaveModule() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center text-xl font-bold">
-              📅
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </div>
             <div>
               <h3 className="text-base font-black text-[var(--foreground)] tracking-tight">
@@ -556,7 +556,7 @@ export default function LeaveModule() {
                       className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-semibold truncate cursor-default shadow-xs"
                       title={`${leave.staff?.firstName} ${leave.staff?.lastName}: ${leave.leaveType?.name || 'Annual Leave'} (${leave.reason || 'Approved'})`}
                     >
-                      🏖️ {leave.staff?.firstName} {leave.staff?.lastName ? leave.staff.lastName[0] + '.' : ''}
+                      {leave.staff?.firstName} {leave.staff?.lastName ? leave.staff.lastName[0] + '.' : ''}
                     </div>
                   ))}
                 </div>
@@ -575,7 +575,7 @@ export default function LeaveModule() {
         <div>
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 rounded-2xl bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center text-2xl shadow-lg">
-              🌴
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </div>
             <div>
               <h1 className="text-2xl md:text-3xl font-black text-[var(--foreground)] tracking-tight">
@@ -599,7 +599,7 @@ export default function LeaveModule() {
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
-            <span>📋</span>
+            <span><svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 10h16M4 14h16M4 18h16" /></svg></span>
             <span>Requests Ledger ({requests.length})</span>
           </button>
 
@@ -612,7 +612,7 @@ export default function LeaveModule() {
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
-            <span>📅</span>
+            <span><svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></span>
             <span>Calendar View</span>
           </button>
 
@@ -625,7 +625,7 @@ export default function LeaveModule() {
                 : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
             }`}
           >
-            <span>➕</span>
+            <span><svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg></span>
             <span>New Request</span>
           </button>
         </div>
@@ -636,7 +636,7 @@ export default function LeaveModule() {
         {/* Card 1: Total Requests */}
         <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-[var(--glass-border)] shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-2xl bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center text-2xl shrink-0 shadow-lg">
-            📑
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           </div>
           <div>
             <div className="text-[11px] font-black uppercase tracking-wider text-[var(--foreground)] opacity-60">
@@ -672,7 +672,7 @@ export default function LeaveModule() {
         {/* Card 3: Approved & Active */}
         <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-emerald-500/30 bg-gradient-to-b from-emerald-500/[0.04] to-transparent shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center text-2xl shrink-0 shadow-lg">
-            ✓
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
           </div>
           <div>
             <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
@@ -690,7 +690,7 @@ export default function LeaveModule() {
         {/* Card 4: Rejected */}
         <div className="clay-card p-6 flex items-center gap-4 transition-all duration-300 hover:scale-[1.01] border border-rose-500/30 bg-gradient-to-b from-rose-500/[0.04] to-transparent shadow-xl relative overflow-hidden">
           <div className="h-14 w-14 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-2xl shrink-0 shadow-lg">
-            ✕
+            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
           </div>
           <div>
             <div className="text-[11px] font-black uppercase tracking-wider text-rose-400">
@@ -713,7 +713,7 @@ export default function LeaveModule() {
             <div className="flex items-center justify-between border-b border-[var(--glass-border)] pb-4">
               <div className="flex items-center gap-3">
                 <div className="h-10 w-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl font-bold">
-                  ✕
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
                 </div>
                 <div>
                   <h3 className="text-lg font-black text-[var(--foreground)] tracking-tight">
@@ -730,7 +730,7 @@ export default function LeaveModule() {
                 onClick={() => setRejectingRequest(null)}
                 className="h-8 w-8 rounded-full bg-[var(--background)]/80 border border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100 flex items-center justify-center text-sm font-bold cursor-pointer"
               >
-                ✕
+                <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
 
@@ -838,7 +838,7 @@ export default function LeaveModule() {
                       : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
                   }`}
                 >
-                  <span>🏢 All Department Requests</span>
+                  <span>All Department Requests</span>
                   <span className="font-mono text-[10px] opacity-80">({requests.length})</span>
                 </button>
               )}
@@ -851,7 +851,7 @@ export default function LeaveModule() {
                     : 'text-[var(--foreground)] opacity-70 hover:opacity-100 hover:bg-white/5'
                 }`}
               >
-                <span>👤 My Requests</span>
+                <span>My Requests</span>
                 <span className="font-mono text-[10px] opacity-80">({myRequests.length})</span>
               </button>
             </div>
@@ -907,7 +907,7 @@ export default function LeaveModule() {
               </div>
             ) : filteredRequests.length === 0 ? (
               <div className="text-center py-16 text-xs text-[var(--foreground)] opacity-60 space-y-2">
-                <div className="text-3xl">🌴</div>
+                <div className="flex justify-center opacity-40"><svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg></div>
                 <div className="font-bold text-sm">No Leave Requests Found</div>
                 <p className="max-w-md mx-auto">
                   {selectedStatusFilter !== 'ALL'
@@ -954,7 +954,7 @@ export default function LeaveModule() {
                               )}
                             </div>
                             <div className="text-[11px] text-[var(--foreground)] opacity-60 flex items-center gap-1.5 mt-0.5">
-                              <span>🏢 {req.staff?.department?.name || 'Diagnostic Radiology'}</span>
+                              <span>{req.staff?.department?.name || 'Diagnostic Radiology'}</span>
                               <span>•</span>
                               <span className="font-mono">{req.staff?.employeeNumber || 'STAFF'}</span>
                             </div>
@@ -966,14 +966,13 @@ export default function LeaveModule() {
                               {startStr} → {endStr}
                             </div>
                             <div className="text-[11px] text-[var(--foreground)] opacity-60 font-semibold mt-0.5">
-                              ⏱️ {days} Day{days !== 1 ? 's' : ''} Time-Off
+                              {days} Day{days !== 1 ? 's' : ''} Time-Off
                             </div>
                           </td>
 
                           {/* Leave Type */}
                           <td className="py-4 px-4">
                             <span className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-white/10 text-[var(--foreground)] border border-[var(--glass-border)] inline-flex items-center gap-1">
-                              <span>🏖️</span>
                               <span>{req.leaveType?.name || 'Annual Leave'}</span>
                             </span>
                           </td>
@@ -1108,7 +1107,7 @@ export default function LeaveModule() {
         <div className="clay-card p-6 md:p-8 rounded-3xl border border-[var(--glass-border)] shadow-xl max-w-2xl mx-auto space-y-6">
           <div className="border-b border-[var(--glass-border)] pb-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-hospital-blue/20 text-hospital-blue flex items-center justify-center text-xl font-bold">
-              ➕
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
             </div>
             <div>
               <h3 className="text-lg font-black text-[var(--foreground)] tracking-tight">
@@ -1161,7 +1160,6 @@ export default function LeaveModule() {
                           : 'bg-[var(--background)]/60 border-[var(--glass-border)] text-[var(--foreground)] opacity-70 hover:opacity-100'
                       }`}
                     >
-                      <span className="text-base">{lt.icon}</span>
                       <span className="text-xs font-bold truncate">{lt.name.split('/')[0]}</span>
                     </button>
                   );
