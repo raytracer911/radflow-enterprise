@@ -935,7 +935,7 @@ export default function Home() {
         </div>
       </div>
 
-      {user.roles.includes('Administrator') && <AdminDashboardContent />}
+      {user.roles.some((r) => r.toLowerCase().includes('admin')) && <AdminDashboardContent />}
     </AuthenticatedLayout>
   );
 }

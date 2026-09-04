@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getApiBaseUrl, getAuthToken } from '@/utils/apiUrl';
+import { useAuthStore } from '@/store/authStore';
 
 /**
  * Live operational overview for administrators. Replaces the previous static
@@ -159,6 +160,9 @@ export function AdminDashboardContent() {
     return () => clearInterval(t);
   }, [load]);
 
+  const { user } = useAuthStore();
+  const canManageUsers = !!user?.permissions?.includes('user.edit') || !!user?.roles?.includes('Administrator');
+
   const kpis = [
     {
       label: 'Active Staff', value: stats.activeStaff, sub: `of ${stats.totalStaff} registered`,
@@ -184,12 +188,19 @@ export function AdminDashboardContent() {
       icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4',
       onClick: () => router.push('/equipment'),
     },
-    {
-      label: 'Registered Users', value: stats.totalUsers, sub: `${stats.lockedUsers} locked`,
-      accent: 'text-sky-400', ring: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
-      icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
-      onClick: () => router.push('/users'),
-    },
+    canManageUsers
+      ? {
+          label: 'Registered Users', value: stats.totalUsers, sub: `${stats.lockedUsers} locked`,
+          accent: 'text-sky-400', ring: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
+          icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+          onClick: () => router.push('/users'),
+        }
+      : {
+          label: 'Shifts Planner', value: stats.totalStaff, sub: `${stats.activeStaff} active staff`,
+          accent: 'text-sky-400', ring: 'bg-sky-500/15 border-sky-500/30 text-sky-400',
+          icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
+          onClick: () => router.push('/shifts'),
+        },
     {
       label: 'Pending Assignments', value: stats.pendingAssignments, sub: 'awaiting routing',
       accent: 'text-amber-400', ring: 'bg-amber-500/15 border-amber-500/30 text-amber-400',

@@ -175,6 +175,11 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
       return ['/', '/dashboard/radiographer', '/assignments/my', '/shifts/my', '/leave', '/notifications', '/profile'].includes(normalized);
     }
 
+    // Department Administrator navigation limits
+    if (role === 'Department Administrator') {
+      return ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/supervisor', '/dashboard/radiographer'].includes(normalized);
+    }
+
     // Supervisor navigation limits (Section 19 / Section 23)
     if (role === 'Supervisor') {
       return ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/dashboard/supervisor', '/dashboard/radiographer'].includes(normalized);
@@ -233,6 +238,11 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
     if (role === 'Administrator') {
       return allLinks.filter(l => l.path !== '/assignments/my' && l.path !== '/shifts/my');
+    }
+
+    if (role === 'Department Administrator') {
+      const deptAdminAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/supervisor', '/dashboard/radiographer'];
+      return allLinks.filter(l => deptAdminAllowedPaths.includes(l.path));
     }
 
     if (role === 'Supervisor') {
