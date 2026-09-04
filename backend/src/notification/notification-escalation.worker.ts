@@ -62,12 +62,21 @@ export class NotificationEscalationWorker
         ? parseInt(config3.configValue || config3.value || '15', 10)
         : 15;
 
-      // Find active notifications where status sits at 'Sent' or 'Delivered' and has a bound userId
+      // Find active primary notifications where status sits at 'Sent' or 'Delivered' and has a bound userId
+      // Exclude escalation event types to prevent infinite escalation cascades
       const pendingNotifications = await this.prisma.notification.findMany({
         where: {
           status: { in: ['Sent', 'Delivered'] },
           userId: { not: null },
+          eventType: {
+            notIn: [
+              'SUPERVISOR_ESCALATION',
+              'USER_REMINDER_LEVEL_1',
+              'USER_REMINDER_LEVEL_2',
+            ],
+          },
         },
+        take: 50,
       });
 
       for (const notif of pendingNotifications) {
@@ -131,8 +140,11 @@ export class NotificationEscalationWorker
               },
             });
 
-            // 2. Lock notification state to 'Escalated'
-            await this.notificationService.updateStatus(notif.id, 'Escalated');
+            // 2. Lock notification state to 'Escalated' in database
+            await this.prisma.notification.update({
+              where: { id: notif.id },
+              data: { status: 'Escalated', deliveryStatus: 'Escalated' },
+            }).catch(() => {});
 
             // 3. Resolve department and supervisors
             const staff = await this.prisma.staff.findFirst({

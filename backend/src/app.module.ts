@@ -70,22 +70,22 @@ import { EquipmentModule } from './equipment/equipment.module';
       {
         name: 'public',
         ttl: 60000,
-        limit: 60,
+        limit: 120,
       },
       {
         name: 'authenticated',
         ttl: 60000,
-        limit: 300,
+        limit: 600,
       },
       {
         name: 'auth_public',
         ttl: 60000,
-        limit: 5,
+        limit: 60,
       },
       {
         name: 'auth_authenticated',
         ttl: 60000,
-        limit: 5,
+        limit: 60,
       },
     ]),
     BackupModule,

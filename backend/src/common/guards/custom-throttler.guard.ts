@@ -66,6 +66,9 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
       try {
         return await super.canActivate(context);
       } catch (err: any) {
+        if (err?.constructor?.name === 'ThrottlerException' || err?.status === 429) {
+          throw err;
+        }
         console.warn(
           `[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`,
           err.message || err,
@@ -79,6 +82,9 @@ export class CustomThrottlerGuard extends ThrottlerGuard {
     try {
       return await super.canActivate(context);
     } catch (err: any) {
+      if (err?.constructor?.name === 'ThrottlerException' || err?.status === 429) {
+        throw err;
+      }
       console.warn(
         `[Throttler Fallback] Throttler storage exception. Bypassing rate limit:`,
         err.message || err,

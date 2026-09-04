@@ -406,9 +406,8 @@ export class AuthService {
       },
     );
 
-    // Hash refresh token using BCrypt and store in DB
-    const salt = await bcrypt.genSalt(10);
-    const tokenHash = await bcrypt.hash(refreshToken, salt);
+    // Hash refresh token using SHA-256 and store in DB
+    const tokenHash = this.hashToken(refreshToken);
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
@@ -483,12 +482,17 @@ export class AuthService {
         },
       });
 
-      let storedToken = null;
-      for (const record of storedTokens) {
-        const isMatch = await bcrypt.compare(refreshToken, record.tokenHash);
-        if (isMatch) {
-          storedToken = record;
-          break;
+      const incomingHash = this.hashToken(refreshToken);
+      let storedToken = storedTokens.find((t) => t.tokenHash === incomingHash) || null;
+      if (!storedToken) {
+        // Fallback check for legacy bcrypt hashes
+        for (const record of storedTokens) {
+          try {
+            if (await bcrypt.compare(refreshToken, record.tokenHash)) {
+              storedToken = record;
+              break;
+            }
+          } catch {}
         }
       }
 
@@ -538,11 +542,16 @@ export class AuthService {
         where: { userId },
       });
 
-      let storedToken = null;
-      for (const record of storedTokens) {
-        if (await bcrypt.compare(refreshToken, record.tokenHash)) {
-          storedToken = record;
-          break;
+      const incomingHash = this.hashToken(refreshToken);
+      let storedToken = storedTokens.find((t) => t.tokenHash === incomingHash) || null;
+      if (!storedToken) {
+        for (const record of storedTokens) {
+          try {
+            if (await bcrypt.compare(refreshToken, record.tokenHash)) {
+              storedToken = record;
+              break;
+            }
+          } catch {}
         }
       }
 
