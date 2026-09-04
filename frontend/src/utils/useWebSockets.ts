@@ -79,7 +79,7 @@ export function useWebSockets() {
             event === 'escalation_triggered' ||
             event === 'Escalation Triggered'
           ) {
-            if (data && (!data.userId || data.userId === user.id)) {
+            if (data && data.userId && data.userId === user.id) {
               const notifType = (data.notificationType || data.eventType || data.category || data.priority || '').toUpperCase();
               let priority: 'emergency' | 'high' | 'info' = 'info';
 

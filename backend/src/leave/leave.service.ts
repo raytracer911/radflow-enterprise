@@ -304,8 +304,10 @@ export class LeaveService {
       const supervisorRoles = await this.prisma.role.findMany({
         where: {
           OR: [
-            { name: { contains: 'Supervisor', mode: 'insensitive' } },
-            { name: { contains: 'Admin', mode: 'insensitive' } },
+            { name: { equals: 'Supervisor', mode: 'insensitive' } },
+            { name: { equals: 'Administrator', mode: 'insensitive' } },
+            { name: { equals: 'Department Administrator', mode: 'insensitive' } },
+            { rolePermissions: { some: { permission: { code: 'leave.approve' } } } },
           ],
         },
       });
@@ -321,6 +323,7 @@ export class LeaveService {
       const staffName = `${mapped.staff.firstName} ${mapped.staff.lastName}`;
 
       for (const sup of supervisorUsers) {
+        if (!sup?.id) continue;
         await this.notificationService
           .queueAlert(
             'LEAVE_REQUESTED',

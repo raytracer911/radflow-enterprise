@@ -223,9 +223,7 @@ export class NotificationService {
     const skip = (page - 1) * limit;
     const take = limit;
 
-    const userFilter = {
-      OR: [{ userId }, { userId: null }],
-    };
+    const userFilter = { userId };
 
     let where: any = userFilter;
     if (search && search.trim() !== '') {
@@ -417,7 +415,7 @@ export class NotificationService {
   async getFeedForUser(userId: string) {
     const notifications = await this.prisma.notification.findMany({
       where: {
-        OR: [{ userId }, { userId: null }],
+        userId,
       },
       orderBy: { sentAt: 'desc' },
       take: 200,
@@ -441,7 +439,7 @@ export class NotificationService {
   async getUnreadForUser(userId: string) {
     return this.prisma.notification.findMany({
       where: {
-        OR: [{ userId }, { userId: null }],
+        userId,
         status: {
           in: ['Created', 'Queued', 'Sent', 'Delivered', 'Unread'],
         },
