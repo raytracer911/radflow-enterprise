@@ -1,14 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import PublicLayout from '@/app/components/layouts/PublicLayout';
 import { requestPwaPermissions } from '@/utils/pwaPermissions';
 
 function LoginContent() {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { login, error, isLoading, user, initializeAuth } = useAuthStore();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -25,37 +24,6 @@ function LoginContent() {
     }
   }, [user, router]);
 
-  // Handle URL parameters for quick role auto-login (e.g., ?role=admin or ?user=radiographer)
-  useEffect(() => {
-    const roleParam = searchParams.get('role') || searchParams.get('user');
-    const autoParam = searchParams.get('auto');
-
-    const roleMap: Record<string, { u: string; p: string }> = {
-      admin: { u: 'admin', p: 'Password123!' },
-      supervisor: { u: 'supervisor', p: 'Password123!' },
-      radiographer: { u: 'radiographer', p: 'Password123!' },
-      er: { u: 'er_user', p: 'Password123!' },
-      theatre: { u: 'theatre_user', p: 'Password123!' },
-      dept_admin: { u: 'dept_admin', p: 'Password123!' },
-      auditor: { u: 'auditor', p: 'Password123!' },
-    };
-
-    if (roleParam && roleMap[roleParam.toLowerCase()]) {
-      const creds = roleMap[roleParam.toLowerCase()];
-      setUsername(creds.u);
-      setPassword(creds.p);
-
-      if (autoParam === '1' || autoParam === 'true') {
-        login(creds.u, creds.p, true)
-          .then(() => {
-            requestPwaPermissions().catch(() => {});
-            router.push('/');
-          })
-          .catch(() => {});
-      }
-    }
-  }, [searchParams, login, router]);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username || !password) {
@@ -70,19 +38,6 @@ function LoginContent() {
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : 'Unknown login error';
       console.log('Login failed:', errorMsg);
-    }
-  };
-
-  const handleQuickLogin = async (u: string, p: string) => {
-    setUsername(u);
-    setPassword(p);
-    setLocalError(null);
-    try {
-      await login(u, p, rememberMe);
-      await requestPwaPermissions().catch(() => {});
-      router.push('/');
-    } catch (err) {
-      console.error('Quick login failed:', err);
     }
   };
 
@@ -120,15 +75,6 @@ function LoginContent() {
   };
 
   const validation = getValidationMessage();
-
-  const PRESET_ACCOUNTS = [
-    { label: '👑 Admin', user: 'admin', pass: 'Password123!', role: 'System Admin' },
-    { label: '🛡️ Supervisor', user: 'supervisor', pass: 'Password123!', role: 'Shift Supervisor' },
-    { label: '🩻 Technologist', user: 'radiographer', pass: 'Password123!', role: 'Radiology Tech' },
-    { label: '🚨 ER User', user: 'er_user', pass: 'Password123!', role: 'Emergency Room' },
-    { label: '🏥 Theatre', user: 'theatre_user', pass: 'Password123!', role: 'Operation Suite' },
-    { label: '🏢 Dept Admin', user: 'dept_admin', pass: 'Password123!', role: 'Dept Admin' },
-  ];
 
   return (
     <PublicLayout>
@@ -240,32 +186,7 @@ function LoginContent() {
           </button>
         </form>
 
-        {/* Quick Role Switcher Presets */}
-        <div className="mt-8 pt-6 border-t border-[var(--glass-border)]">
-          <div className="text-center mb-3">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[var(--foreground)] opacity-60">
-              ⚡ Quick Role Auto-Login
-            </span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {PRESET_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.user}
-                type="button"
-                onClick={() => handleQuickLogin(acc.user, acc.pass)}
-                disabled={isLoading}
-                className="p-2 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] hover:bg-hospital-blue/10 hover:border-hospital-blue/30 text-left transition-all cursor-pointer group"
-              >
-                <div className="text-xs font-black text-[var(--foreground)] group-hover:text-hospital-blue">
-                  {acc.label}
-                </div>
-                <div className="text-[10px] text-[var(--foreground)] opacity-50 font-mono">
-                  {acc.user}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
+
 
       </div>
     </PublicLayout>
