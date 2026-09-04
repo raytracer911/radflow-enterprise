@@ -1,17 +1,18 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import PublicLayout from '@/app/components/layouts/PublicLayout';
 import { requestPwaPermissions } from '@/utils/pwaPermissions';
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { login, error, isLoading, user, initializeAuth } = useAuthStore();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
+  const [rememberMe, setRememberMe] = useState(true);
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,6 +24,37 @@ export default function LoginPage() {
       router.push('/');
     }
   }, [user, router]);
+
+  // Handle URL parameters for quick role auto-login (e.g., ?role=admin or ?user=radiographer)
+  useEffect(() => {
+    const roleParam = searchParams.get('role') || searchParams.get('user');
+    const autoParam = searchParams.get('auto');
+
+    const roleMap: Record<string, { u: string; p: string }> = {
+      admin: { u: 'admin', p: 'Password123!' },
+      supervisor: { u: 'supervisor', p: 'Password123!' },
+      radiographer: { u: 'radiographer', p: 'Password123!' },
+      er: { u: 'er_user', p: 'Password123!' },
+      theatre: { u: 'theatre_user', p: 'Password123!' },
+      dept_admin: { u: 'dept_admin', p: 'Password123!' },
+      auditor: { u: 'auditor', p: 'Password123!' },
+    };
+
+    if (roleParam && roleMap[roleParam.toLowerCase()]) {
+      const creds = roleMap[roleParam.toLowerCase()];
+      setUsername(creds.u);
+      setPassword(creds.p);
+
+      if (autoParam === '1' || autoParam === 'true') {
+        login(creds.u, creds.p, true)
+          .then(() => {
+            requestPwaPermissions().catch(() => {});
+            router.push('/');
+          })
+          .catch(() => {});
+      }
+    }
+  }, [searchParams, login, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +73,19 @@ export default function LoginPage() {
     }
   };
 
-  // Map API errors to required UI validation messages
+  const handleQuickLogin = async (u: string, p: string) => {
+    setUsername(u);
+    setPassword(p);
+    setLocalError(null);
+    try {
+      await login(u, p, rememberMe);
+      await requestPwaPermissions().catch(() => {});
+      router.push('/');
+    } catch (err) {
+      console.error('Quick login failed:', err);
+    }
+  };
+
   const getValidationMessage = () => {
     const activeError = localError || error;
     if (!activeError) return null;
@@ -77,15 +121,24 @@ export default function LoginPage() {
 
   const validation = getValidationMessage();
 
+  const PRESET_ACCOUNTS = [
+    { label: '👑 Admin', user: 'admin', pass: 'Password123!', role: 'System Admin' },
+    { label: '🛡️ Supervisor', user: 'supervisor', pass: 'Password123!', role: 'Shift Supervisor' },
+    { label: '🩻 Technologist', user: 'radiographer', pass: 'Password123!', role: 'Radiology Tech' },
+    { label: '🚨 ER User', user: 'er_user', pass: 'Password123!', role: 'Emergency Room' },
+    { label: '🏥 Theatre', user: 'theatre_user', pass: 'Password123!', role: 'Operation Suite' },
+    { label: '🏢 Dept Admin', user: 'dept_admin', pass: 'Password123!', role: 'Dept Admin' },
+  ];
+
   return (
     <PublicLayout>
-      <div className="clay-card p-8">
-        <div className="mb-8 text-center animate-fade-in">
+      <div className="clay-card p-8 max-w-md mx-auto">
+        <div className="mb-6 text-center animate-fade-in">
           <h2 className="text-3xl font-black tracking-tight text-[var(--foreground)]">
             RADFLOW ACCESS
           </h2>
           <p className="mt-2 text-sm text-[var(--foreground)] opacity-70">
-            Sign in to access your dashboard
+            Sign in to access your clinical console
           </p>
         </div>
 
@@ -129,9 +182,9 @@ export default function LoginPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-1.5">
               Username
             </label>
             <input
@@ -139,12 +192,12 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="Enter your username"
-              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
+              className="w-full clay-input px-4 py-2.5 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--foreground)] opacity-70 mb-1.5">
               Password
             </label>
             <input
@@ -152,7 +205,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full clay-input px-4 py-3 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
+              className="w-full clay-input px-4 py-2.5 text-sm text-[var(--foreground)] placeholder-[var(--foreground)]/40"
             />
           </div>
 
@@ -171,10 +224,10 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full clay-btn clay-btn-primary py-3 text-sm disabled:opacity-50"
+            className="w-full clay-btn clay-btn-primary py-3 text-sm disabled:opacity-50 font-bold"
           >
             {isLoading ? (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center gap-2">
                 <svg className="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
@@ -186,7 +239,49 @@ export default function LoginPage() {
             )}
           </button>
         </form>
+
+        {/* Quick Role Switcher Presets */}
+        <div className="mt-8 pt-6 border-t border-[var(--glass-border)]">
+          <div className="text-center mb-3">
+            <span className="text-[11px] font-black uppercase tracking-widest text-[var(--foreground)] opacity-60">
+              ⚡ Quick Role Auto-Login
+            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {PRESET_ACCOUNTS.map((acc) => (
+              <button
+                key={acc.user}
+                type="button"
+                onClick={() => handleQuickLogin(acc.user, acc.pass)}
+                disabled={isLoading}
+                className="p-2 rounded-xl bg-[var(--glass-bg)] border border-[var(--glass-border)] hover:bg-hospital-blue/10 hover:border-hospital-blue/30 text-left transition-all cursor-pointer group"
+              >
+                <div className="text-xs font-black text-[var(--foreground)] group-hover:text-hospital-blue">
+                  {acc.label}
+                </div>
+                <div className="text-[10px] text-[var(--foreground)] opacity-50 font-mono">
+                  {acc.user}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
       </div>
     </PublicLayout>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <PublicLayout>
+        <div className="clay-card p-8 text-center text-sm font-semibold opacity-70">
+          Loading login portal...
+        </div>
+      </PublicLayout>
+    }>
+      <LoginContent />
+    </Suspense>
   );
 }
