@@ -292,8 +292,9 @@ export async function validateBR005(
     if (overlappingLeave) {
       const fromStr = overlappingLeave.startDate instanceof Date ? overlappingLeave.startDate.toISOString().split('T')[0] : String(overlappingLeave.startDate).split('T')[0];
       const toStr = overlappingLeave.endDate instanceof Date ? overlappingLeave.endDate.toISOString().split('T')[0] : String(overlappingLeave.endDate).split('T')[0];
+      const statusStr = (overlappingLeave.status || 'Pending').toLowerCase();
       throw new BadRequestException(
-        `Clinician already has a ${overlappingLeave.status.toLowerCase()} leave request (${fromStr} to ${toStr}) during this period.`,
+        `Clinician already has a ${statusStr} leave request (${fromStr} to ${toStr}) during this period.`,
       );
     }
   }

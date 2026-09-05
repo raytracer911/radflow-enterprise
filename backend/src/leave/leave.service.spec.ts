@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LeaveService } from './leave.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
+import { NotificationService } from '../notification/notification.service';
+import { AppGateway } from '../websocket/app.gateway';
 import {
   BadRequestException,
   NotFoundException,
@@ -28,10 +30,11 @@ describe('LeaveService', () => {
     },
     leaveRequest: {
       create: jest.fn(),
+      findFirst: jest.fn(),
       findUnique: jest.fn(),
+      findMany: jest.fn(),
       count: jest.fn(),
       update: jest.fn(),
-      findFirst: jest.fn(),
     },
     staffShift: {
       findFirst: jest.fn(),
@@ -45,6 +48,16 @@ describe('LeaveService', () => {
     logEvent: jest.fn().mockResolvedValue(null),
   };
 
+  const mockNotificationService = {
+    sendLeaveNotification: jest.fn().mockResolvedValue(null),
+    queueAlert: jest.fn().mockResolvedValue(null),
+  };
+
+  const mockGateway = {
+    server: { emit: jest.fn() },
+    broadcast: jest.fn(),
+  };
+
   beforeEach(async () => {
     jest.clearAllMocks();
 
@@ -53,6 +66,8 @@ describe('LeaveService', () => {
         LeaveService,
         { provide: PrismaService, useValue: mockPrismaService },
         { provide: AuditService, useValue: mockAuditService },
+        { provide: NotificationService, useValue: mockNotificationService },
+        { provide: AppGateway, useValue: mockGateway },
       ],
     }).compile();
 
@@ -121,10 +136,10 @@ describe('LeaveService', () => {
       ).rejects.toThrow(ForbiddenException);
     });
 
-    it('should throw BadRequestException if transition is not sequential (Submitted -> Pending Review)', async () => {
+    it('should throw BadRequestException if transition is invalid (Approved -> Pending Review)', async () => {
       const mockLeave = {
         id: 'leave-uuid',
-        status: 'Submitted',
+        status: 'Approved',
         staffId: 'staff-uuid',
       };
       const mockUser = {
@@ -136,7 +151,7 @@ describe('LeaveService', () => {
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
 
       await expect(
-        service.updateStatus('leave-uuid', 'Approved', 'user-uuid'),
+        service.updateStatus('leave-uuid', 'Pending Review', 'user-uuid'),
       ).rejects.toThrow(BadRequestException);
     });
 

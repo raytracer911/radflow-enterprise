@@ -441,9 +441,10 @@ export class LeaveService {
       const start = new Date(leave.startDate);
       const end = new Date(leave.endDate);
 
+      const deptId = leave.staff?.departmentId;
       const totalStaff = await this.prisma.staff.count({
         where: {
-          departmentId: leave.staff.departmentId,
+          ...(deptId ? { departmentId: deptId } : {}),
           isActive: true,
           status: 'Active',
         },
@@ -514,7 +515,7 @@ export class LeaveService {
 
       return {
         ...updatedLeave,
-        leaveType: updatedLeave.leaveTypeRelation,
+        leaveType: updatedLeave?.leaveTypeRelation ?? (updatedLeave as any)?.leaveType ?? null,
       };
     });
 
@@ -523,22 +524,26 @@ export class LeaveService {
     else if (status === 'Rejected') eventType = 'LEAVE_REJECTED';
     else if (status === 'Pending Review') eventType = 'LEAVE_PENDING_REVIEW';
 
+    const staffName = leave.staff
+      ? `${leave.staff.firstName || ''} ${leave.staff.lastName || ''}`.trim()
+      : (leave.staffId || 'Staff Member');
+
     await this.auditService.logEvent(
       eventType,
       approvedByUserId,
       {
         leaveRequestId: id,
         staffId: leave.staffId,
-        staffName: `${leave.staff.firstName} ${leave.staff.lastName}`,
+        staffName,
         status,
         ...(supervisorNote ? { supervisorNote } : {}),
       },
-      `Leave request for "${leave.staff.firstName} ${leave.staff.lastName}" has been transitioned to ${status} by supervisor.${supervisorNote ? ` Note: ${supervisorNote}` : ''}`,
+      `Leave request for "${staffName}" has been transitioned to ${status} by supervisor.${supervisorNote ? ` Note: ${supervisorNote}` : ''}`,
     );
 
     // 1. Notify the requesting clinician user
     try {
-      const clinicianUserId = leave.staff.userId;
+      const clinicianUserId = leave.staff?.userId;
       let clinicianUser = clinicianUserId
         ? await this.prisma.user.findUnique({ where: { id: clinicianUserId } })
         : null;

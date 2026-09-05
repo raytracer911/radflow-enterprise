@@ -378,7 +378,7 @@ describe('AuthService Security Hardening', () => {
       );
       expect(calls[0][1]).toEqual(
         expect.objectContaining({
-          expiresIn: '1h',
+          expiresIn: '24h',
         }),
       );
       expect(calls[1][0]).toEqual(

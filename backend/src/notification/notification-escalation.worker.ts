@@ -114,10 +114,12 @@ export class NotificationEscalationWorker
 
             // If assignment no longer exists or is no longer active, resolve notification status
             if (!assignment || !['Sent', 'Assigned'].includes(assignment.status)) {
-              await this.prisma.notification.update({
-                where: { id: notif.id },
-                data: { status: 'Acknowledged' },
-              }).catch(() => {});
+              try {
+                await this.prisma.notification.update({
+                  where: { id: notif.id },
+                  data: { status: 'Acknowledged' },
+                });
+              } catch {}
               continue;
             }
 
@@ -157,10 +159,12 @@ export class NotificationEscalationWorker
             });
 
             // 2. Lock notification state to 'Escalated' in database
-            await this.prisma.notification.update({
-              where: { id: notif.id },
-              data: { status: 'Escalated', deliveryStatus: 'Escalated' },
-            }).catch(() => {});
+            try {
+              await this.prisma.notification.update({
+                where: { id: notif.id },
+                data: { status: 'Escalated', deliveryStatus: 'Escalated' },
+              });
+            } catch {}
 
             // 3. Resolve department and supervisors
             const staff = await this.prisma.staff.findFirst({

@@ -188,8 +188,8 @@ export class AuthController {
     if (!rawPassword) {
       throw new BadRequestException('Password is required (password or passwordHash)');
     }
-    if (rawPassword.length < 6) {
-      throw new BadRequestException('Password must be at least 6 characters long.');
+    if (rawPassword.length < 12) {
+      throw new BadRequestException('Password must be at least 12 characters long.');
     }
     return this.authService.register({
       username: registerDto.username,

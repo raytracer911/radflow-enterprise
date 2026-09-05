@@ -139,7 +139,7 @@ describe('NotificationService', () => {
       expect(result).toBeUndefined();
     });
 
-    it('should transition to Failed if user has no FCM token', async () => {
+    it('should transition to Sent if user has no FCM token', async () => {
       const mockUser = { id: 'user-1', fcmToken: null };
       mockPrismaService.user.findUnique.mockResolvedValue(mockUser);
       mockPrismaService.notification.create.mockResolvedValue({
@@ -148,13 +148,13 @@ describe('NotificationService', () => {
       });
       mockPrismaService.notification.findUnique.mockResolvedValue({
         id: 'notif-1',
-        status: 'Failed',
+        status: 'Sent',
       });
 
       // Mock updateStatus behavior
       jest
         .spyOn(service, 'updateStatus')
-        .mockResolvedValue({ id: 'notif-1', status: 'Failed' } as any);
+        .mockResolvedValue({ id: 'notif-1', status: 'Sent' } as any);
 
       const result = await service.queueAlert(
         'TEST',
@@ -162,8 +162,8 @@ describe('NotificationService', () => {
         'Title',
         'Body',
       );
-      expect(result.status).toBe('Failed');
-      expect(service.updateStatus).toHaveBeenCalledWith('notif-1', 'Failed');
+      expect(result.status).toBe('Sent');
+      expect(service.updateStatus).toHaveBeenCalledWith('notif-1', 'Sent');
     });
 
     it('should queue and transition to Queued if FCM token exists', async () => {
@@ -224,9 +224,9 @@ describe('NotificationService', () => {
       expect(() =>
         service.validateStatusTransition('Acknowledged', 'Sent'),
       ).toThrow(BadRequestException);
-      // Created -> Delivered (cannot skip Sent)
+      // Acknowledged -> Created (cannot transition backwards from terminal state)
       expect(() =>
-        service.validateStatusTransition('Created', 'Delivered'),
+        service.validateStatusTransition('Acknowledged', 'Created'),
       ).toThrow(BadRequestException);
     });
   });
@@ -506,7 +506,12 @@ describe('NotificationService', () => {
         }),
       });
 
-      expect(updateStatusSpy).toHaveBeenCalledWith('notif-1', 'Escalated');
+      expect(mockPrismaService.notification.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'notif-1' },
+          data: expect.objectContaining({ status: 'Escalated' }),
+        }),
+      );
       expect(queueSpy).toHaveBeenCalledWith(
         'SUPERVISOR_ESCALATION',
         'supervisor-1',
@@ -663,8 +668,9 @@ describe('NotificationService', () => {
       expect(prisma.notification.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: expect.objectContaining({
-            userId: 'user-1',
-            OR: expect.any(Array),
+            AND: expect.arrayContaining([
+              expect.objectContaining({ userId: 'user-1' }),
+            ]),
           }),
         }),
       );

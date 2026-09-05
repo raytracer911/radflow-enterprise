@@ -42,7 +42,7 @@ describe('LeaveController', () => {
 
       const result = await controller.findAll({ page: 1, limit: 20 });
       expect(result).toEqual(mockResult);
-      expect(service.findAll).toHaveBeenCalledWith(1, 20);
+      expect(service.findAll).toHaveBeenCalledWith(1, 20, { page: 1, limit: 20 });
     });
   });
 
@@ -111,6 +111,7 @@ describe('LeaveController', () => {
         'leave-uuid',
         'Approved',
         'supervisor-uuid',
+        undefined,
       );
     });
   });
@@ -127,6 +128,7 @@ describe('LeaveController', () => {
         'leave-uuid',
         'Rejected',
         'supervisor-uuid',
+        undefined,
       );
     });
   });

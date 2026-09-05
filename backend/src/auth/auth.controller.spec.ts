@@ -60,12 +60,20 @@ describe('AuthController', () => {
       const dto: RegisterDto = {
         username: 'new',
         email: 'n@r.com',
-        passwordHash: 'P123!',
+        passwordHash: 'P123!4567890',
         roleName: 'Staff',
       };
       mockAuthService.register.mockResolvedValue({ id: 'uuid' });
       const result = await controller.register(dto);
-      expect(service.register).toHaveBeenCalledWith(dto);
+      expect(service.register).toHaveBeenCalledWith({
+        username: dto.username,
+        email: dto.email,
+        password: dto.passwordHash,
+        passwordHash: dto.passwordHash,
+        roleName: dto.roleName,
+        roleId: undefined,
+        staffId: undefined,
+      });
       expect(result).toEqual({ id: 'uuid' });
     });
   });
