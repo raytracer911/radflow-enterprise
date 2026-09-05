@@ -7,6 +7,7 @@ import AuthenticatedLayout from '@/app/components/layouts/AuthenticatedLayout';
 import { EmergencyBoardContent } from '@/components/EmergencyBoardContent';
 import { AdminDashboardContent } from '@/components/AdminDashboardContent';
 import { RadiographerDashboardContent } from '@/components/RadiographerDashboardContent';
+import TheatreModule from '@/modules/theatre/TheatreModule';
 
 export default function Home() {
   const router = useRouter();
@@ -98,7 +99,11 @@ export default function Home() {
     return low.includes('admin') || low.includes('supervisor');
   });
 
-  const isRadiographerOrStaff = !isSupervisorOrAdmin && !isReception && !isER && (
+  const isTheatre = roleList.some((r: string) => r.toLowerCase().includes('theatre')) ||
+                    (typeof user?.role === 'string' && user.role.toLowerCase().includes('theatre')) ||
+                    Boolean(user?.username?.toLowerCase().includes('theatre'));
+
+  const isRadiographerOrStaff = !isSupervisorOrAdmin && !isReception && !isER && !isTheatre && (
     roleList.some((r: string) => {
       const low = r.toLowerCase();
       return low.includes('staff') || low.includes('radiograph') || low.includes('technologist') || low.includes('rt') || low.includes('technician');
@@ -850,11 +855,123 @@ export default function Home() {
     );
   }
 
-  // If ER user, render dedicated Trauma Board directly on the dashboard (everything else removed)
-  if (isER) {
+  // If Theatre user, render dedicated Operating Theatre Command & Logistics dashboard
+  if (isTheatre) {
     return (
       <AuthenticatedLayout>
-        <EmergencyBoardContent />
+        <div className="space-y-8 animate-fade-in">
+          {/* Header Bar */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--glass-border)] pb-6 pt-2">
+            <div>
+              <h1 className="text-3xl font-black tracking-tight text-[var(--foreground)] rf-font-display">
+                Operating Theatre Command & Logistics
+              </h1>
+              <p className="text-xs md:text-sm text-[var(--foreground)] opacity-60 font-medium mt-1">
+                Real-time surgical suite monitoring, procedure scheduling, and C-Arm equipment dispatch
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => router.push('/scheduler')}
+                className="px-4 py-2.5 rounded-xl font-bold text-sm bg-hospital-blue text-white shadow-lg shadow-hospital-blue/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Book Surgical Case</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Action Navigation Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Card 1: OR Logistics & Live Tracking */}
+            <div 
+              onClick={() => router.push('/theatre')}
+              className="clay-card p-6 rounded-3xl border border-[var(--glass-border)] hover:border-hospital-blue/50 transition-all cursor-pointer group flex flex-col justify-between space-y-4 shadow-xl hover:shadow-2xl"
+            >
+              <div className="space-y-3">
+                <div className="h-12 w-12 rounded-2xl bg-hospital-blue/15 border border-hospital-blue/30 text-hospital-blue flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-[var(--foreground)] group-hover:text-hospital-blue transition-colors">
+                  OR Logistics Board
+                </h3>
+                <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed">
+                  Monitor active operating suites, room status, scheduled procedures, and assigned radiographers.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-black text-hospital-blue group-hover:translate-x-1 transition-transform">
+                <span>View Operating Suites</span>
+                <svg className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Card 2: OR Case Scheduler */}
+            <div 
+              onClick={() => router.push('/scheduler')}
+              className="clay-card p-6 rounded-3xl border border-[var(--glass-border)] hover:border-emerald-500/50 transition-all cursor-pointer group flex flex-col justify-between space-y-4 shadow-xl hover:shadow-2xl"
+            >
+              <div className="space-y-3">
+                <div className="h-12 w-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-[var(--foreground)] group-hover:text-emerald-400 transition-colors">
+                  OR Case Scheduler
+                </h3>
+                <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed">
+                  Schedule surgical cases, auto-assign qualified imaging staff, and manage T-30 countdown locks.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-black text-emerald-400 group-hover:translate-x-1 transition-transform">
+                <span>Open Case Scheduler</span>
+                <svg className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Card 3: C-Arm Logistics */}
+            <div 
+              onClick={() => router.push('/carm')}
+              className="clay-card p-6 rounded-3xl border border-[var(--glass-border)] hover:border-amber-500/50 transition-all cursor-pointer group flex flex-col justify-between space-y-4 shadow-xl hover:shadow-2xl"
+            >
+              <div className="space-y-3">
+                <div className="h-12 w-12 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  </svg>
+                </div>
+                <h3 className="text-xl font-bold text-[var(--foreground)] group-hover:text-amber-400 transition-colors">
+                  C-Arm Equipment Dispatch
+                </h3>
+                <p className="text-xs text-[var(--foreground)] opacity-70 leading-relaxed">
+                  Track mobile fluoroscopy (C-Arm) machines, monitor deployment status, and resolve equipment alerts.
+                </p>
+              </div>
+              <div className="flex items-center text-xs font-black text-amber-400 group-hover:translate-x-1 transition-transform">
+                <span>Manage C-Arm Equipment</span>
+                <svg className="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Live Operating Suites Overview */}
+          <div className="clay-card p-6 md:p-8 rounded-3xl border border-[var(--glass-border)] shadow-xl">
+            <h2 className="text-xl font-bold text-[var(--foreground)] mb-4">
+              Live Operating Suites Overview
+            </h2>
+            <TheatreModule />
+          </div>
+        </div>
       </AuthenticatedLayout>
     );
   }

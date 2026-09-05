@@ -163,12 +163,20 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
   const isAdmin = Boolean(user && (role === 'Administrator' || (user.roles && user.roles.includes('Administrator'))));
   const isStaffOrRadiographer = ['Staff', 'Radiographer', 'Technologist'].includes(role) || 
     (user?.roles && user.roles.some((r: string) => ['staff', 'radiographer', 'technologist'].includes(r.toLowerCase())));
+  const isTheatre = role === 'Theatre User' || 
+    (user?.roles && user.roles.some((r: string) => r.toLowerCase().includes('theatre'))) ||
+    Boolean(user?.username?.toLowerCase().includes('theatre'));
 
   const isRouteAllowed = (path: string): boolean => {
     if (role === 'Administrator') return true;
 
     const normalized = path === '/' ? '/' : path.replace(/\/$/, '');
     if (['/', '/profile', '/notifications'].includes(normalized)) return true;
+
+    // Theatre User navigation limits
+    if (isTheatre) {
+      return ['/', '/theatre', '/scheduler', '/carm', '/notifications', '/profile'].includes(normalized);
+    }
 
     // Staff navigation limits (Section 20 / Section 27)
     if (isStaffOrRadiographer) {
@@ -192,6 +200,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
       '/leave': 'leave.view',
       '/assignments': 'assignment.view',
       '/emergency': 'emergency.view',
+      '/theatre': 'theatre.view',
       '/scheduler': 'theatre.view',
       '/carm': 'carm.view',
       '/equipment': 'config.view',
@@ -223,6 +232,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
       { name: 'Shifts Planner', path: '/shifts', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
       { name: 'Leaves Control', path: '/leave', icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z' },
       { name: 'Assignments Grid', path: '/assignments', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
+      { name: 'OR Logistics', path: '/theatre', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
       { name: 'Theatre Suite', path: '/scheduler', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
       { name: 'C-Arm Logistics', path: '/carm', icon: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z' },
       { name: 'Equipment & Scanners', path: '/equipment', icon: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10' },
@@ -238,6 +248,11 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
     if (role === 'Administrator') {
       return allLinks.filter(l => l.path !== '/assignments/my' && l.path !== '/shifts/my');
+    }
+
+    if (isTheatre) {
+      const theatreAllowedPaths = ['/', '/theatre', '/scheduler', '/carm', '/notifications', '/profile'];
+      return allLinks.filter(l => theatreAllowedPaths.includes(l.path));
     }
 
     if (role === 'Department Administrator') {
