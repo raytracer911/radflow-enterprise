@@ -358,11 +358,11 @@ export function EmergencyBoardContent() {
     }
   };
 
-  // Check user authorization roles
   const isSupervisorOrAdmin = !user ? true : (
     user.role === 'Administrator' || 
     user.role === 'Supervisor' || 
-    user.roles?.some((r: string) => ['Administrator', 'Supervisor'].includes(r))
+    user.role === 'Department Administrator' ||
+    user.roles?.some((r: string) => ['Administrator', 'Supervisor', 'Department Administrator', 'Department Admin'].includes(r) || r.toLowerCase().includes('admin') || r.toLowerCase().includes('supervisor'))
   );
 
   // Group requests into 4 status categories

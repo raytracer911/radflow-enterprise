@@ -880,7 +880,7 @@ export default function Home() {
           <p className="text-[var(--foreground)] opacity-70 leading-relaxed text-sm md:text-base">
             You are signed in as a <span className="text-hospital-blue font-semibold">{user.roles.join(', ')}</span>. Below is your specialized workspace showing authorization status and available system capabilities.
           </p>
-          {user.roles.some((r) => ['Administrator', 'Supervisor'].includes(r)) && (
+          {isSupervisorOrAdmin && (
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 onClick={() => router.push('/staff')}
@@ -922,7 +922,7 @@ export default function Home() {
               )}
             </div>
           )}
-          {!user.roles.some((r) => ['Administrator', 'Supervisor'].includes(r)) && (
+          {!isSupervisorOrAdmin && (
             <div className="mt-5 flex flex-wrap gap-3">
               <button
                 onClick={() => router.push('/dashboard/radiographer')}

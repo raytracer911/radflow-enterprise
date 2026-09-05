@@ -96,13 +96,14 @@ export default function AnalyticsDashboard() {
 
   // Determine allowed tabs based on role
   const allowedTabs = useMemo(() => {
+    const isSupOrAdmin = ['Administrator', 'Supervisor', 'Department Administrator', 'Department Admin', 'Medical Director'].includes(role) || role.toLowerCase().includes('admin') || role.toLowerCase().includes('supervisor');
     return {
-      executive: ['Administrator', 'Supervisor', 'Medical Director'].includes(role),
-      supervisor: ['Administrator', 'Supervisor'].includes(role),
-      workforce: ['Administrator', 'Supervisor', 'Medical Director'].includes(role),
-      emergency: ['Administrator', 'Supervisor', 'Emergency', 'Staff'].includes(role),
-      theatre: ['Administrator', 'Supervisor', 'Theatre', 'Staff'].includes(role),
-      carm: ['Administrator', 'Supervisor', 'Theatre', 'Staff'].includes(role),
+      executive: isSupOrAdmin,
+      supervisor: isSupOrAdmin,
+      workforce: isSupOrAdmin,
+      emergency: true,
+      theatre: true,
+      carm: true,
       health: ['Administrator'].includes(role),
     };
   }, [role]);

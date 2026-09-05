@@ -323,7 +323,7 @@ export class LeaveService {
       const staffName = `${mapped.staff.firstName} ${mapped.staff.lastName}`;
 
       for (const sup of supervisorUsers) {
-        if (!sup?.id) continue;
+        if (!sup?.id || sup.id === actorId) continue;
         await this.notificationService
           .queueAlert(
             'LEAVE_REQUESTED',

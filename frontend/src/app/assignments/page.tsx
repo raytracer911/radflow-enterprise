@@ -272,7 +272,7 @@ export default function LiveAssignmentsTrackerPage() {
                       <span className="text-xs font-mono text-[var(--foreground)] opacity-60">Dur: {r.durationMinutes}m</span>
                     </div>
 
-                    {user?.roles.some(role => ['Administrator', 'Supervisor'].includes(role)) && (
+                    {user?.roles.some(role => ['Administrator', 'Supervisor', 'Department Administrator', 'Department Admin'].includes(role) || role.toLowerCase().includes('admin') || role.toLowerCase().includes('supervisor')) && (
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleAutoAssign(r.id, 'emergency')}
@@ -312,7 +312,7 @@ export default function LiveAssignmentsTrackerPage() {
                       Scheduled: {new Date(r.scheduledTime).toLocaleString()}
                     </p>
 
-                    {user?.roles.some(role => ['Administrator', 'Supervisor'].includes(role)) && (
+                    {user?.roles.some(role => ['Administrator', 'Supervisor', 'Department Administrator', 'Department Admin'].includes(role) || role.toLowerCase().includes('admin') || role.toLowerCase().includes('supervisor')) && (
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleAutoAssign(r.id, 'theatre')}

@@ -96,7 +96,7 @@ export default function StaffDirectoryPage() {
       router.push('/login');
     }
 
-    if (user && !user.roles.some(r => ['Administrator', 'Supervisor'].includes(r))) {
+    if (user && !user.roles.some(r => ['Administrator', 'Supervisor', 'Department Administrator', 'Department Admin'].includes(r) || r.toLowerCase().includes('admin') || r.toLowerCase().includes('supervisor'))) {
       router.push('/');
     }
   }, [user, router]);
