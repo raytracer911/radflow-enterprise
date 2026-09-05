@@ -99,6 +99,9 @@ export default function Home() {
     return low.includes('admin') || low.includes('supervisor');
   });
 
+  const isDeptAdmin = roleList.some((r: string) => r.toLowerCase().includes('department administrator') || r.toLowerCase().includes('dept admin')) ||
+                      (typeof user?.role === 'string' && (user.role.toLowerCase().includes('department administrator') || user.role.toLowerCase().includes('dept admin')));
+
   const isTheatre = roleList.some((r: string) => r.toLowerCase().includes('theatre')) ||
                     (typeof user?.role === 'string' && user.role.toLowerCase().includes('theatre')) ||
                     Boolean(user?.username?.toLowerCase().includes('theatre'));
@@ -1017,18 +1020,29 @@ export default function Home() {
               >
                 OR Case Scheduler &rarr;
               </button>
-              <button
-                onClick={() => router.push('/dashboard/supervisor')}
-                className="clay-btn clay-btn-primary px-4 py-2.5 text-sm"
-              >
-                Supervisor Console &rarr;
-              </button>
-              <button
-                onClick={() => router.push('/dashboard/radiographer')}
-                className="clay-btn clay-btn-secondary px-4 py-2.5 text-sm"
-              >
-                Radiographer Board &rarr;
-              </button>
+              {isDeptAdmin ? (
+                <button
+                  onClick={() => router.push('/dashboard/dept-admin')}
+                  className="clay-btn clay-btn-primary px-4 py-2.5 text-sm"
+                >
+                  Dept Admin Console &rarr;
+                </button>
+              ) : (
+                <button
+                  onClick={() => router.push('/dashboard/supervisor')}
+                  className="clay-btn clay-btn-primary px-4 py-2.5 text-sm"
+                >
+                  Supervisor Console &rarr;
+                </button>
+              )}
+              {!isDeptAdmin && (
+                <button
+                  onClick={() => router.push('/dashboard/radiographer')}
+                  className="clay-btn clay-btn-secondary px-4 py-2.5 text-sm"
+                >
+                  Radiographer Board &rarr;
+                </button>
+              )}
               {user.roles.includes('Administrator') && (
                 <button
                   onClick={() => router.push('/dashboard/health')}

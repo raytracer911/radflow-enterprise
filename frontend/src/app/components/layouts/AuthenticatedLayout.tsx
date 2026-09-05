@@ -185,7 +185,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
     // Department Administrator navigation limits
     if (role === 'Department Administrator') {
-      return ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/supervisor', '/dashboard/radiographer'].includes(normalized);
+      return ['/', '/staff', '/shifts', '/leave', '/assignments', '/emergency', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/dept-admin', '/dashboard/supervisor'].includes(normalized);
     }
 
     // Supervisor navigation limits (Section 19 / Section 23)
@@ -210,6 +210,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
       '/config': 'config.view',
       '/backup': 'backup.view',
       '/dashboard/health': 'config.view',
+      '/dashboard/dept-admin': 'staff.view',
       '/dashboard/radiographer': 'assignment.view'
     };
 
@@ -223,7 +224,8 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
 
   const getNavLinks = () => {
     const allLinks = [
-      { name: 'Radiographer Console', path: '/dashboard/radiographer', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+      { name: 'Dept Admin Console', path: '/dashboard/dept-admin', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5m0 0h4m-4 0V11m0 0h4m-4 0H7' },
+      { name: 'Radiographer Console', path: '/dashboard/radiographer', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 01-2-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
       { name: 'Dashboard', path: '/', icon: 'M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z' },
       { name: 'My Assignments', path: '/assignments/my', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4' },
       { name: 'My Schedule', path: '/shifts/my', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z' },
@@ -256,7 +258,7 @@ export default function AuthenticatedLayout({ children }: AuthenticatedLayoutPro
     }
 
     if (role === 'Department Administrator') {
-      const deptAdminAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/supervisor', '/dashboard/radiographer'];
+      const deptAdminAllowedPaths = ['/', '/staff', '/shifts', '/leave', '/assignments', '/scheduler', '/theatre', '/carm', '/equipment', '/reports', '/analytics', '/profile', '/notifications', '/dashboard/dept-admin', '/dashboard/supervisor'];
       return allLinks.filter(l => deptAdminAllowedPaths.includes(l.path));
     }
 
