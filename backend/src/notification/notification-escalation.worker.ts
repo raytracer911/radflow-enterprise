@@ -63,7 +63,7 @@ export class NotificationEscalationWorker
         : 15;
 
       // Find active primary notifications where status sits at 'Sent' or 'Delivered' and has a bound userId
-      // Exclude escalation event types to prevent infinite escalation cascades
+      // Exclude non-clinical escalation event types to prevent infinite escalation cascades
       const pendingNotifications = await this.prisma.notification.findMany({
         where: {
           status: { in: ['Sent', 'Delivered'] },
@@ -73,6 +73,12 @@ export class NotificationEscalationWorker
               'SUPERVISOR_ESCALATION',
               'USER_REMINDER_LEVEL_1',
               'USER_REMINDER_LEVEL_2',
+              'LEAVE_REQUESTED',
+              'LEAVE_APPROVED',
+              'LEAVE_REJECTED',
+              'LEAVE_IN_REVIEW',
+              'SHIFT_REMINDER',
+              'SYSTEM_TEST',
             ],
           },
         },
@@ -105,6 +111,16 @@ export class NotificationEscalationWorker
               where: { id: assignmentId },
               include: { emergencyRequest: true },
             });
+
+            // If assignment no longer exists or is no longer active, resolve notification status
+            if (!assignment || !['Sent', 'Assigned'].includes(assignment.status)) {
+              await this.prisma.notification.update({
+                where: { id: notif.id },
+                data: { status: 'Acknowledged' },
+              }).catch(() => {});
+              continue;
+            }
+
             if (assignment?.emergencyRequest) {
               const priority = assignment.emergencyRequest.priority;
               const triage = assignment.emergencyRequest.triagePriority;

@@ -32,30 +32,15 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
 
       const fetchedList = await notificationRepository.fetchNotifications(token);
 
-      if (Array.isArray(fetchedList) && fetchedList.length > 0) {
-        set((state) => {
-          // Smart merge: index by ID, preserving any recent in-memory items
-          const map = new Map<string, SystemNotification>();
-
-          // First populate with previous state items
-          for (const item of state.notifications) {
-            map.set(item.id, item);
-          }
-
-          // Then update/insert with freshly fetched backend items
-          for (const item of fetchedList) {
-            map.set(item.id, item);
-          }
-
-          const merged = Array.from(map.values()).sort(
-            (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-          );
-
-          const unreadCount = merged.filter((n) => !n.isRead).length;
-          return { notifications: merged, unreadCount, isLoading: false, error: null };
+      if (Array.isArray(fetchedList)) {
+        set({
+          notifications: fetchedList,
+          unreadCount: fetchedList.filter((n) => !n.isRead).length,
+          isLoading: false,
+          error: null,
         });
       } else {
-        set({ isLoading: false });
+        set({ notifications: [], unreadCount: 0, isLoading: false, error: null });
       }
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : 'Error fetching notifications';
