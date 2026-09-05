@@ -588,6 +588,25 @@ export class LeaveService {
       );
     }
 
+    // Auto-resolve supervisor LEAVE_REQUESTED notifications for this request
+    if (status === 'Approved' || status === 'Rejected') {
+      try {
+        const pendingLeaveNotifs = await this.prisma.notification.findMany({
+          where: {
+            eventType: 'LEAVE_REQUESTED',
+            payload: { contains: id },
+            status: { in: ['Created', 'Queued', 'Sent', 'Delivered'] },
+          },
+        });
+        for (const n of pendingLeaveNotifs) {
+          await this.prisma.notification.update({
+            where: { id: n.id },
+            data: { status: 'Viewed', deliveryStatus: 'Read', readAt: new Date() },
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
     // 2. Broadcast real-time WebSocket events
     this.gateway.broadcast('leave_updated', result);
     this.gateway.broadcast('leave_status_changed', {

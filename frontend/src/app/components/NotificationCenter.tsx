@@ -20,6 +20,7 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
     markAllAsRead,
     triggerTestAlert,
     acknowledgeNotification,
+    dismissNotification,
   } = useNotificationStore();
 
   const {
@@ -366,12 +367,26 @@ export default function NotificationCenter({ isOpen, onClose }: NotificationCent
                         <span className="inline-block h-2 w-2 rounded-full bg-sky-400 shadow-sm" />
                       )}
                     </div>
-                    <span className="text-[10px] text-slate-400 font-semibold whitespace-nowrap bg-white/5 px-2 py-0.5 rounded-md">
-                      {new Date(notif.createdAt).toLocaleTimeString([], {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[10px] text-slate-400 font-semibold whitespace-nowrap bg-white/5 px-2 py-0.5 rounded-md">
+                        {new Date(notif.createdAt).toLocaleTimeString([], {
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          dismissNotification(notif.id);
+                        }}
+                        className="text-slate-400 hover:text-rose-400 p-1 rounded-md hover:bg-white/10 transition-all cursor-pointer"
+                        title="Dismiss Notification"
+                      >
+                        <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-200 leading-relaxed font-normal opacity-95">

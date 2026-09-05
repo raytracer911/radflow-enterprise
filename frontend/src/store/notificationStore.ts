@@ -16,6 +16,7 @@ interface NotificationState {
   registerDeviceToken: (fcmToken: string, platform?: string, deviceName?: string) => Promise<void>;
   triggerTestAlert: () => Promise<void>;
   acknowledgeNotification: (id: string, action: 'Accept' | 'Reject', reason?: string) => Promise<void>;
+  dismissNotification: (id: string) => Promise<void>;
 }
 
 export const useNotificationStore = create<NotificationState>((set, get) => ({
@@ -178,5 +179,17 @@ export const useNotificationStore = create<NotificationState>((set, get) => ({
       console.error('[NotificationStore] acknowledgeNotification error:', err);
       throw err;
     }
+  },
+
+  dismissNotification: async (id) => {
+    try {
+      const token = useAuthStore.getState().accessToken;
+      await notificationRepository.markAsRead(token, id);
+    } catch (err) {}
+    set((state) => {
+      const notifications = state.notifications.filter((n) => n.id !== id);
+      const unreadCount = notifications.filter((n) => !n.isRead).length;
+      return { notifications, unreadCount };
+    });
   },
 }));
