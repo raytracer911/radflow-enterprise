@@ -57,11 +57,3 @@ This guide details how to deploy **RADFLOW Enterprise** (both Backend & Frontend
    - `NEXT_PUBLIC_API_URL` = `https://radflow-backend-api.vercel.app/api/v1` *(Your Vercel Backend URL from Step 1)*
 5. Click **Deploy**.
 6. Open your live app URL (e.g. `https://radflow-enterprise.vercel.app`).
-
----
-
-## 🔐 Default Access Credentials
-
-Log in to your live application using the pre-seeded admin credentials:
-- **Username**: `admin`
-- **Password**: `Password123!`
